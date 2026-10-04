@@ -1,14 +1,13 @@
 # 首版调用示例
 
 ```ts
-import { loadJSON, createHttpClient, readSSEStream } from "sindrejs/general";
-import { bunFileStore } from "sindrejs/general/bun";
+import { load, createHttpClient, readSSEStream } from "sindrejs/general";
 import { canvasToImage, drawAnnotation } from "sindrejs/utils_2d";
 import { loadGLTF, fitCameraToObject } from "sindrejs/utils_3d";
 import { createVisionLandmarker } from "sindrejs/ai/mediapipe";
 import { createWebOnnxRunner } from "sindrejs/ai/onnx/web";
 
-const settings = await loadJSON<Settings>("settings.json", bunFileStore());
+const settings = await load<Settings>("settings.json");
 const http = createHttpClient({ baseURL: "https://example.com/api/" });
 const result = await http.get<Result>("items");
 

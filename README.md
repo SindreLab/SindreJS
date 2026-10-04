@@ -1,11 +1,10 @@
 # SindreJS
 
-面向浏览器、Node.js 和 Bun 的 TypeScript 工具库。Bun 用于开发和测试；只有 `general/bun` 入口要求 Bun 运行时。
+面向浏览器、Node.js 和 Bun 的 TypeScript 工具库。Bun 用于开发和测试；`general` 根据输入和运行环境加载文件操作。
 
 | 入口 | 用途 |
 | --- | --- |
-| `sindrejs/general` | 数据读取/保存、请求、SSE、异步工具 |
-| `sindrejs/general/node`、`sindrejs/general/bun` | 对应运行时的文件存储适配器 |
+| `sindrejs/general` | 自动读写、上传下载、ZIP、加解密、请求、SSE、异步工具 |
 | `sindrejs/utils_2d` | Canvas 2D 标注几何与绘制 |
 | `sindrejs/utils_3d` | Three.js 模型/场景工具 |
 | `sindrejs/ai/mediapipe` | MediaPipe Tasks Vision |

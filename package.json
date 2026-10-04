@@ -10,14 +10,6 @@
       "types": "./dist/general/index.d.ts",
       "default": "./dist/general/index.js"
     },
-    "./general/node": {
-      "types": "./dist/general/node.d.ts",
-      "default": "./dist/general/node.js"
-    },
-    "./general/bun": {
-      "types": "./dist/general/bun.d.ts",
-      "default": "./dist/general/bun.js"
-    },
     "./utils_2d": {
       "types": "./dist/utils_2d/index.d.ts",
       "default": "./dist/utils_2d/index.js"
@@ -68,10 +60,10 @@
     }
   },
   "scripts": {
-    "build": "bunx tsc -p tsconfig.build.json",
+    "build": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && bunx tsc -p tsconfig.build.json",
     "check": "bunx tsc --noEmit",
     "test": "bun test",
-    "test:node": "node --experimental-strip-types tests/core.test.mjs"
+    "test:node": "bun run build && node -e \"process.env.SINDREJS_TEST_BUILD='1'; import('./tests/core.test.mjs')\""
   },
   "peerDependencies": {
     "@mediapipe/tasks-vision": "*",
@@ -94,9 +86,15 @@
     "@mediapipe/tasks-vision": {
       "optional": true
     },
-    "@mediapipe/tasks-audio": { "optional": true },
-    "@mediapipe/tasks-text": { "optional": true },
-    "@mediapipe/tasks-genai": { "optional": true },
+    "@mediapipe/tasks-audio": {
+      "optional": true
+    },
+    "@mediapipe/tasks-text": {
+      "optional": true
+    },
+    "@mediapipe/tasks-genai": {
+      "optional": true
+    },
     "@tensorflow/tfjs": {
       "optional": true
     },
@@ -112,8 +110,12 @@
     "react": {
       "optional": true
     },
-    "react-markdown": { "optional": true },
-    "remark-gfm": { "optional": true },
+    "react-markdown": {
+      "optional": true
+    },
+    "remark-gfm": {
+      "optional": true
+    },
     "langchain": {
       "optional": true
     },
@@ -149,5 +151,8 @@
     "three": "*",
     "typescript": "^5.9.0",
     "zod": "^4.6.5"
+  },
+  "dependencies": {
+    "fflate": "^0.8.3"
   }
 }

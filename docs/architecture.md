@@ -2,8 +2,8 @@
 
 这是一个 npm 包，使用具名子路径导入，例如 `sindrejs/utils_3d`，JS/TS 中不使用 Python 式 `sindrejs.utils_3d` 属性路径。各入口只加载自己的实现；不要建一个同时重导出所有模块的根入口。
 
-- `general` 不导入 React、Three.js 或 AI 引擎；Web 标准的 `fetch`、`Blob`、`AbortSignal` 可在浏览器/Node/Bun 使用。
-- `general/node`、`general/bun` 分别使用 `node:fs`、`Bun.file/Bun.write`；浏览器不能导入这些入口。文件读写使用显式适配器，避免路径和 URL 被混淆。
+- `general` 不导入 React、Three.js 或 AI 引擎；Web 标准的 `fetch`、`Blob`、`AbortSignal` 可在浏览器/Node/Bun 使用。Node/Bun 文件系统在 `load/save/zipFolder` 执行时动态加载，公开入口只有 `sindrejs/general`。
+- 浏览器的本地文件读取传入 `File/Blob`，本地保存传入 File System Access 句柄；URL 用 `fetch`。Node/Bun 的字符串路径代表本地文件，HTTP(S) 字符串代表远程资源。
 - 2D 使用浏览器 Canvas 2D API。Three.js、React、AI 引擎是可选 peer dependency，使用对应入口才安装。
 - AI 按引擎分别提供入口；浏览器 ONNX 为 `onnxruntime-web`，Node 原生 ONNX 为 `onnxruntime-node`。不要在浏览器代码中导入 Node 原生模块。
 - MediaPipe Vision、Audio、Text、GenAI 各有子路径，按需安装相应包；模型、WASM 资源由应用指定。

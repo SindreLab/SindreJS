@@ -3,31 +3,32 @@ import assert from "node:assert/strict";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { loadJSON, saveJSON } from "../src/general/index.ts";
-import { nodeFileStore } from "../src/general/node.ts";
+import { load, save } from "../src/general/index.ts";
 import { BoxGeometry, Mesh, MeshBasicMaterial, PerspectiveCamera, Group } from "three";
 import { fitCameraToObject, disposeObject } from "../src/utils_3d/index.ts";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { AsyncStatus, NotifyHost, NotifyProvider } from "../src/utils_ui/react.tsx";
 
-test("Node file adapter preserves JSON", async () => {
+test("unified local file API preserves JSON and text", async () => {
   const dir = await mkdtemp(join(tmpdir(), "sindrejs-"));
   try {
     const path = join(dir, "one.json");
-    await saveJSON(path, { value: "中文" }, nodeFileStore());
-    assert.deepEqual(await loadJSON(path, nodeFileStore()), { value: "中文" });
+    await save(path, { value: "中文" });
+    assert.deepEqual(await load(path), { value: "中文" });
+    await save(join(dir, "nested", "a.md"), "中文");
+    assert.equal(await load(join(dir, "nested", "a.md")), "中文");
+    await assert.rejects(save(path, undefined), TypeError);
   } finally { await rm(dir, { recursive: true, force: true }); }
 });
 
-test("Bun file adapter preserves JSON", async () => {
+test("Bun uses the same general entry", async () => {
   if (!globalThis.Bun) return;
-  const { bunFileStore } = await import("../src/general/bun.ts");
   const dir = await mkdtemp(join(tmpdir(), "sindrejs-bun-"));
   try {
     const path = join(dir, "one.json");
-    await saveJSON(path, { value: 42 }, bunFileStore());
-    assert.deepEqual(await loadJSON(path, bunFileStore()), { value: 42 });
+    await save(path, { value: 42 });
+    assert.deepEqual(await load(path), { value: 42 });
   } finally { await rm(dir, { recursive: true, force: true }); }
 });
 

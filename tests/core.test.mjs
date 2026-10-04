@@ -1,20 +1,18 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import {
-  ok, err, retry, sleep, saveJSON, loadJSON, safeParseJSON,
+const {
+  success, error, retry, sleep, load, safeParseJSON,
   SSEDecoder, readSSEStream, createHttpClient, HttpError,
-} from "../src/general/index.ts";
-import { imageToCanvas, canvasToImage, hitTest, drawAnnotation } from "../src/utils_2d/index.ts";
+} = await import(process.env.SINDREJS_TEST_BUILD ? "../dist/general/index.js" : "../src/general/index.ts");
+const { imageToCanvas, canvasToImage, hitTest, drawAnnotation } = await import(
+  process.env.SINDREJS_TEST_BUILD ? "../dist/utils_2d/index.js" : "../src/utils_2d/index.ts"
+);
 
-test("Result, JSON and explicit storage", async () => {
-  assert.deepEqual(ok(4), { ok: true, value: 4 });
-  assert.deepEqual(err("bad"), { ok: false, error: "bad" });
-  assert.equal(safeParseJSON("not-json").ok, false);
-  const files = new Map();
-  const store = { read: async (p) => files.get(p), write: async (p, v) => { files.set(p, v); } };
-  await saveJSON("a.json", { a: 1 }, store);
-  assert.deepEqual(await loadJSON("a.json", store), { a: 1 });
-  await assert.rejects(saveJSON("a.json", undefined, store), TypeError);
+test("Result names and automatic JSON loading", async () => {
+  assert.deepEqual(success(4), { success: true, value: 4 });
+  assert.deepEqual(error("bad"), { success: false, error: "bad" });
+  assert.equal(safeParseJSON("not-json").success, false);
+  assert.deepEqual(await load(new File(['{"a":1}'], "a.json")), { a: 1 });
 });
 
 test("retry stops at success or cancellation", async () => {

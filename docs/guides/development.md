@@ -2,8 +2,8 @@
 
 1. 安装 Bun 与项目依赖：`bun install`。
 2. 类型检查：`bun run check`；行为测试：`bun test`；构建：`bun run build`。
-3. 在 Node.js 中至少导入 `dist/general/index.js` 与 `dist/utils_2d/index.js`，验证构建产物。
-4. 在浏览器构建工具（Studio）中按入口导入，确认没有 `node:fs`、`Bun.*` 或未使用的 AI/3D 依赖混入。
+3. 执行 `bun run test:node` 验证构建产物中的 `general`；在 Node.js 中至少导入 `dist/general/index.js` 与 `dist/utils_2d/index.js`。
+4. 在浏览器构建工具（Studio）中按入口导入，确认通用入口可构建、文件系统动态分支不在浏览器执行，且未使用的 AI/3D 依赖没有混入。
 5. 分别对 ONNX Web、ONNX Node、MediaPipe、TF.js 和 Three.js 运行小模型/小场景集成验证；无模型测试不能声称推理结果正确。
 
 提交时文档和代码一起更新。依赖只放在实际模块中；首版 `private: true`，没有发布到 npm。任何发布动作需要确定包名、许可证、版本与兼容目标。

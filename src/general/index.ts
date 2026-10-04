@@ -1,30 +1,20 @@
-/** Shared primitives: no Bun-, Node-, React- or model-specific imports. */
+/** Cross-runtime entry: local file access is loaded only when needed. */
+export { load, save, zipFolder } from "./io.js";
+export type { LoadSource, SaveDestination, FileInput } from "./io.js";
+export { uploadFile, uploadZip, downloadFile, downloadFiles } from "./transfer.js";
+export type { DownloadedFile, TransferOptions } from "./transfer.js";
+export { encrypt, decrypt } from "./crypto.js";
+
 export type Result<T, E = Error> =
-  | { readonly ok: true; readonly value: T }
-  | { readonly ok: false; readonly error: E };
+  | { readonly success: true; readonly value: T }
+  | { readonly success: false; readonly error: E };
 
-export const ok = <T>(value: T): Result<T, never> => ({ ok: true, value });
-export const err = <E>(error: E): Result<never, E> => ({ ok: false, error });
-
-export interface TextStore {
-  read(path: string): Promise<string>;
-  write(path: string, value: string): Promise<void>;
-}
-
-export const loadText = (path: string, store: TextStore) => store.read(path);
-export const saveText = (path: string, value: string, store: TextStore) => store.write(path, value);
-export async function loadJSON<T = unknown>(path: string, store: TextStore): Promise<T> {
-  return JSON.parse(await store.read(path)) as T;
-}
-export async function saveJSON(path: string, value: unknown, store: TextStore): Promise<void> {
-  const json = JSON.stringify(value);
-  if (json === undefined) throw new TypeError("value cannot be serialized as JSON");
-  await store.write(path, json);
-}
+export const success = <T>(value: T): Result<T, never> => ({ success: true, value });
+export const error = <E>(reason: E): Result<never, E> => ({ success: false, error: reason });
 
 export function safeParseJSON<T = unknown>(source: string): Result<T, SyntaxError> {
-  try { return ok(JSON.parse(source) as T); }
-  catch (error) { return err(error as SyntaxError); }
+  try { return success(JSON.parse(source) as T); }
+  catch (reason) { return error(reason as SyntaxError); }
 }
 
 export interface RetryOptions {

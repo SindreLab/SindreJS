@@ -37,4 +37,4 @@ return agentSSE(agent.stream([input], { signal: request.signal }), request.signa
 - 默认走 Chat Completions，不自动启用 OpenAI Responses API 特性。并非所有兼容服务支持流式 usage，因此关闭 `streamUsage`。
 - 工具通过 LangChain tool 对象传给 `tools`。工具执行可能产生外部影响，调用方负责权限、超时和工具输入校验；不要把服务端密钥或内部工具直接暴露到浏览器。
 - SSE 事件按帧发送 JSON；网络断开后重连不会自动恢复 Agent 上下文。持久化会话、人工审批后续跑和复杂工作流属于未来的 LangGraph 专用入口。
-- 本模块不导入 `general/node`、`general/bun`，SSE 使用 Web `ReadableStream` 和 `Response`。安装此入口所需依赖：`langchain`、`@langchain/core`、`@langchain/openai` 和 `zod`；其他入口无需加载它们。
+- 本模块的 SSE 使用 Web `ReadableStream` 和 `Response`。安装此入口所需依赖：`langchain`、`@langchain/core`、`@langchain/openai` 和 `zod`；其他入口无需加载它们。
