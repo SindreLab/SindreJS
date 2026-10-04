@@ -2,7 +2,7 @@
 import { HttpError } from "./http/index.js";
 export { load, save } from "./io.js";
 export type { LoadSource, SaveDestination } from "./io.js";
-export { uploadFile, uploadZip, downloadFile, downloadFiles, zipFolder } from "./transfer.js";
+export { upload_file, upload_zip, download_file, download_files, zip_folder } from "./transfer.js";
 export type { DownloadedFile, TransferOptions, FileInput } from "./transfer.js";
 export { encrypt, decrypt } from "./crypto.js";
 export { lazy_module } from "./lazy.js";
@@ -13,7 +13,7 @@ export type { TimedFunction, NetworkStatus, SystemStatus } from "./runtime/index
 export type { LoadOptions } from "./io.js";
 export { get_logger, get_file_logger } from "./logs/index.js";
 export type { LoggerOptions, FileLoggerOptions, SindreLogger } from "./logs/index.js";
-export { createHttpClient, HttpError } from "./http/index.js";
+export { get_http_client, HttpError } from "./http/index.js";
 export type { HttpClientOptions } from "./http/index.js";
 
 export type Result<T, E = Error> =
@@ -23,7 +23,7 @@ export type Result<T, E = Error> =
 export const success = <T>(value: T): Result<T, never> => ({ success: true, value });
 export const error = <E>(reason: E): Result<never, E> => ({ success: false, error: reason });
 
-export function safeParseJSON<T = unknown>(source: string): Result<T, SyntaxError> {
+export function safe_parse_json<T = unknown>(source: string): Result<T, SyntaxError> {
   try { return success(JSON.parse(source) as T); }
   catch (reason) { return error(reason as SyntaxError); }
 }
@@ -123,7 +123,7 @@ export class SSEDecoder {
   }
 }
 
-export async function* readSSEStream(response: Response): AsyncGenerator<SSEEvent> {
+export async function* read_sse_stream(response: Response): AsyncGenerator<SSEEvent> {
   if (!response.ok) throw new HttpError(response.status, await response.text());
   if (!response.body) throw new Error("response has no stream body");
   const reader = response.body.getReader();

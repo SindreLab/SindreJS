@@ -2,7 +2,7 @@
 import * as ort from "onnxruntime-web";
 import { createRunner } from "./runner.js";
 
-export async function createWebOnnxRunner(
+export async function get_web_onnx_runner(
   model: string | Uint8Array,
   options?: ort.InferenceSession.SessionOptions,
 ) {

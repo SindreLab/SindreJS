@@ -20,7 +20,7 @@ function filename(url: string): string {
   try { return decodeURIComponent(name); } catch { return name; }
 }
 
-export async function downloadFile(url: string, options: TransferOptions = {}): Promise<DownloadedFile> {
+export async function download_file(url: string, options: TransferOptions = {}): Promise<DownloadedFile> {
   const response = await (options.client ?? axios).get<ArrayBuffer | Uint8Array>(url, {
     headers: options.headers, signal: options.signal, adapter: options.adapter, responseType: "arraybuffer",
   });
@@ -32,7 +32,7 @@ export async function downloadFile(url: string, options: TransferOptions = {}): 
 }
 
 /** Bounded parallelism with stable result order. */
-export async function downloadFiles(
+export async function download_files(
   urls: readonly string[], options: TransferOptions & { concurrency?: number } = {},
 ): Promise<DownloadedFile[]> {
   const { concurrency = 3 } = options;
@@ -42,13 +42,13 @@ export async function downloadFiles(
   await Promise.all(Array.from({ length: Math.min(concurrency, urls.length) }, async () => {
     while (next < urls.length) {
       const index = next++;
-      results[index] = await downloadFile(urls[index]!, options);
+      results[index] = await download_file(urls[index]!, options);
     }
   }));
   return results;
 }
 
-export async function uploadFile<T = unknown>(
+export async function upload_file<T = unknown>(
   url: string, file: File | Blob | Uint8Array | string,
   options: TransferOptions & { fieldName?: string; filename?: string; fields?: Record<string, string> } = {},
 ): Promise<T> {
@@ -73,23 +73,23 @@ export async function uploadFile<T = unknown>(
   return response.data;
 }
 
-export async function uploadZip<T = unknown>(
+export async function upload_zip<T = unknown>(
   url: string, input: FileInput | Blob | Uint8Array,
   options: TransferOptions & { fieldName?: string; filename?: string; fields?: Record<string, string> } = {},
 ): Promise<T> {
   if (input instanceof Blob || input instanceof Uint8Array) {
-    return uploadFile<T>(url, input, { ...options, filename: options.filename ?? ("name" in input ? String(input.name) : "archive.zip") });
+    return upload_file<T>(url, input, { ...options, filename: options.filename ?? ("name" in input ? String(input.name) : "archive.zip") });
   }
   if (typeof input === "string") {
     if (typeof process === "undefined" || !process.versions?.node) throw new TypeError("Browser folders require File objects");
     const { lstat } = await import("node:fs/promises");
     if ((await lstat(input)).isFile()) {
       if (!/\.zip$/i.test(input)) throw new TypeError("Existing archive must end in .zip");
-      return uploadFile<T>(url, input, options);
+      return upload_file<T>(url, input, options);
     }
   }
-  const data = await zipFolder(input);
-  return uploadFile<T>(url, new Blob([data as Uint8Array<ArrayBuffer>], { type: "application/zip" }), {
+  const data = await zip_folder(input);
+  return upload_file<T>(url, new Blob([data as Uint8Array<ArrayBuffer>], { type: "application/zip" }), {
     ...options, filename: options.filename ?? "archive.zip",
   });
 }
@@ -103,7 +103,7 @@ function archiveName(name: string): string {
 }
 
 /** ZIP output is held in memory. Symlinks are skipped for local directories. */
-export async function zipFolder(folder: FileInput): Promise<Uint8Array> {
+export async function zip_folder(folder: FileInput): Promise<Uint8Array> {
   const files: Record<string, Uint8Array> = Object.create(null);
   if (typeof folder === "string") {
     if (typeof process === "undefined" || !process.versions?.node) throw new TypeError("Browser folders require an iterable of File objects");

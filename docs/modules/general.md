@@ -8,16 +8,16 @@
 import { load, save, success, error } from "sindrejs/general";
 
 const settings = await load<{ theme: string }>("settings.json");
-await save("settings.json", { theme: "dark" });
-await save("notes.md", "Hello");
+await save({ theme: "dark" }, "settings.json");
+await save("Hello", "notes.md");
 const image = await load<Uint8Array>("photo.png");
-await save("copy.png", image);
+await save(image, "copy.png");
 
 const result = success(settings); // { success: true, value: settings }
 const failed = error(new Error("failed")); // { success: false, error }
 ```
 
-`.json` 或 JSON MIME 自动解析/序列化；常见文本扩展名和 `text/*` 自动读取为字符串。`load()` 还接受 `Response` 和 `File`，`save()` 接受文本、JSON 可序列化值、`Uint8Array`、`ArrayBuffer` 或 `Blob`。Node/Bun 的保存会创建父目录。浏览器字符串路径用于网络读取，本地保存需传入 `FileSystemFileHandle`。
+与 sindre 一致，`load(source)` 接收来源，`save(value, destination)` 先传数据再传目标。`.json` 或 JSON MIME 自动解析/序列化；常见文本扩展名和 `text/*` 自动读取为字符串。`load()` 还接受 `Response` 和 `File`，`save()` 接受文本、JSON 可序列化值、`Uint8Array`、`ArrayBuffer` 或 `Blob`。Node/Bun 的保存会创建父目录。浏览器字符串路径用于网络读取，本地保存需传入 `FileSystemFileHandle`。
 
 | 扩展名 | `load` 默认返回 | `save` 对象输入 |
 | --- | --- | --- |
@@ -31,14 +31,14 @@ const failed = error(new Error("failed")); // { success: false, error }
 
 ```ts
 const model = await load("model.glb"); // GLTF，使用后释放场景资源
-await save("copy.glb", model);
+await save(model, "copy.glb");
 const geometry = await load("shape.ply"); // BufferGeometry
-await save("shape.stl", geometry);
+await save(geometry, "shape.stl");
 const session = await load("model.onnx"); // 使用完后 await session.release()
 const original = await load<Uint8Array>("model.onnx", { as: "bytes" });
-await save("model-copy.onnx", original);
+await save(original, "model-copy.onnx");
 const config = await load<Record<string, string>>(".env.local");
-await save(".env.generated", { API_URL: "https://example.com", DEBUG: false });
+await save({ API_URL: "https://example.com", DEBUG: false }, ".env.generated");
 ```
 
 `.env` 解析支持 `KEY=value`、`export KEY=value`、注释和引号中的空格或换行；返回的值都是字符串。`load()` **不会**修改 `process.env`。浏览器可读取用户提供的 `File`；应用不应把服务端密钥文件发布到静态资源目录。
@@ -47,29 +47,29 @@ await save(".env.generated", { API_URL: "https://example.com", DEBUG: false });
 
 根入口的 `load_module()` 可按需加载 `general`、`utils_2d`、`utils_3d`、`utils_3d_react`、`utils_ui_react`、`utils_ui_toast`、`utils_ui_progress`、`utils_ui_video`、`utils_ui_widgets`、`utils_ui_list`、`utils_ui_markdown`、`utils_ui_dnd`、`utils_ui_swiper`、`utils_agent` 或 `ai`。`lazy_module(() => import("..."))` 可包装自定义模块，缓存成功结果，并在失败后允许重试。
 
-`Result` 的辅助函数现在是 `success(value)` 和 `error(reason)`；判别字段为 `result.success`。`safeParseJSON()` 也返回这种结构。旧 `ok/err`、`loadText/loadJSON/saveText/saveJSON` 和显式文件适配器已移除。
+`Result` 的辅助函数现在是 `success(value)` 和 `error(reason)`；判别字段为 `result.success`。`safe_parse_json()` 也返回这种结构。旧 `ok/err`、`loadText/loadJSON/saveText/saveJSON` 和显式文件适配器已移除。
 
 ## 下载与上传
 
 ```ts
-import { downloadFile, downloadFiles, uploadFile, zipFolder, uploadZip, save } from "sindrejs/general";
+import { download_file, download_files, upload_file, zip_folder, upload_zip, save } from "sindrejs/general";
 
-const file = await downloadFile("https://example.com/report.pdf");
-await save(`/tmp/${file.name}`, file.data); // Node/Bun
-const many = await downloadFiles(urls, { concurrency: 3, signal });
-await uploadFile("https://example.com/upload", fileInput.files![0]);
-const archive = await zipFolder("./assets"); // Node/Bun 目录，或浏览器 File[]
-await uploadZip("https://example.com/upload", "./assets", { filename: "assets.zip" });
+const file = await download_file("https://example.com/report.pdf");
+await save(file.data, `/tmp/${file.name}`); // Node/Bun
+const many = await download_files(urls, { concurrency: 3, signal });
+await upload_file("https://example.com/upload", fileInput.files![0]);
+const archive = await zip_folder("./assets"); // Node/Bun 目录，或浏览器 File[]
+await upload_zip("https://example.com/upload", "./assets", { filename: "assets.zip" });
 ```
 
-`downloadFile()` 返回 `{ name, data, contentType }`，不会自动覆盖磁盘文件；`downloadFiles()` 按输入顺序返回，默认最多三个并发。`uploadFile()` 使用 Axios 的 `multipart/form-data`，可传 `File`、`Blob`、字节或本地路径，并接受 `fieldName`、`filename`、`fields`、`headers`、`signal`、Axios `client` 或 `adapter`。本地路径按原始字节上传。不要自己设置 multipart 的 `Content-Type` 边界。`uploadZip()` 可直接上传现成 `.zip` 文件、`Blob`，或先压缩目录、`File[]` 再上传；服务器必须提供相应上传端点。`zipFolder()` 保留相对路径、跳过符号链接。压缩包与下载内容当前都在内存中，大文件应改用流式方案。
+`download_file()` 返回 `{ name, data, contentType }`，不会自动覆盖磁盘文件；`download_files()` 按输入顺序返回，默认最多三个并发。`upload_file()` 使用 Axios 的 `multipart/form-data`，可传 `File`、`Blob`、字节或本地路径，并接受 `fieldName`、`filename`、`fields`、`headers`、`signal`、Axios `client` 或 `adapter`。本地路径按原始字节上传。不要自己设置 multipart 的 `Content-Type` 边界。`upload_zip()` 可直接上传现成 `.zip` 文件、`Blob`，或先压缩目录、`File[]` 再上传；服务器必须提供相应上传端点。`zip_folder()` 保留相对路径、跳过符号链接。压缩包与下载内容当前都在内存中，大文件应改用流式方案。
 
 ## 加解密
 
 ```ts
 import { encrypt, decrypt, save, load } from "sindrejs/general";
 
-await save("secret.enc", await encrypt("秘密", password));
+await save(await encrypt("秘密", password), "secret.enc");
 const plain = new TextDecoder().decode(await decrypt(await load<Uint8Array>("secret.enc"), password));
 ```
 
@@ -96,9 +96,9 @@ Pino 提供结构化日志和组件子 logger；默认级别 `debug`，`success`
 ## Axios 请求
 
 ```ts
-import { createHttpClient, get_logger } from "sindrejs/general";
+import { get_http_client, get_logger } from "sindrejs/general";
 
-const http = createHttpClient({ baseURL: "https://example.com/api/", timeout: 10_000, logger: get_logger("API") });
+const http = get_http_client({ baseURL: "https://example.com/api/", timeout: 10_000, logger: get_logger("API") });
 const item = await http.get<{ id: number }>("items/1");
 await http.post("items", { name: "test" });
 http.instance.interceptors.request.use((config) => config);
@@ -108,7 +108,7 @@ http.instance.interceptors.request.use((config) => config);
 
 ## 其他功能
 
-`sleep()`、`retry()` 支持 `AbortSignal`；`SSEDecoder` 和 `readSSEStream()` 处理流式 UTF-8、CRLF、多行 `data:` 和取消。Agent 使用的 `readSSEStream` 保持 Fetch `Response` 输入；URL 上传下载受服务端鉴权与浏览器 CORS 配置约束。
+`sleep()`、`retry()` 支持 `AbortSignal`；`SSEDecoder` 和 `read_sse_stream()` 处理流式 UTF-8、CRLF、多行 `data:` 和取消。Agent 使用的 `read_sse_stream` 保持 Fetch `Response` 输入；URL 上传下载受服务端鉴权与浏览器 CORS 配置约束。
 
 `runtime/algorithms.ts` 集中放置不依赖 UI 的通用算法，`runtime/index.ts` 导出，并由 `sindrejs/general` 统一公开：
 
@@ -136,7 +136,7 @@ const encoded = await file_to_base64(file); // File、Blob、Response、文件�
 const dataUrl = await file_to_base64(file, { dataUrl: true });
 const restored = base64_to_file(dataUrl, "copy.bin"); // 浏览器或支持 File 的运行时
 const raw = base64_to_bytes(encoded);
-await save("copy.bin", raw); // Node/Bun
+await save(raw, "copy.bin"); // Node/Bun
 const blob = base64_to_blob(dataUrl); // MIME 默认取 data URL
 const again = bytes_to_base64(raw);
 ```

@@ -17,7 +17,7 @@ export interface HttpClientOptions {
 }
 
 /** Axios instance plus data-only helpers; instance exposes interceptors and Axios configuration. */
-export function createHttpClient({ baseURL, headers, timeout, adapter, logger }: HttpClientOptions) {
+export function get_http_client({ baseURL, headers, timeout, adapter, logger }: HttpClientOptions) {
   const instance: AxiosInstance = axios.create({ baseURL, headers, timeout, adapter });
   const request = async <T>(path: string, config: AxiosRequestConfig = {}): Promise<T> => {
     const logPath = path.split(/[?#]/, 1)[0];

@@ -2,6 +2,8 @@
 
 这是一个 npm 包，使用具名子路径导入，例如 `sindrejs/utils_3d`，JS/TS 中不使用 Python 式 `sindrejs.utils_3d` 属性路径。根入口 `sindrejs` 只提供 `load_module()` 和 `lazy_module()`，不立即引入所有模块；需要同步工具时先 `await load_module("utils_2d")`，获得模块后函数仍是同步的。
 
+公共工具函数沿用 sindre 的下划线命名，`load(source)`、`save(value, destination)` 保持数据与路径顺序一致。React 组件用 PascalCase，hooks 用 `useXxx`；第三方类、参数对象和事件仍采用 JS/TS 原生名称。调用方在统一入口和独立后端入口使用同一组 `get_xxx` 名称。
+
 - `general` 不导入 React、Three.js 或 AI 引擎；Axios 与 Pino 是通用基础依赖，`load/save` 位于 `io.ts`，压缩和传输位于 `transfer.ts`，在需要时才动态加载 Node/Bun 文件系统。公开入口只有 `sindrejs/general`。
 - 浏览器的本地文件读取传入 `File/Blob`，本地保存传入 File System Access 句柄；URL 用 `fetch`。Node/Bun 的字符串路径代表本地文件，HTTP(S) 字符串代表远程资源。
 - 2D 使用浏览器 Canvas 2D API。Three.js、React、AI 引擎是可选 peer dependency，使用对应入口才安装。

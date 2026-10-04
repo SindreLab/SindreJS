@@ -15,11 +15,11 @@ test("unified local file API preserves JSON and text", async () => {
   const dir = await mkdtemp(join(tmpdir(), "sindrejs-"));
   try {
     const path = join(dir, "one.json");
-    await save(path, { value: "中文" });
+    await save({ value: "中文" }, path);
     assert.deepEqual(await load(path), { value: "中文" });
-    await save(join(dir, "nested", "a.md"), "中文");
+    await save("中文", join(dir, "nested", "a.md"));
     assert.equal(await load(join(dir, "nested", "a.md")), "中文");
-    await assert.rejects(save(path, undefined), TypeError);
+    await assert.rejects(save(undefined, path), TypeError);
   } finally { await rm(dir, { recursive: true, force: true }); }
 });
 
@@ -28,7 +28,7 @@ test("Bun uses the same general entry", async () => {
   const dir = await mkdtemp(join(tmpdir(), "sindrejs-bun-"));
   try {
     const path = join(dir, "one.json");
-    await save(path, { value: 42 });
+    await save({ value: 42 }, path);
     assert.deepEqual(await load(path), { value: 42 });
   } finally { await rm(dir, { recursive: true, force: true }); }
 });

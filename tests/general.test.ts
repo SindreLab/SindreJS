@@ -3,7 +3,7 @@ import { mkdtemp, mkdir, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { unzipSync } from "fflate";
-import { base64_to_blob, base64_to_bytes, base64_to_file, bytes_to_base64, copy_text, debounce, decrypt, downloadFile, downloadFiles, encrypt, file_to_base64, get_battery_status, get_network_status, get_system_status, load, save, throttle, uploadFile, uploadZip, zipFolder } from "../src/general/index.ts";
+import { base64_to_blob, base64_to_bytes, base64_to_file, bytes_to_base64, copy_text, debounce, decrypt, download_file, download_files, encrypt, file_to_base64, get_battery_status, get_network_status, get_system_status, load, save, throttle, upload_file, upload_zip, zip_folder } from "../src/general/index.ts";
 
 test("arbitrary file bytes round trip through base64 and data URLs", async () => {
   const raw = Uint8Array.of(0, 1, 128, 255);
@@ -20,7 +20,7 @@ test("arbitrary file bytes round trip through base64 and data URLs", async () =>
   const dir = await mkdtemp(join(tmpdir(), "sindrejs-base64-"));
   try {
     const path = join(dir, "any.unknown");
-    await save(path, raw);
+    await save(raw, path);
     expect(await file_to_base64(path)).toBe(encoded);
   } finally { await rm(dir, { recursive: true, force: true }); }
 });
@@ -50,10 +50,10 @@ test("runtime status and clipboard fail safely outside a browser", async () => {
 test("load/save chooses JSON, text and binary and supports browser handles", async () => {
   const dir = await mkdtemp(join(tmpdir(), "sindrejs-general-"));
   try {
-    await save(join(dir, "data.json"), { label: "中文" });
-    await save(join(dir, "note.md"), "hello");
-    await save(join(dir, "raw.bin"), Uint8Array.of(0, 255));
-    await save(join(dir, "download.json"), new TextEncoder().encode('{"raw":true}'));
+    await save({ label: "中文" }, join(dir, "data.json"));
+    await save("hello", join(dir, "note.md"));
+    await save(Uint8Array.of(0, 255), join(dir, "raw.bin"));
+    await save(new TextEncoder().encode('{"raw":true}'), join(dir, "download.json"));
     expect(await load(join(dir, "data.json"))).toEqual({ label: "中文" });
     expect(await load(join(dir, "note.md"))).toBe("hello");
     expect(await load(join(dir, "raw.bin"))).toEqual(Uint8Array.of(0, 255));
@@ -61,7 +61,7 @@ test("load/save chooses JSON, text and binary and supports browser handles", asy
     expect(await load(new Response('{"ok":true}', { headers: { "content-type": "application/json" } }))).toEqual({ ok: true });
     let written = "";
     const handle = { name: "note.txt", getFile: async () => new File([written], "note.txt"), createWritable: async () => ({ write: async (b: Uint8Array) => { written = new TextDecoder().decode(b); }, close: async () => {}, abort: async () => {} }) };
-    await save(handle, "browser");
+    await save("browser", handle);
     expect(await load(handle)).toBe("browser");
   } finally { await rm(dir, { recursive: true, force: true }); }
 });
@@ -70,27 +70,27 @@ test("load and save .env without touching process.env", async () => {
   const dir = await mkdtemp(join(tmpdir(), "sindrejs-env-"));
   try {
     const path = join(dir, ".env.local");
-    await save(path, { API_URL: "https://example.com/a#b", PORT: 8080, FLAG: true });
+    await save({ API_URL: "https://example.com/a#b", PORT: 8080, FLAG: true }, path);
     expect(await load(path)).toEqual({ API_URL: "https://example.com/a#b", PORT: "8080", FLAG: "true" });
     expect(process.env.API_URL).toBeUndefined();
     expect(await load(new File(["# comment\nexport A='a # b'\nB=first # tail\nC=\"line\\nnext\"\n"], ".env")))
       .toEqual({ A: "a # b", B: "first", C: "line\nnext" });
-    await expect(save(path, { "BAD-KEY": "value" })).rejects.toThrow();
+    await expect(save({ "BAD-KEY": "value" }, path)).rejects.toThrow();
   } finally { await rm(dir, { recursive: true, force: true }); }
 });
 
-test("zipFolder preserves nested paths and skips symlinks", async () => {
+test("zip_folder preserves nested paths and skips symlinks", async () => {
   const dir = await mkdtemp(join(tmpdir(), "sindrejs-zip-"));
   try {
     await mkdir(join(dir, "nested"));
     await mkdir(join(dir, "empty"));
     await writeFile(join(dir, "nested", "a.txt"), "A");
     await symlink(join(dir, "nested", "a.txt"), join(dir, "link.txt"));
-    const archive = unzipSync(await zipFolder(dir));
+    const archive = unzipSync(await zip_folder(dir));
     expect(Object.keys(archive).sort()).toEqual(["empty/", "nested/a.txt"]);
     expect(new TextDecoder().decode(archive["nested/a.txt"])).toBe("A");
     const files = [new File(["B"], "b.txt")];
-    expect(Object.keys(unzipSync(await zipFolder(files)))).toEqual(["b.txt"]);
+    expect(Object.keys(unzipSync(await zip_folder(files)))).toEqual(["b.txt"]);
   } finally { await rm(dir, { recursive: true, force: true }); }
 });
 
@@ -110,25 +110,25 @@ test("upload and download use multipart, preserve order and bound concurrency", 
     active--;
     return { data: new TextEncoder().encode(String(config.url)).buffer, status: 200, statusText: "OK", headers: { "content-type": "text/plain" }, config };
   };
-  const uploaded = await uploadFile<{ name: string }>("https://example.com/upload", new File(["abc"], "a.txt"), { adapter });
+  const uploaded = await upload_file<{ name: string }>("https://example.com/upload", new File(["abc"], "a.txt"), { adapter });
   expect(uploaded.name).toBe("a.txt");
   const dir = await mkdtemp(join(tmpdir(), "sindrejs-upload-"));
   try {
     const path = join(dir, "data.json");
     await writeFile(path, '{"a":1}');
-    const local = await uploadFile<{ bytes: number }>("https://example.com/upload", path, { adapter });
+    const local = await upload_file<{ bytes: number }>("https://example.com/upload", path, { adapter });
     expect(local.bytes).toBe(7);
     const archivePath = join(dir, "ready.zip");
-    await writeFile(archivePath, await zipFolder([new File(["z"], "z.txt")]));
-    const existing = await uploadZip<{ name: string }>("https://example.com/upload", archivePath, { adapter });
+    await writeFile(archivePath, await zip_folder([new File(["z"], "z.txt")]));
+    const existing = await upload_zip<{ name: string }>("https://example.com/upload", archivePath, { adapter });
     expect(existing.name).toBe("ready.zip");
   } finally { await rm(dir, { recursive: true, force: true }); }
-  const zipped = await uploadZip<{ name: string }>("https://example.com/upload", [new File(["a"], "a.txt")], { adapter });
+  const zipped = await upload_zip<{ name: string }>("https://example.com/upload", [new File(["a"], "a.txt")], { adapter });
   expect(zipped.name).toBe("archive.zip");
-  const files = await downloadFiles(["https://example.com/1", "https://example.com/2", "https://example.com/3"], { adapter, concurrency: 2 });
+  const files = await download_files(["https://example.com/1", "https://example.com/2", "https://example.com/3"], { adapter, concurrency: 2 });
   expect(files.map((f) => f.name)).toEqual(["1", "2", "3"]);
   expect(peak).toBe(2);
-  expect(new TextDecoder().decode((await downloadFile("https://example.com/x", { adapter })).data)).toBe("https://example.com/x");
+  expect(new TextDecoder().decode((await download_file("https://example.com/x", { adapter })).data)).toBe("https://example.com/x");
 });
 
 test("AES-GCM decrypts and rejects wrong password or tampered data", async () => {

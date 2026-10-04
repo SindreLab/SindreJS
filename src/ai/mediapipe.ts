@@ -9,7 +9,7 @@ export { FaceDetector, FaceLandmarker, GestureRecognizer, HandLandmarker,
   HolisticLandmarker, ImageClassifier, ImageEmbedder, ImageSegmenter,
   InteractiveSegmenter, InteractiveSegmenterLegacy, ObjectDetector, PoseLandmarker };
 
-export const visionTaskKinds = [
+export const vision_task_kinds = [
   "faceDetector", "faceLandmarker", "gestureRecognizer", "handLandmarker",
   "holisticLandmarker", "imageClassifier", "imageEmbedder", "imageSegmenter",
   "interactiveSegmenter", "interactiveSegmenterLegacy", "objectDetector", "poseLandmarker",
@@ -28,27 +28,27 @@ function visionFileset(wasmPath: string) {
   return pending;
 }
 
-export const createFaceDetector = async (wasmPath: string, options: Parameters<typeof FaceDetector.createFromOptions>[1]) =>
+export const get_face_detector = async (wasmPath: string, options: Parameters<typeof FaceDetector.createFromOptions>[1]) =>
   FaceDetector.createFromOptions(await visionFileset(wasmPath), options);
-export const createFaceLandmarker = async (wasmPath: string, options: Parameters<typeof FaceLandmarker.createFromOptions>[1]) =>
+export const get_face_landmarker = async (wasmPath: string, options: Parameters<typeof FaceLandmarker.createFromOptions>[1]) =>
   FaceLandmarker.createFromOptions(await visionFileset(wasmPath), options);
-export const createGestureRecognizer = async (wasmPath: string, options: Parameters<typeof GestureRecognizer.createFromOptions>[1]) =>
+export const get_gesture_recognizer = async (wasmPath: string, options: Parameters<typeof GestureRecognizer.createFromOptions>[1]) =>
   GestureRecognizer.createFromOptions(await visionFileset(wasmPath), options);
-export const createHandLandmarker = async (wasmPath: string, options: Parameters<typeof HandLandmarker.createFromOptions>[1]) =>
+export const get_hand_landmarker = async (wasmPath: string, options: Parameters<typeof HandLandmarker.createFromOptions>[1]) =>
   HandLandmarker.createFromOptions(await visionFileset(wasmPath), options);
-export const createHolisticLandmarker = async (wasmPath: string, options: Parameters<typeof HolisticLandmarker.createFromOptions>[1]) =>
+export const get_holistic_landmarker = async (wasmPath: string, options: Parameters<typeof HolisticLandmarker.createFromOptions>[1]) =>
   HolisticLandmarker.createFromOptions(await visionFileset(wasmPath), options);
-export const createImageClassifier = async (wasmPath: string, options: Parameters<typeof ImageClassifier.createFromOptions>[1]) =>
+export const get_image_classifier = async (wasmPath: string, options: Parameters<typeof ImageClassifier.createFromOptions>[1]) =>
   ImageClassifier.createFromOptions(await visionFileset(wasmPath), options);
-export const createImageEmbedder = async (wasmPath: string, options: Parameters<typeof ImageEmbedder.createFromOptions>[1]) =>
+export const get_image_embedder = async (wasmPath: string, options: Parameters<typeof ImageEmbedder.createFromOptions>[1]) =>
   ImageEmbedder.createFromOptions(await visionFileset(wasmPath), options);
-export const createImageSegmenter = async (wasmPath: string, options: Parameters<typeof ImageSegmenter.createFromOptions>[1]) =>
+export const get_image_segmenter = async (wasmPath: string, options: Parameters<typeof ImageSegmenter.createFromOptions>[1]) =>
   ImageSegmenter.createFromOptions(await visionFileset(wasmPath), options);
-export const createInteractiveSegmenter = async (wasmPath: string, options: Parameters<typeof InteractiveSegmenter.createFromOptions>[1]) =>
+export const get_interactive_segmenter = async (wasmPath: string, options: Parameters<typeof InteractiveSegmenter.createFromOptions>[1]) =>
   InteractiveSegmenter.createFromOptions(await visionFileset(wasmPath), options);
-export const createInteractiveSegmenterLegacy = async (wasmPath: string, options: Parameters<typeof InteractiveSegmenterLegacy.createFromOptions>[1]) =>
+export const get_interactive_segmenter_legacy = async (wasmPath: string, options: Parameters<typeof InteractiveSegmenterLegacy.createFromOptions>[1]) =>
   InteractiveSegmenterLegacy.createFromOptions(await visionFileset(wasmPath), options);
-export const createObjectDetector = async (wasmPath: string, options: Parameters<typeof ObjectDetector.createFromOptions>[1]) =>
+export const get_object_detector = async (wasmPath: string, options: Parameters<typeof ObjectDetector.createFromOptions>[1]) =>
   ObjectDetector.createFromOptions(await visionFileset(wasmPath), options);
-export const createPoseLandmarker = async (wasmPath: string, options: Parameters<typeof PoseLandmarker.createFromOptions>[1]) =>
+export const get_pose_landmarker = async (wasmPath: string, options: Parameters<typeof PoseLandmarker.createFromOptions>[1]) =>
   PoseLandmarker.createFromOptions(await visionFileset(wasmPath), options);

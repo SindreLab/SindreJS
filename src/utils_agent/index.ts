@@ -32,7 +32,7 @@ function lastAnswer(messages: BaseMessage[]): AIMessage {
 }
 
 /** Keep LangChain messages intact, including content blocks and tool metadata. */
-export function createOpenAICompatibleAgent(options: OpenAICompatibleAgentOptions) {
+export function get_openai_compatible_agent(options: OpenAICompatibleAgentOptions) {
   const model = new ChatOpenAI({
     model: options.model,
     apiKey: options.apiKey,
@@ -78,19 +78,19 @@ export function createOpenAICompatibleAgent(options: OpenAICompatibleAgentOption
 }
 
 /** Standard LangChain content blocks. Endpoint support varies by model/provider. */
-export function userMessage(...blocks: ContentBlock.Standard[]): HumanMessage {
+export function get_user_message(...blocks: ContentBlock.Standard[]): HumanMessage {
   return new HumanMessage({ contentBlocks: blocks });
 }
 
-export function textBlock(text: string): ContentBlock.Standard {
+export function get_text_block(text: string): ContentBlock.Standard {
   return { type: "text", text };
 }
 
-export function imageBlock(url: string): ContentBlock.Standard {
+export function get_image_block(url: string): ContentBlock.Standard {
   return { type: "image", url };
 }
 
-export function mediaBlock(
+export function get_media_block(
   type: "image" | "audio" | "video" | "file",
   data: string,
   mimeType: string,
@@ -99,7 +99,7 @@ export function mediaBlock(
 }
 
 /** Send normalized events to a browser using the Web Response/ReadableStream API. */
-export function agentSSE(events: AsyncIterable<AgentEvent>, signal?: AbortSignal): Response {
+export function get_agent_sse(events: AsyncIterable<AgentEvent>, signal?: AbortSignal): Response {
   const encoder = new TextEncoder();
   const iterator = events[Symbol.asyncIterator]();
   let closed = false;

@@ -116,11 +116,11 @@ export async function load<T = unknown>(source: LoadSource, options: LoadOptions
   if (ext === "onnx") {
     if (isServer()) {
       const modulePath = "../ai/onnx/node.js";
-      const { createNodeOnnxRunner } = await import(modulePath) as typeof import("../ai/onnx/node.js");
-      return await createNodeOnnxRunner(bytes) as T;
+      const { get_node_onnx_runner } = await import(modulePath) as typeof import("../ai/onnx/node.js");
+      return await get_node_onnx_runner(bytes) as T;
     }
-    const { createWebOnnxRunner } = await import("../ai/onnx/web.js");
-    return await createWebOnnxRunner(bytes) as T;
+    const { get_web_onnx_runner } = await import("../ai/onnx/web.js");
+    return await get_web_onnx_runner(bytes) as T;
   }
   switch (kind(name, mime)) {
     case "json": return JSON.parse(new TextDecoder().decode(bytes)) as T;
@@ -130,7 +130,7 @@ export async function load<T = unknown>(source: LoadSource, options: LoadOptions
 }
 
 /** Local Node/Bun path or browser File System Access handle; creates parent directories on the server. */
-export async function save(destination: SaveDestination, value: unknown): Promise<void> {
+export async function save(value: unknown, destination: SaveDestination): Promise<void> {
   const name = typeof destination === "string" ? destination : destination.name;
   const format = kind(name);
   const ext = extension(name);
@@ -204,7 +204,7 @@ export async function save(destination: SaveDestination, value: unknown): Promis
     catch (reason) { await writer.abort().catch(() => undefined); throw reason; }
     return;
   }
-  if (isWebURL(destination)) throw new TypeError("Remote writes require uploadFile or an application API");
+  if (isWebURL(destination)) throw new TypeError("Remote writes require upload_file or an application API");
   if (!isServer()) throw new TypeError("Browser save requires a FileSystemFileHandle");
   const [{ mkdir, writeFile }, { dirname }] = await Promise.all([
     import("node:fs/promises"), import("node:path"),

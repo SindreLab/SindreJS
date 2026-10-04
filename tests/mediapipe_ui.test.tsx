@@ -104,15 +104,15 @@ test("drag and carousel entries render their initial content on the server", () 
 });
 
 test("all JS MediaPipe task classes have creators", () => {
-  expect(vision.visionTaskKinds).toHaveLength(12);
-  for (const kind of vision.visionTaskKinds) {
-    const creator = `create${kind[0]!.toUpperCase()}${kind.slice(1)}` as keyof typeof vision;
+  expect(vision.vision_task_kinds).toHaveLength(12);
+  for (const kind of vision.vision_task_kinds) {
+    const creator = `get_${kind.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`)}` as keyof typeof vision;
     expect(typeof vision[creator]).toBe("function");
   }
-  expect(typeof audio.createAudioClassifier).toBe("function");
-  for (const kind of text.textTaskKinds) {
-    const creator = `create${kind[0]!.toUpperCase()}${kind.slice(1)}` as keyof typeof text;
+  expect(typeof audio.get_audio_classifier).toBe("function");
+  for (const kind of text.text_task_kinds) {
+    const creator = `get_${kind.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`)}` as keyof typeof text;
     expect(typeof text[creator]).toBe("function");
   }
-  expect(typeof genai.createLlmInference).toBe("function");
+  expect(typeof genai.get_llm_inference).toBe("function");
 });

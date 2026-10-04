@@ -1,7 +1,7 @@
 /** TensorFlow.js graph-model lifecycle. Caller owns input and output tensors. */
 import * as tf from "@tensorflow/tfjs";
 
-export async function createGraphRunner(source: Parameters<typeof tf.loadGraphModel>[0]) {
+export async function get_graph_runner(source: Parameters<typeof tf.loadGraphModel>[0]) {
   const model = await tf.loadGraphModel(source);
   let closed = false;
   return {
@@ -15,6 +15,6 @@ export async function createGraphRunner(source: Parameters<typeof tf.loadGraphMo
 }
 
 /** Dispose outputs after their values have been copied; do not pass input tensors. */
-export function disposeGraphOutput(output: tf.Tensor | tf.Tensor[] | tf.NamedTensorMap): void {
+export function dispose_graph_output(output: tf.Tensor | tf.Tensor[] | tf.NamedTensorMap): void {
   tf.dispose(output);
 }

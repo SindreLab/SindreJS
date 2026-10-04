@@ -1,9 +1,9 @@
 import { afterAll, expect, test } from "bun:test";
 import { AIMessage, HumanMessage } from "@langchain/core/messages";
 import {
-  agentSSE, createOpenAICompatibleAgent, imageBlock, textBlock, userMessage,
+  get_agent_sse, get_openai_compatible_agent, get_image_block, get_text_block, get_user_message,
 } from "../src/utils_agent/index.ts";
-import { readSSEStream } from "../src/general/index.ts";
+import { read_sse_stream } from "../src/general/index.ts";
 
 let request: Record<string, unknown> | undefined;
 const originalFetch = globalThis.fetch;
@@ -23,10 +23,10 @@ globalThis.fetch = async (req, init) => {
 };
 afterAll(() => { globalThis.fetch = originalFetch; });
 
-const agent = createOpenAICompatibleAgent({ model: "mock", apiKey: "test", baseURL: "https://mock.example/v1" });
+const agent = get_openai_compatible_agent({ model: "mock", apiKey: "test", baseURL: "https://mock.example/v1" });
 
 test("LangChain message keeps image block and uses chat completions", async () => {
-  const input = userMessage(textBlock("描述图片"), imageBlock("https://example.com/a.png"));
+  const input = get_user_message(get_text_block("描述图片"), get_image_block("https://example.com/a.png"));
   expect(input).toBeInstanceOf(HumanMessage);
   const result = await agent.run([input]);
   expect(result.message).toBeInstanceOf(AIMessage);
@@ -47,9 +47,9 @@ test("SSE output round trips through general reader", async () => {
     yield { type: "text" as const, text: "你好" };
     yield { type: "done" as const, message: new AIMessage("你好"), messages: [] };
   }
-  const response = agentSSE(events());
+  const response = get_agent_sse(events());
   const decoded = [];
-  for await (const event of readSSEStream(response)) decoded.push(event);
+  for await (const event of read_sse_stream(response)) decoded.push(event);
   expect(decoded.map((e) => e.event)).toEqual(["text", "done"]);
   expect(JSON.parse(decoded[0]!.data).text).toBe("你好");
 });

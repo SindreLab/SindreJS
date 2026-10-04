@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 const {
-  success, error, retry, sleep, load, save, safeParseJSON, lazy_module, get_logger, get_file_logger,
-  SSEDecoder, readSSEStream, createHttpClient, HttpError,
+  success, error, retry, sleep, load, save, safe_parse_json, lazy_module, get_logger, get_file_logger,
+  SSEDecoder, read_sse_stream, get_http_client, HttpError,
 } = await import(process.env.SINDREJS_TEST_BUILD ? "../dist/general/index.js" : "../src/general/index.ts");
 const { get_canvas_point, get_image_point, get_annotation_hit, show_annotation } = await import(
   process.env.SINDREJS_TEST_BUILD ? "../dist/utils_2d/index.js" : "../src/utils_2d/index.ts"
@@ -11,7 +11,7 @@ const { get_canvas_point, get_image_point, get_annotation_hit, show_annotation }
 test("Result names and automatic JSON loading", async () => {
   assert.deepEqual(success(4), { success: true, value: 4 });
   assert.deepEqual(error("bad"), { success: false, error: "bad" });
-  assert.equal(safeParseJSON("not-json").success, false);
+  assert.equal(safe_parse_json("not-json").success, false);
   assert.deepEqual(await load(new File(['{"a":1}'], "a.json")), { a: 1 });
 });
 
@@ -39,13 +39,13 @@ test("SSE handles split UTF-8, CRLF, multiline payloads, and trailing frame", ()
   ]);
 });
 
-test("readSSEStream cancels reader when consumer stops", async () => {
+test("read_sse_stream cancels reader when consumer stops", async () => {
   let cancelled = false;
   const response = new Response(new ReadableStream({
     start(c) { c.enqueue(new TextEncoder().encode("data: one\n\n")); },
     cancel() { cancelled = true; },
   }));
-  for await (const event of readSSEStream(response)) {
+  for await (const event of read_sse_stream(response)) {
     assert.equal(event.data, "one");
     break;
   }
@@ -54,7 +54,7 @@ test("readSSEStream cancels reader when consumer stops", async () => {
 
 test("HTTP client merges headers and does not retry failed writes", async () => {
   const calls = [];
-  const client = createHttpClient({
+  const client = get_http_client({
     baseURL: "https://example.org/api/",
     headers: { "X-Base": "yes" },
     adapter: async (config) => {
@@ -69,7 +69,7 @@ test("HTTP client merges headers and does not retry failed writes", async () => 
   assert.equal(calls[0].headers.get("content-type"), "application/json");
   assert.equal(calls.length, 1);
   const { AxiosError } = await import("axios");
-  const bad = createHttpClient({ baseURL: "https://example.org/", adapter: async (config) => {
+  const bad = get_http_client({ baseURL: "https://example.org/", adapter: async (config) => {
     const response = { data: "oops", status: 500, statusText: "Bad", headers: {}, config };
     throw new AxiosError("bad", "ERR_BAD_RESPONSE", config, undefined, response);
   } });
@@ -91,6 +91,40 @@ test("Canvas drawing restores caller state", () => {
   show_annotation(ctx, { kind: "keypoint", x: 2, y: 3 }, { scale: 2, offsetX: 0, offsetY: 0 });
   assert.equal(calls[0][0], "save");
   assert.equal(calls.at(-1)[0], "restore");
+});
+
+test("3D spline samples and screen insertion use stable control segments", async () => {
+  const { get_catmull_rom_points, get_curve_insert_index, get_polyline_length } = await import(
+    process.env.SINDREJS_TEST_BUILD ? "../dist/utils_3d/index.js" : "../src/utils_3d/index.ts"
+  );
+  const points = [[0, 0, 0], [10, 0, 0], [20, 0, 0]];
+  const samples = get_catmull_rom_points(points, 20);
+  assert.equal(samples.length, 21);
+  assert.deepEqual(samples[0], points[0]);
+  assert.deepEqual(samples.at(-1), points.at(-1));
+  assert.equal(get_curve_insert_index(5, 0, 3, samples, p => [p[0], p[1]]), 1);
+  assert.equal(get_polyline_length(points), 20);
+  assert.throws(() => get_catmull_rom_points(points, 0), RangeError);
+});
+
+test("surface path follows mesh edges and refreshes changed control points", async () => {
+  const { get_path_cache, get_mesh_path_data, get_surface_path } = await import(
+    process.env.SINDREJS_TEST_BUILD ? "../dist/utils_3d/index.js" : "../src/utils_3d/index.ts"
+  );
+  const mesh = { faces: Uint32Array.of(0, 1, 2, 0xffffffff),
+    verts: Float32Array.of(0, 0, 0, 2, 0, 0, 2, 2, 0), nbFaces: 1, nbVerts: 3 };
+  const cache = get_path_cache();
+  const data = get_mesh_path_data(cache, () => mesh);
+  assert.deepEqual(data.adj[0].sort(), [1, 2]);
+  const first = get_surface_path([[0, 0, 0], [2, 2, 0]], false, cache, () => mesh);
+  assert.deepEqual(first, [[0, 0, 0], [2, 2, 0]]);
+  assert.equal(get_surface_path([[0, 0, 0], [2, 2, 0]], false, cache, () => mesh), first);
+  const shifted = get_surface_path([[0.0000001, 0, 0], [2, 2, 0]], false, cache, () => mesh);
+  assert.notEqual(shifted, first);
+  assert.equal(cache.cachedSegments.length, 1);
+  assert.deepEqual(get_surface_path([[0, 0, 0]], false, cache, () => mesh), [[0, 0, 0]]);
+  assert.equal(cache.cachedSegments.length, 0);
+  assert.throws(() => get_mesh_path_data(get_path_cache(), () => ({ ...mesh, nbVerts: 4 })), RangeError);
 });
 
 test("lazy module shares an import and retries after failure", async () => {
@@ -152,13 +186,13 @@ test("unified module loader and 3D formats", async () => {
     const mesh = new Mesh(new BoxGeometry(1, 2, 3));
     for (const ext of ["ply", "stl", "obj", "glb", "gltf"]) {
       const file = join(dir, `shape.${ext}`);
-      await save(file, mesh);
+      await save(mesh, file);
       const parsed = await load(file);
       assert.ok(ext === "ply" || ext === "stl" ? parsed.isBufferGeometry : ext === "obj" ? parsed.isObject3D : parsed.scene?.isObject3D, ext);
       assert.ok((await load(file, { as: "bytes" })).byteLength > 0, ext);
     }
     const onnx = join(dir, "sample.onnx");
-    await save(onnx, Uint8Array.of(1, 2, 3));
+    await save(Uint8Array.of(1, 2, 3), onnx);
     assert.deepEqual(await load(onnx, { as: "bytes" }), Uint8Array.of(1, 2, 3));
   } finally { await rm(dir, { recursive: true, force: true }); }
 });
