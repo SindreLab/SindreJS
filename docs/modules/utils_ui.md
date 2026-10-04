@@ -1,6 +1,6 @@
 # `src/utils_ui`
 
-React UI 以宿主应用安装的 **shadcn/ui + Tailwind CSS 4** 为核心：`react.tsx` 提供异步状态、通知容器与 `SindreUIProvider`，`markdown.tsx` 导出 Markdown、代码块、空状态；`shadcn.tsx` 提供组件映射，`styles.ts` 提供 `cn()`。项目不复制宿主的 shadcn 源码或全局主题。
+React UI 以宿主应用安装的 **shadcn/ui + Tailwind CSS 4** 为核心：`react.tsx` 导出异步状态、原有通知容器、`PageHeader` 与 `SindreUIProvider`；`toast/index.tsx` 导出 Sonner toast；`markdown.tsx` 导出 Markdown、代码块、空状态。`page_header.tsx` 是标题布局，`shadcn.tsx` 提供组件映射，`styles.ts` 提供 `cn()`。项目不复制宿主的 shadcn 源码或全局主题。
 
 ```tsx
 import { MarkdownView } from "sindrejs/utils_ui/markdown";
@@ -28,6 +28,31 @@ const components = { Button, Alert, AlertAction, AlertDescription,
 </SindreUIProvider>;
 ```
 
+## 页面标题与操作通知
+
+在宿主应用安装 `sonner`；在 React 根布局放一个 `ToastHost`。`show_toast` 可从事件处理器或其他浏览器侧代码调用，返回 id 供更新或关闭；不需要 `NotifyProvider`。
+
+```tsx
+import { PageHeader } from "sindrejs/utils_ui/react";
+import { ToastHost, show_toast, dismiss_toast } from "sindrejs/utils_ui/toast";
+
+function ModelsPage() {
+  return <>
+    <ToastHost />
+    <PageHeader title="模型" description="管理模型资源" actions={<button onClick={saveModel}>保存</button>} />
+    <button onClick={() => {
+      const id = show_toast({
+        title: "已保存模型", tone: "success", description: "可以继续编辑",
+        action: { label: "查看", onClick: () => openModel() },
+      });
+      // 需要提前关闭时：dismiss_toast(id)
+    }}>保存并提示</button>
+  </>;
+}
+```
+
+上例中的 `saveModel/openModel` 由宿主实现。`PageHeader` 还接受 `eyebrow`、`back: {label,onClick}`、`className`；标题用语义 `h1`，操作区可传入宿主 shadcn Button。Toast 有 `info/success/warning/error`、`duration` 和稳定的 `id`；点击操作后 Sonner 默认关闭通知，操作函数可调用 `event.preventDefault()` 保持显示。
+
 上例的 `@/` 是宿主项目的路径别名，应使用该项目 `components.json` 中的真实别名。Tailwind 4 的宿主样式文件中显式添加 `@source "../node_modules/sindrejs/dist/utils_ui";`（按 CSS 文件所在目录调整相对路径），才能生成依赖包里的工具类。主题颜色使用 shadcn 的 `background/foreground/muted/border/primary` 等语义变量。无 Provider 时保留基础标记作为兼容回退。
 
 ## 注意
@@ -37,3 +62,4 @@ const components = { Button, Alert, AlertAction, AlertDescription,
 - 组件提供标签、角色与键盘行为，CSS 不污染宿主全局样式。
 - Markdown 不执行原始 HTML；不要打开 `rehype-raw`。代码复制由用户点击触发，需安全上下文的 Clipboard API。Markdown 样式由宿主的 `className` 提供。
 - React 和 Tailwind CSS 是 UI 宿主依赖；`general` 不加载 React。shadcn/ui 的 Button、Alert、Empty、Skeleton 源文件由宿主项目的 CLI 安装，库通过 Provider 组合使用。
+- Sonner 只由 `sindrejs/utils_ui/toast` 引入；在应用根部挂载一次 `ToastHost`，服务端渲染时不调用 `show_toast`。

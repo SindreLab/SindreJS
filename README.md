@@ -8,6 +8,7 @@
 | `sindrejs/general` | 自动读写（含 `.env`）、Axios 请求与传输、Pino 日志、ZIP、加解密、SSE、异步工具 |
 | `sindrejs/utils_2d` | Canvas 2D 标注几何与绘制 |
 | `sindrejs/utils_3d` | Three.js 模型/场景工具 |
+| `sindrejs/utils_3d/react` | React Three Fiber 场景和 Drei 模型、控制器、辅助组件 |
 | `sindrejs/ai` | AI 后端统一入口，调用创建器时才加载后端 |
 | `sindrejs/ai/mediapipe` | MediaPipe Tasks Vision |
 | `sindrejs/ai/mediapipe/audio` | MediaPipe Tasks Audio |
@@ -16,6 +17,7 @@
 | `sindrejs/ai/tfjs` | TensorFlow.js 推理 |
 | `sindrejs/ai/onnx/web`、`sindrejs/ai/onnx/node` | ONNX Runtime Web / Node |
 | `sindrejs/utils_ui/react` | shadcn/ui Provider、React 通知与状态组件 |
+| `sindrejs/utils_ui/toast` | Sonner 操作通知 |
 | `sindrejs/utils_ui/markdown` | Tailwind Markdown、代码块与空状态组件 |
 | `sindrejs/utils_agent` | LangChain 消息、多模态 Agent、流式与 SSE |
 

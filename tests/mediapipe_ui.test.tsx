@@ -1,7 +1,9 @@
 import { expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MarkdownView, EmptyState } from "../src/utils_ui/markdown.tsx";
-import { AsyncStatus, SindreUIProvider } from "../src/utils_ui/react.tsx";
+import { AsyncStatus, PageHeader, SindreUIProvider } from "../src/utils_ui/react.tsx";
+import { ToastHost, show_toast, dismiss_toast } from "../src/utils_ui/toast/index.tsx";
+import { Scene3D, Model3D, preload_model } from "../src/utils_3d/react.tsx";
 import * as vision from "../src/ai/mediapipe.ts";
 import * as audio from "../src/ai/mediapipe_audio.ts";
 import * as text from "../src/ai/mediapipe_text.ts";
@@ -27,6 +29,24 @@ test("UI uses host-provided shadcn components", () => {
   expect(html).toContain("data-shadcn");
   expect(html).toContain("暂无数据");
   expect(html).toContain('aria-label="读取中"');
+});
+
+test("PageHeader renders a semantic title and the supplied actions", () => {
+  const html = renderToStaticMarkup(<PageHeader title="模型" description="浏览模型" eyebrow="工作区" back={{ label: "返回", onClick() {} }} actions={<button>上传</button>} />);
+  expect(html).toContain("<header");
+  expect(html).toContain("<h1");
+  expect(html).toContain("浏览模型");
+  expect(html).toContain("返回");
+  expect(html).toContain("上传");
+});
+
+test("Sonner and React 3D provide isolated React entries", () => {
+  expect(renderToStaticMarkup(<ToastHost position="top-right" />)).toContain('aria-live="polite"');
+  expect(typeof show_toast).toBe("function");
+  expect(typeof dismiss_toast).toBe("function");
+  expect(typeof Scene3D).toBe("function");
+  expect(typeof Model3D).toBe("function");
+  expect(typeof preload_model).toBe("function");
 });
 
 test("all JS MediaPipe task classes have creators", () => {

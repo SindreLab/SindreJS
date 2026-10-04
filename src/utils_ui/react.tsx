@@ -6,6 +6,8 @@ import { cn } from "./styles.js";
 
 export { SindreUIProvider } from "./shadcn.js";
 export type { ShadcnComponents } from "./shadcn.js";
+export { PageHeader } from "./page_header.js";
+export type { PageHeaderProps } from "./page_header.js";
 
 export interface Notice { id: number; message: string; tone: "info" | "success" | "error" }
 interface NotifyContextValue {
