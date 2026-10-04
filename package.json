@@ -30,6 +30,18 @@
       "types": "./dist/ai/mediapipe.d.ts",
       "default": "./dist/ai/mediapipe.js"
     },
+    "./ai/mediapipe/audio": {
+      "types": "./dist/ai/mediapipe_audio.d.ts",
+      "default": "./dist/ai/mediapipe_audio.js"
+    },
+    "./ai/mediapipe/text": {
+      "types": "./dist/ai/mediapipe_text.d.ts",
+      "default": "./dist/ai/mediapipe_text.js"
+    },
+    "./ai/mediapipe/genai": {
+      "types": "./dist/ai/mediapipe_genai.d.ts",
+      "default": "./dist/ai/mediapipe_genai.js"
+    },
     "./ai/tfjs": {
       "types": "./dist/ai/tfjs.d.ts",
       "default": "./dist/ai/tfjs.js"
@@ -46,6 +58,10 @@
       "types": "./dist/utils_ui/react.d.ts",
       "default": "./dist/utils_ui/react.js"
     },
+    "./utils_ui/markdown": {
+      "types": "./dist/utils_ui/markdown.d.ts",
+      "default": "./dist/utils_ui/markdown.js"
+    },
     "./utils_agent": {
       "types": "./dist/utils_agent/index.d.ts",
       "default": "./dist/utils_agent/index.js"
@@ -59,11 +75,16 @@
   },
   "peerDependencies": {
     "@mediapipe/tasks-vision": "*",
+    "@mediapipe/tasks-audio": "*",
+    "@mediapipe/tasks-text": "*",
+    "@mediapipe/tasks-genai": "*",
     "@tensorflow/tfjs": "*",
     "onnxruntime-web": "*",
     "onnxruntime-node": "*",
     "three": "*",
     "react": "^18 || ^19",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
     "langchain": "^1.5.15",
     "@langchain/core": "^1.2.14",
     "@langchain/openai": "^1.6.2",
@@ -73,6 +94,9 @@
     "@mediapipe/tasks-vision": {
       "optional": true
     },
+    "@mediapipe/tasks-audio": { "optional": true },
+    "@mediapipe/tasks-text": { "optional": true },
+    "@mediapipe/tasks-genai": { "optional": true },
     "@tensorflow/tfjs": {
       "optional": true
     },
@@ -88,6 +112,8 @@
     "react": {
       "optional": true
     },
+    "react-markdown": { "optional": true },
+    "remark-gfm": { "optional": true },
     "langchain": {
       "optional": true
     },
@@ -104,6 +130,9 @@
   "devDependencies": {
     "@langchain/core": "^1.2.14",
     "@langchain/openai": "^1.6.2",
+    "@mediapipe/tasks-audio": "^1.0.1",
+    "@mediapipe/tasks-genai": "^0.10.29",
+    "@mediapipe/tasks-text": "^1.0.1",
     "@mediapipe/tasks-vision": "*",
     "@tensorflow/tfjs": "*",
     "@types/bun": "^1.2.0",
@@ -115,6 +144,8 @@
     "onnxruntime-web": "*",
     "react": "^19.0.0",
     "react-dom": "^19.3.0",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
     "three": "*",
     "typescript": "^5.9.0",
     "zod": "^4.6.5"

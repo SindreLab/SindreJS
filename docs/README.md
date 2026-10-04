@@ -4,12 +4,12 @@
 
 | 目录 | 职责 | 详细文档 |
 | --- | --- | --- |
-| `src/general` | 跨运行时通用逻辑与文件适配器 | [general.md](general.md) |
-| `src/utils_2d` | 原生 Canvas 2D 几何、标注绘制 | [utils_2d.md](utils_2d.md) |
-| `src/utils_3d` | Three.js 加载、场景操作、清理 | [utils_3d.md](utils_3d.md) |
+| `src/general` | 跨运行时通用逻辑与文件适配器 | [general.md](modules/general.md) |
+| `src/utils_2d` | 原生 Canvas 2D 几何、标注绘制 | [utils_2d.md](modules/utils_2d.md) |
+| `src/utils_3d` | Three.js 加载、场景操作、清理 | [utils_3d.md](modules/utils_3d.md) |
 | `src/ai` | MediaPipe、TF.js、ONNX 各自独立入口 | [ai.md](ai.md) |
-| `src/utils_agent` | LangChain 消息、多模态 Agent 与 SSE 输出 | [utils_agent.md](utils_agent.md) |
-| `src/utils_ui` | 可复用 React UI，不含业务页面 | [utils_ui.md](utils_ui.md) |
+| `src/utils_agent` | LangChain 消息、多模态 Agent 与 SSE 输出 | [utils_agent.md](modules/utils_agent.md) |
+| `src/utils_ui` | 可复用 React UI 与 Markdown 组件 | [utils_ui.md](modules/utils_ui.md) |
 
-[architecture.md](architecture.md) 说明依赖与调用方式；[development.md](development.md) 说明验证和发布门槛；[roadmap.md](roadmap.md) 列出首版与后续范围。
-常见调用参见 [examples.md](examples.md)。
+[architecture.md](architecture.md) 说明依赖与调用方式；[development.md](guides/development.md) 说明验证和发布门槛；[roadmap.md](guides/roadmap.md) 列出首版与后续范围。
+常见调用参见 [examples.md](guides/examples.md)。每个目录最多 5 个直接文件；模块文档置于 `modules`，开发指南置于 `guides`。

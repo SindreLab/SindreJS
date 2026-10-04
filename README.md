@@ -9,9 +9,13 @@
 | `sindrejs/utils_2d` | Canvas 2D 标注几何与绘制 |
 | `sindrejs/utils_3d` | Three.js 模型/场景工具 |
 | `sindrejs/ai/mediapipe` | MediaPipe Tasks Vision |
+| `sindrejs/ai/mediapipe/audio` | MediaPipe Tasks Audio |
+| `sindrejs/ai/mediapipe/text` | MediaPipe Tasks Text |
+| `sindrejs/ai/mediapipe/genai` | MediaPipe Tasks GenAI |
 | `sindrejs/ai/tfjs` | TensorFlow.js 推理 |
 | `sindrejs/ai/onnx/web`、`sindrejs/ai/onnx/node` | ONNX Runtime Web / Node |
 | `sindrejs/utils_ui/react` | React 通用 UI 组件 |
+| `sindrejs/utils_ui/markdown` | Markdown、代码块与空状态组件 |
 | `sindrejs/utils_agent` | LangChain 消息、多模态 Agent、流式与 SSE |
 
 先读 [docs/README.md](docs/README.md) 了解目录分工、运行环境和限制。安装并检查：
