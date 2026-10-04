@@ -45,7 +45,7 @@ await save(".env.generated", { API_URL: "https://example.com", DEBUG: false });
 
 `{ as: "bytes" }` 跳过解析，适用于复制、上传和自定义格式。ONNX runner 不包含可导出的模型原文件，保存时传原始模型字节。GLTF 带外部纹理/缓冲区时可指定 `{ resourcePath }`；URL 默认取所在目录。浏览器需要安装所用后端、部署 WASM/模型，且对资源满足 CORS；Node 中带外部资源的 GLTF 和依赖 DOM 的贴图导出应在目标环境验证。PLY/STL 不保存完整材质、动画，OBJ 也不自动生成关联 `.mtl`。不通过扩展名猜测 CSV、YAML 等内部结构，只返回原文本。
 
-根入口的 `load_module("general" | "utils_2d" | "utils_3d" | "utils_3d_react" | "utils_ui_react" | "utils_ui_toast" | "utils_ui_widgets" | "utils_ui_list" | "utils_ui_markdown" | "utils_agent" | "ai")` 可按需加载整块模块。`lazy_module(() => import("..."))` 可包装自定义模块，缓存成功结果，并在失败后允许重试。
+根入口的 `load_module("general" | "utils_2d" | "utils_3d" | "utils_3d_react" | "utils_ui_react" | "utils_ui_toast" | "utils_ui_progress" | "utils_ui_widgets" | "utils_ui_list" | "utils_ui_markdown" | "utils_agent" | "ai")` 可按需加载整块模块。`lazy_module(() => import("..."))` 可包装自定义模块，缓存成功结果，并在失败后允许重试。
 
 `Result` 的辅助函数现在是 `success(value)` 和 `error(reason)`；判别字段为 `result.success`。`safeParseJSON()` 也返回这种结构。旧 `ok/err`、`loadText/loadJSON/saveText/saveJSON` 和显式文件适配器已移除。
 

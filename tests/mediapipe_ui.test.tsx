@@ -6,6 +6,7 @@ import { ToastHost, show_toast, dismiss_toast } from "../src/utils_ui/toast/inde
 import { Scene3D, Model3D, preload_model } from "../src/utils_3d/react.tsx";
 import { AvatarImage, CopyButton, DialogBox } from "../src/utils_ui/widgets/index.tsx";
 import { InfiniteScroll, PaginationControls } from "../src/utils_ui/list/index.tsx";
+import { ProgressHost, start_progress, set_progress, increment_progress, complete_progress, track_progress } from "../src/utils_ui/progress/index.tsx";
 import * as vision from "../src/ai/mediapipe.ts";
 import * as audio from "../src/ai/mediapipe_audio.ts";
 import * as text from "../src/ai/mediapipe_text.ts";
@@ -65,6 +66,17 @@ test("dialog, avatar and list controls render accessible server markup", () => {
   expect(html).toContain("AL");
   expect(html).toContain("加载更多");
   expect(html).toContain("2 / 3");
+});
+
+test("progress host renders SSR styles and async tracking preserves results", async () => {
+  expect(renderToStaticMarkup(<ProgressHost />)).toContain("data-sindre-progress");
+  start_progress();
+  set_progress(0.4);
+  increment_progress(0.1);
+  complete_progress();
+  expect(() => set_progress(Number.NaN)).toThrow(RangeError);
+  expect(await Promise.all([track_progress(Promise.resolve(1)), track_progress(async () => 2)])).toEqual([1, 2]);
+  await expect(track_progress(Promise.reject(new Error("failed")))).rejects.toThrow("failed");
 });
 
 test("all JS MediaPipe task classes have creators", () => {

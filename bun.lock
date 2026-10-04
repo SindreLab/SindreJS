@@ -24,9 +24,11 @@
         "@tensorflow/tfjs": "*",
         "@types/bun": "^1.2.0",
         "@types/node": "^24.0.0",
+        "@types/nprogress": "^0.2.3",
         "@types/react": "^19.0.0",
         "@types/three": "^0.180.0",
         "langchain": "^1.5.15",
+        "nprogress": "^0.2.0",
         "onnxruntime-node": "*",
         "onnxruntime-web": "*",
         "react": "^19.0.0",
@@ -45,6 +47,8 @@
         "@mediapipe/tasks-genai": "*",
         "@mediapipe/tasks-text": "*",
         "@mediapipe/tasks-vision": "*",
+        "@react-three/drei": "^10.0.0",
+        "@react-three/fiber": "^9.0.0",
         "@tensorflow/tfjs": "*",
         "langchain": "^1.5.15",
         "onnxruntime-node": "*",
@@ -52,6 +56,7 @@
         "react": "^18 || ^19",
         "react-markdown": "^10.1.0",
         "remark-gfm": "^4.0.1",
+        "sonner": "^2.0.0",
         "tailwindcss": "^4.0.0",
         "three": "*",
         "zod": "^4.6.5",
@@ -63,6 +68,8 @@
         "@mediapipe/tasks-genai",
         "@mediapipe/tasks-text",
         "@mediapipe/tasks-vision",
+        "@react-three/drei",
+        "@react-three/fiber",
         "@tensorflow/tfjs",
         "langchain",
         "onnxruntime-node",
@@ -70,6 +77,7 @@
         "react",
         "react-markdown",
         "remark-gfm",
+        "sonner",
         "tailwindcss",
         "three",
         "zod",
@@ -170,6 +178,8 @@
     "@types/node": ["@types/node@24.19.1", "", { "dependencies": { "undici-types": ">=7.24.0 <7.24.7" } }, "sha512-aS3/DG0oM05K0RIXXP+hKjinGG5IgSSVGzswZxW3O0sS3pH4/fycXundUC9XsszgKCk4gHXylTEK6hyFxVxnoQ=="],
 
     "@types/node-fetch": ["@types/node-fetch@2.6.13", "", { "dependencies": { "@types/node": "*", "form-data": "^4.0.4" } }, "sha512-QGpRVpzSaUs30JBSGPjOg4Uveu384erbHBoT1zeONvyCfwQxIkUshLAOqN/k9EjGviPRmWTTe6aH2qySWKTVSw=="],
+
+    "@types/nprogress": ["@types/nprogress@0.2.3", "", {}, "sha512-k7kRA033QNtC+gLc4VPlfnue58CM1iQLgn1IMAU8VPHGOj7oIHPp9UlhedEnD/Gl8evoCjwkZjlBORtZ3JByUA=="],
 
     "@types/offscreencanvas": ["@types/offscreencanvas@2019.7.3", "", {}, "sha512-ieXiYmgSRXUDeOntE1InxjWyvEelZGP63M+cGuquuRLuIKKT1osnkXjxev9B7d1nXSug5vpunx+gNlbVxMlC9A=="],
 
@@ -492,6 +502,8 @@
     "mustache": ["mustache@4.2.0", "", { "bin": { "mustache": "bin/mustache" } }, "sha512-71ippSywq5Yb7/tVYyGbkBggbU8H3u5Rz56fH60jGFgr8uHwxs+aSKeqmluIVzM0m0kB7xQjKS6qPfd0b2ZoqQ=="],
 
     "node-fetch": ["node-fetch@2.6.13", "", { "dependencies": { "whatwg-url": "^5.0.0" }, "peerDependencies": { "encoding": "^0.1.0" }, "optionalPeers": ["encoding"] }, "sha512-StxNAxh15zr77QvvkmveSQ8uCQ4+v5FkvNTj0OESmiHu+VRi/gXArXtkWMElOsOUNLtUEvI4yS+rdtOHZTwlQA=="],
+
+    "nprogress": ["nprogress@0.2.0", "", {}, "sha512-I19aIingLgR1fmhftnbWWO3dXc0hSxqHQHQb3H8m+K3TnEn/iSeTZZOyvKXWqQESMwuUVnatlCnZdLBZZt2VSA=="],
 
     "object-keys": ["object-keys@1.1.1", "", {}, "sha512-NuAESUOUMrlIXOfHKzD6bpPu3tYt3xvjNdRIQ+FeT0lNb4K8WR70CaDxhuNguS2XG+GjkyMwOzsN5ZktImfhLA=="],
 

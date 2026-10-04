@@ -1,6 +1,6 @@
 # `src/utils_ui`
 
-React UI 以宿主应用安装的 **shadcn/ui + Tailwind CSS 4** 为核心：`react.tsx` 导出异步状态、原有通知容器、`PageHeader` 与 `SindreUIProvider`；`toast/index.tsx` 导出 Sonner toast；`widgets/index.tsx` 导出通用对话框、头像、复制按钮、状态 hooks；`list/index.tsx` 导出分页请求和无限滚动；`markdown.tsx` 导出 Markdown、代码块、空状态。`page_header.tsx` 是标题布局，`shadcn.tsx` 提供组件映射，`styles.ts` 提供 `cn()`。项目不复制宿主的 shadcn 源码或全局主题。
+React UI 以宿主应用安装的 **shadcn/ui + Tailwind CSS 4** 为核心：`react.tsx` 导出异步状态、原有通知容器、`PageHeader` 与 `SindreUIProvider`；`toast/index.tsx` 导出 Sonner toast；`progress/index.tsx` 导出 NProgress 顶部进度条；`widgets/index.tsx` 导出通用对话框、头像、复制按钮、状态 hooks；`list/index.tsx` 导出分页请求和无限滚动；`markdown.tsx` 导出 Markdown、代码块、空状态。`page_header.tsx` 是标题布局，`shadcn.tsx` 提供组件映射，`styles.ts` 提供 `cn()`。项目不复制宿主的 shadcn 源码或全局主题。
 
 ```tsx
 import { MarkdownView } from "sindrejs/utils_ui/markdown";
@@ -53,6 +53,33 @@ function ModelsPage() {
 
 上例中的 `saveModel/openModel` 由宿主实现。`PageHeader` 还接受 `eyebrow`、`back: {label,onClick}`、`className`；标题用语义 `h1`，操作区可传入宿主 shadcn Button。Toast 有 `info/success/warning/error`、`duration` 和稳定的 `id`；点击操作后 Sonner 默认关闭通知，操作函数可调用 `event.preventDefault()` 保持显示。
 
+## 顶部进度条
+
+只在使用 `sindrejs/utils_ui/progress` 的应用安装 `nprogress`。在 React 根布局挂载一次 `ProgressHost`，无需额外导入 NProgress 的 CSS。颜色默认继承 shadcn 的 `--primary`，高度默认 2px，默认不显示右上角 spinner；可传 `color`、`height`、`showSpinner`、`minimum` 和 `trickleSpeed`。
+
+```tsx
+import { ProgressHost, start_progress, set_progress, increment_progress, complete_progress, remove_progress, track_progress } from "sindrejs/utils_ui/progress";
+
+function App() {
+  return <>
+    <ProgressHost />
+    <button onClick={async () => {
+      try { await track_progress(() => fetch("/api/items")); }
+      catch (error) { console.error(error); }
+    }}>加载</button>
+  </>;
+}
+
+// 也可手动控制：
+start_progress();
+set_progress(0.35); // 0～1
+increment_progress(0.1);
+complete_progress();
+// 立即移除：remove_progress()
+```
+
+`track_progress()` 同时跟踪多个异步任务，最后一个结束后才完成进度；默认延后 120ms 启动，避免短任务闪烁，第二个参数可以调整延时。任务抛错时仍会清理进度，错误继续抛给调用者。手动 API 与 `track_progress()` 共享同一条全局进度条，不要同时控制同一任务。SSR 的手动调用不会访问 DOM。路由跳转可由宿主在开始和结束事件中调用，不绑定特定路由库。
+
 ## 通用组件和加载
 
 ```tsx
@@ -101,3 +128,4 @@ function Example() {
 - Markdown 不执行原始 HTML；不要打开 `rehype-raw`。代码复制由用户点击触发，需安全上下文的 Clipboard API。Markdown 样式由宿主的 `className` 提供。
 - React 和 Tailwind CSS 是 UI 宿主依赖；`general` 不加载 React。shadcn/ui 的 Button、Alert、Empty、Skeleton 源文件由宿主项目的 CLI 安装，库通过 Provider 组合使用。
 - Sonner 只由 `sindrejs/utils_ui/toast` 引入；在应用根部挂载一次 `ToastHost`，服务端渲染时不调用 `show_toast`。
+- NProgress 只由 `sindrejs/utils_ui/progress` 引入；全局仅挂载一个 `ProgressHost`，卸载时会还原它设置的 CSS 变量。

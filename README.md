@@ -18,6 +18,7 @@
 | `sindrejs/ai/onnx/web`、`sindrejs/ai/onnx/node` | ONNX Runtime Web / Node |
 | `sindrejs/utils_ui/react` | shadcn/ui Provider、React 通知与状态组件 |
 | `sindrejs/utils_ui/toast` | Sonner 操作通知 |
+| `sindrejs/utils_ui/progress` | NProgress 顶部进度条与异步任务跟踪 |
 | `sindrejs/utils_ui/widgets` | 对话框、圆形容错头像、复制按钮与状态 hooks |
 | `sindrejs/utils_ui/list` | 分页请求、无限滚动与分页控件 |
 | `sindrejs/utils_ui/markdown` | Tailwind Markdown、代码块与空状态组件 |
