@@ -45,6 +45,10 @@
     "./utils_ui/react": {
       "types": "./dist/utils_ui/react.d.ts",
       "default": "./dist/utils_ui/react.js"
+    },
+    "./utils_agent": {
+      "types": "./dist/utils_agent/index.d.ts",
+      "default": "./dist/utils_agent/index.js"
     }
   },
   "scripts": {
@@ -59,7 +63,11 @@
     "onnxruntime-web": "*",
     "onnxruntime-node": "*",
     "three": "*",
-    "react": "^18 || ^19"
+    "react": "^18 || ^19",
+    "langchain": "^1.5.15",
+    "@langchain/core": "^1.2.14",
+    "@langchain/openai": "^1.6.2",
+    "zod": "^4.6.5"
   },
   "peerDependenciesMeta": {
     "@mediapipe/tasks-vision": {
@@ -79,20 +87,36 @@
     },
     "react": {
       "optional": true
+    },
+    "langchain": {
+      "optional": true
+    },
+    "@langchain/core": {
+      "optional": true
+    },
+    "@langchain/openai": {
+      "optional": true
+    },
+    "zod": {
+      "optional": true
     }
   },
   "devDependencies": {
+    "@langchain/core": "^1.2.14",
+    "@langchain/openai": "^1.6.2",
+    "@mediapipe/tasks-vision": "*",
+    "@tensorflow/tfjs": "*",
     "@types/bun": "^1.2.0",
     "@types/node": "^24.0.0",
     "@types/react": "^19.0.0",
     "@types/three": "^0.180.0",
-    "@mediapipe/tasks-vision": "*",
-    "@tensorflow/tfjs": "*",
-    "onnxruntime-web": "*",
+    "langchain": "^1.5.15",
     "onnxruntime-node": "*",
-    "three": "*",
+    "onnxruntime-web": "*",
     "react": "^19.0.0",
     "react-dom": "^19.3.0",
-    "typescript": "^5.9.0"
+    "three": "*",
+    "typescript": "^5.9.0",
+    "zod": "^4.6.5"
   }
 }

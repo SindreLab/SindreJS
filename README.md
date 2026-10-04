@@ -12,6 +12,7 @@
 | `sindrejs/ai/tfjs` | TensorFlow.js 推理 |
 | `sindrejs/ai/onnx/web`、`sindrejs/ai/onnx/node` | ONNX Runtime Web / Node |
 | `sindrejs/utils_ui/react` | React 通用 UI 组件 |
+| `sindrejs/utils_agent` | LangChain 消息、多模态 Agent、流式与 SSE |
 
 先读 [docs/README.md](docs/README.md) 了解目录分工、运行环境和限制。安装并检查：
 

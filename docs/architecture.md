@@ -6,6 +6,7 @@
 - `general/node`、`general/bun` 分别使用 `node:fs`、`Bun.file/Bun.write`；浏览器不能导入这些入口。文件读写使用显式适配器，避免路径和 URL 被混淆。
 - 2D 使用浏览器 Canvas 2D API。Three.js、React、AI 引擎是可选 peer dependency，使用对应入口才安装。
 - AI 按引擎分别提供入口；浏览器 ONNX 为 `onnxruntime-web`，Node 原生 ONNX 为 `onnxruntime-node`。不要在浏览器代码中导入 Node 原生模块。
+- `utils_agent` 使用 LangChain.js 的 `createAgent` 和 `ChatOpenAI`；模型服务端支持 OpenAI Chat Completions 接口。Agent 请求在可信服务端发起，不在浏览器嵌入 API 密钥。LangChain 依赖仅在该子路径加载。
 - Bun 用作包管理、测试和开发；构建产物为标准 ESM + `.d.ts`，核心 API 不需要 Bun。
 - 对外暴露的对象要有明确生命周期：AI 推理、Three.js 场景、订阅/流都要能取消或释放。
 

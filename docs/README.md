@@ -8,6 +8,7 @@
 | `src/utils_2d` | 原生 Canvas 2D 几何、标注绘制 | [utils_2d.md](utils_2d.md) |
 | `src/utils_3d` | Three.js 加载、场景操作、清理 | [utils_3d.md](utils_3d.md) |
 | `src/ai` | MediaPipe、TF.js、ONNX 各自独立入口 | [ai.md](ai.md) |
+| `src/utils_agent` | LangChain 消息、多模态 Agent 与 SSE 输出 | [utils_agent.md](utils_agent.md) |
 | `src/utils_ui` | 可复用 React UI，不含业务页面 | [utils_ui.md](utils_ui.md) |
 
 [architecture.md](architecture.md) 说明依赖与调用方式；[development.md](development.md) 说明验证和发布门槛；[roadmap.md](roadmap.md) 列出首版与后续范围。
