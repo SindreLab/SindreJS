@@ -7,6 +7,7 @@
 - 2D 使用浏览器 Canvas 2D API。Three.js、React、AI 引擎是可选 peer dependency，使用对应入口才安装。
 - `utils_ui` 通过宿主安装的 shadcn/ui 组件和 Tailwind 主题工作；Provider 注入宿主组件，不固定 Studio 的路径别名和全局 CSS。宿主应让 Tailwind 扫描本包的 UI 构建产物。
 - `utils_3d/react` 和 `utils_ui/toast` 是独立 React 入口，分别按需加载 R3F/Drei 与 Sonner；通用 `general` 和普通 3D 工具不依赖 React。React App 可以同时消费它们。
+- `utils_ui/video` 单独加载 Vidstack。播放器只负责浏览器播放和 UI；不支持的编码需由宿主转码后提供可播放的 URL。`general` 的 base64 工具只处理原始字节，不引入播放器。
 - AI 按引擎分别提供入口；浏览器 ONNX 为 `onnxruntime-web`，Node 原生 ONNX 为 `onnxruntime-node`。不要在浏览器代码中导入 Node 原生模块。
 - `sindrejs/ai` 提供各后端创建器的统一入口，内部惰性导入；仅调用 Node ONNX 创建器时才加载其原生绑定。`lazy_module()` 缓存并发导入，导入失败后可重试。
 - MediaPipe Vision、Audio、Text、GenAI 各有子路径，按需安装相应包；模型、WASM 资源由应用指定。

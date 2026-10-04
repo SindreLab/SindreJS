@@ -45,7 +45,7 @@ await save(".env.generated", { API_URL: "https://example.com", DEBUG: false });
 
 `{ as: "bytes" }` 跳过解析，适用于复制、上传和自定义格式。ONNX runner 不包含可导出的模型原文件，保存时传原始模型字节。GLTF 带外部纹理/缓冲区时可指定 `{ resourcePath }`；URL 默认取所在目录。浏览器需要安装所用后端、部署 WASM/模型，且对资源满足 CORS；Node 中带外部资源的 GLTF 和依赖 DOM 的贴图导出应在目标环境验证。PLY/STL 不保存完整材质、动画，OBJ 也不自动生成关联 `.mtl`。不通过扩展名猜测 CSV、YAML 等内部结构，只返回原文本。
 
-根入口的 `load_module("general" | "utils_2d" | "utils_3d" | "utils_3d_react" | "utils_ui_react" | "utils_ui_toast" | "utils_ui_progress" | "utils_ui_widgets" | "utils_ui_list" | "utils_ui_markdown" | "utils_agent" | "ai")` 可按需加载整块模块。`lazy_module(() => import("..."))` 可包装自定义模块，缓存成功结果，并在失败后允许重试。
+根入口的 `load_module("general" | "utils_2d" | "utils_3d" | "utils_3d_react" | "utils_ui_react" | "utils_ui_toast" | "utils_ui_progress" | "utils_ui_video" | "utils_ui_widgets" | "utils_ui_list" | "utils_ui_markdown" | "utils_agent" | "ai")` 可按需加载整块模块。`lazy_module(() => import("..."))` 可包装自定义模块，缓存成功结果，并在失败后允许重试。
 
 `Result` 的辅助函数现在是 `success(value)` 和 `error(reason)`；判别字段为 `result.success`。`safeParseJSON()` 也返回这种结构。旧 `ok/err`、`loadText/loadJSON/saveText/saveJSON` 和显式文件适配器已移除。
 
@@ -126,3 +126,19 @@ const battery = await get_battery_status(); // 不支持或被禁止时为 null
 ```
 
 浏览器 `online` 只是连接提示，不代表 API 可达；网络质量信息是可选字段。系统状态包括页面可见性、深浅色、减少动画偏好，以及浏览器可提供的语言、逻辑核心数、设备内存。电池信息是可选异步读取，电量 `level` 为 0～1。SSR 返回 `unknown`/`null`，不触碰 DOM。`copy_text` 需要 HTTPS 或 localhost 等安全上下文及用户手势，失败会抛错。示例中的 `requestSearch/updatePosition` 由宿主实现。
+
+## 任意文件与 base64
+
+```ts
+import { file_to_base64, base64_to_file, base64_to_blob, base64_to_bytes, bytes_to_base64, save } from "sindrejs/general";
+
+const encoded = await file_to_base64(file); // File、Blob、Response、文件句柄、字节、路径或 HTTP URL
+const dataUrl = await file_to_base64(file, { dataUrl: true });
+const restored = base64_to_file(dataUrl, "copy.bin"); // 浏览器或支持 File 的运行时
+const raw = base64_to_bytes(encoded);
+await save("copy.bin", raw); // Node/Bun
+const blob = base64_to_blob(dataUrl); // MIME 默认取 data URL
+const again = bytes_to_base64(raw);
+```
+
+函数按原始字节处理，适用于任何文件格式；不会把视频、图片等内容重新编码。`file_to_base64` 默认返回纯 base64，`{ dataUrl: true, mimeType }` 返回带 MIME 的 data URL。`base64_to_bytes` 接受纯 base64、URL-safe base64 或 data URL，非法输入抛错。`base64_to_file` 需要运行时提供 `File`；否则用字节或 Blob 再交给 `save`。大文件转换会在内存中保留完整内容，宜改为流式处理。

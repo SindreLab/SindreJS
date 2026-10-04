@@ -53,7 +53,7 @@ export function increment_progress(amount?: number): void {
   if (available()) NProgress.inc(amount);
 }
 
-export function complete_progress(): void { if (available()) NProgress.done(); }
+export function done_progress(): void { if (available()) NProgress.done(); }
 export function remove_progress(): void { if (available()) NProgress.remove(); }
 
 let pendingTasks = 0;
@@ -69,7 +69,7 @@ export async function track_progress<T>(task: Promise<T> | (() => Promise<T>), d
   finally {
     if (--pendingTasks === 0) {
       if (startTimer !== undefined) { clearTimeout(startTimer); startTimer = undefined; }
-      complete_progress();
+      done_progress();
     }
   }
 }

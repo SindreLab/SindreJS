@@ -3,7 +3,27 @@ import { mkdtemp, mkdir, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { unzipSync } from "fflate";
-import { copy_text, debounce, decrypt, downloadFile, downloadFiles, encrypt, get_battery_status, get_network_status, get_system_status, load, save, throttle, uploadFile, uploadZip, zipFolder } from "../src/general/index.ts";
+import { base64_to_blob, base64_to_bytes, base64_to_file, bytes_to_base64, copy_text, debounce, decrypt, downloadFile, downloadFiles, encrypt, file_to_base64, get_battery_status, get_network_status, get_system_status, load, save, throttle, uploadFile, uploadZip, zipFolder } from "../src/general/index.ts";
+
+test("arbitrary file bytes round trip through base64 and data URLs", async () => {
+  const raw = Uint8Array.of(0, 1, 128, 255);
+  const encoded = bytes_to_base64(raw);
+  expect(base64_to_bytes(encoded)).toEqual(raw);
+  expect(base64_to_bytes(encoded.replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, ""))).toEqual(raw);
+  const file = new File([raw], "sample.bin", { type: "application/octet-stream" });
+  const url = await file_to_base64(file, { dataUrl: true });
+  expect(url).toStartWith("data:application/octet-stream;base64,");
+  expect(new Uint8Array(await base64_to_blob(url).arrayBuffer())).toEqual(raw);
+  expect(new Uint8Array(await base64_to_file(url, "copy.bin").arrayBuffer())).toEqual(raw);
+  expect(await file_to_base64(new Response(raw))).toBe(encoded);
+  expect(() => base64_to_bytes("not base64! ")).toThrow(TypeError);
+  const dir = await mkdtemp(join(tmpdir(), "sindrejs-base64-"));
+  try {
+    const path = join(dir, "any.unknown");
+    await save(path, raw);
+    expect(await file_to_base64(path)).toBe(encoded);
+  } finally { await rm(dir, { recursive: true, force: true }); }
+});
 
 test("timed callbacks cancel, flush and keep the latest trailing value", async () => {
   const values: number[] = [];

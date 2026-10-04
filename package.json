@@ -70,6 +70,10 @@
       "types": "./dist/utils_ui/progress/index.d.ts",
       "default": "./dist/utils_ui/progress/index.js"
     },
+    "./utils_ui/video": {
+      "types": "./dist/utils_ui/video/index.d.ts",
+      "default": "./dist/utils_ui/video/index.js"
+    },
     "./utils_ui/widgets": {
       "types": "./dist/utils_ui/widgets/index.d.ts",
       "default": "./dist/utils_ui/widgets/index.js"
@@ -107,6 +111,7 @@
     "@react-three/drei": "^10.0.0",
     "sonner": "^2.0.0",
     "nprogress": "^0.2.0",
+    "@vidstack/react": "^1.15.6",
     "tailwindcss": "^4.0.0",
     "react-markdown": "^10.1.0",
     "remark-gfm": "^4.0.1",
@@ -155,6 +160,9 @@
     "nprogress": {
       "optional": true
     },
+    "@vidstack/react": {
+      "optional": true
+    },
     "tailwindcss": {
       "optional": true
     },
@@ -192,6 +200,7 @@
     "@types/nprogress": "^0.2.3",
     "@types/react": "^19.0.0",
     "@types/three": "^0.180.0",
+    "@vidstack/react": "^1.15.6",
     "langchain": "^1.5.15",
     "nprogress": "^0.2.0",
     "onnxruntime-node": "*",

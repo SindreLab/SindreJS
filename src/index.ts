@@ -9,6 +9,7 @@ const modules = {
   utils_ui_react: lazy_module(() => import("./utils_ui/react.js")),
   utils_ui_toast: lazy_module(() => import("./utils_ui/toast/index.js")),
   utils_ui_progress: lazy_module(() => import("./utils_ui/progress/index.js")),
+  utils_ui_video: lazy_module(() => import("./utils_ui/video/index.js")),
   utils_ui_widgets: lazy_module(() => import("./utils_ui/widgets/index.js")),
   utils_ui_list: lazy_module(() => import("./utils_ui/list/index.js")),
   utils_ui_markdown: lazy_module(() => import("./utils_ui/markdown.js")),

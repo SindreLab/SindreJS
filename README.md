@@ -19,6 +19,7 @@
 | `sindrejs/utils_ui/react` | shadcn/ui Provider、React 通知与状态组件 |
 | `sindrejs/utils_ui/toast` | Sonner 操作通知 |
 | `sindrejs/utils_ui/progress` | NProgress 顶部进度条与异步任务跟踪 |
+| `sindrejs/utils_ui/video` | Vidstack 统一视频播放器，字幕、封面和流媒体 |
 | `sindrejs/utils_ui/widgets` | 对话框、圆形容错头像、复制按钮与状态 hooks |
 | `sindrejs/utils_ui/list` | 分页请求、无限滚动与分页控件 |
 | `sindrejs/utils_ui/markdown` | Tailwind Markdown、代码块与空状态组件 |
@@ -33,7 +34,7 @@ bun test
 bun run build
 ```
 
-当前最小安装有 6 个运行时直接依赖：`axios`、`clsx`、`fflate`、`pino`、`pino-roll`、`tailwind-merge`。React、Three.js、Sonner、AI 引擎等是可选 peer dependency，只安装实际使用的入口。例如使用 3D 入口安装 `three`，浏览器 ONNX 安装 `onnxruntime-web`。目前包标记为 `private`，尚未发布。
+当前最小安装有 6 个运行时直接依赖：`axios`、`clsx`、`fflate`、`pino`、`pino-roll`、`tailwind-merge`。React、Three.js、Sonner、Vidstack、AI 引擎等是可选 peer dependency，只安装实际使用的入口。例如使用 3D 入口安装 `three`，浏览器 ONNX 安装 `onnxruntime-web`。目前包标记为 `private`，尚未发布。
 
 ```ts
 import { load_module } from "sindrejs";

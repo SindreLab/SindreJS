@@ -1,6 +1,6 @@
 # `src/utils_ui`
 
-React UI 以宿主应用安装的 **shadcn/ui + Tailwind CSS 4** 为核心：`react.tsx` 导出异步状态、原有通知容器、`PageHeader` 与 `SindreUIProvider`；`toast/index.tsx` 导出 Sonner toast；`progress/index.tsx` 导出 NProgress 顶部进度条；`widgets/index.tsx` 导出通用对话框、头像、复制按钮、状态 hooks；`list/index.tsx` 导出分页请求和无限滚动；`markdown.tsx` 导出 Markdown、代码块、空状态。`page_header.tsx` 是标题布局，`shadcn.tsx` 提供组件映射，`styles.ts` 提供 `cn()`。项目不复制宿主的 shadcn 源码或全局主题。
+React UI 以宿主应用安装的 **shadcn/ui + Tailwind CSS 4** 为核心：`react.tsx` 导出异步状态、原有通知容器、`PageHeader` 与 `SindreUIProvider`；`toast/index.tsx` 导出 Sonner toast；`progress/index.tsx` 导出 NProgress 顶部进度条；`video/index.tsx` 导出 Vidstack 视频播放器；`widgets/index.tsx` 导出通用对话框、头像、复制按钮、状态 hooks；`list/index.tsx` 导出分页请求和无限滚动；`markdown.tsx` 导出 Markdown、代码块、空状态。`page_header.tsx` 是标题布局，`shadcn.tsx` 提供组件映射，`styles.ts` 提供 `cn()`。项目不复制宿主的 shadcn 源码或全局主题。
 
 ```tsx
 import { MarkdownView } from "sindrejs/utils_ui/markdown";
@@ -58,7 +58,7 @@ function ModelsPage() {
 只在使用 `sindrejs/utils_ui/progress` 的应用安装 `nprogress`。在 React 根布局挂载一次 `ProgressHost`，无需额外导入 NProgress 的 CSS。颜色默认继承 shadcn 的 `--primary`，高度默认 2px，默认不显示右上角 spinner；可传 `color`、`height`、`showSpinner`、`minimum` 和 `trickleSpeed`。
 
 ```tsx
-import { ProgressHost, start_progress, set_progress, increment_progress, complete_progress, remove_progress, track_progress } from "sindrejs/utils_ui/progress";
+import { ProgressHost, start_progress, set_progress, increment_progress, done_progress, remove_progress, track_progress } from "sindrejs/utils_ui/progress";
 
 function App() {
   return <>
@@ -74,11 +74,38 @@ function App() {
 start_progress();
 set_progress(0.35); // 0～1
 increment_progress(0.1);
-complete_progress();
+done_progress();
 // 立即移除：remove_progress()
 ```
 
 `track_progress()` 同时跟踪多个异步任务，最后一个结束后才完成进度；默认延后 120ms 启动，避免短任务闪烁，第二个参数可以调整延时。任务抛错时仍会清理进度，错误继续抛给调用者。手动 API 与 `track_progress()` 共享同一条全局进度条，不要同时控制同一任务。SSR 的手动调用不会访问 DOM。路由跳转可由宿主在开始和结束事件中调用，不绑定特定路由库。
+
+## 统一视频播放器
+
+在宿主项目安装 `@vidstack/react@^1.15.6`。在应用的全局样式入口导入官方布局 CSS：
+
+```ts
+import "@vidstack/react/player/styles/default/theme.css";
+import "@vidstack/react/player/styles/default/layouts/video.css";
+```
+
+```tsx
+import { VideoPlayer } from "sindrejs/utils_ui/video";
+
+<VideoPlayer
+  src="/videos/demo.mp4" title="演示" poster="/videos/poster.jpg"
+  tracks={[{ src: "/videos/zh.vtt", kind: "subtitles", label: "中文", lang: "zh", default: true }]}
+  thumbnails="/videos/thumbnails.vtt"
+  onError={(error) => console.error(error)}
+/>;
+
+// 同一入口可传 m3u8、mpd、YouTube/Vimeo URL、File/Blob、ArrayBuffer、Uint8Array，
+// 或 data:video/mp4;base64,...；传原始字节时提供 mimeType，例如 video/webm。
+<VideoPlayer src={file} title="本地视频" />;
+<VideoPlayer src={bytes} title="字节视频" mimeType="video/webm" />;
+```
+
+组件提供 `ref` 获取 Vidstack `MediaPlayerInstance`，其他播放器属性与事件透传。可传 `layoutProps` 调整默认控制区，字幕 `tracks` 使用 Vidstack Track 属性。对象 URL 由组件创建并在源变化/卸载时回收。对于无法在浏览器解码的文件，可用 `resolveSource(input, signal)` 调用宿主转码服务并返回可播放 URL；输入读取失败调用 `onInputError`，播放失败由 `onError` 处理。**任意文件可以读写或转换成 base64，但不能保证任意视频编码直接播放**；可播格式取决于浏览器、Vidstack provider 和已部署的转码能力。Lucide 图标建议由宿主用 `lucide-react` 按需导入，Vidstack 默认控制区使用其自带图标，无需让核心包依赖 Lucide。
 
 ## 通用组件和加载
 
