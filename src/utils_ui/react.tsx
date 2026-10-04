@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
+import { X } from "lucide-react";
 import { useShadcnComponents } from "./shadcn.js";
 import { cn } from "./styles.js";
 
@@ -46,10 +47,10 @@ export function NotifyHost({ className, label = "Notifications", dismissLabel = 
   return <div className={cn("flex flex-col gap-2", className)} aria-label={label}>
     {notices.map((notice) => ui ? <ui.Alert key={notice.id} role={notice.tone === "error" ? "alert" : "status"} variant={notice.tone === "error" ? "destructive" : "default"}>
       <ui.AlertDescription>{notice.message}</ui.AlertDescription>
-      <ui.AlertAction><ui.Button type="button" variant="ghost" size="sm" aria-label={dismissLabel} onClick={() => dismiss(notice.id)}>×</ui.Button></ui.AlertAction>
+      <ui.AlertAction><ui.Button type="button" variant="ghost" size="sm" aria-label={dismissLabel} onClick={() => dismiss(notice.id)}><X size={16} aria-hidden="true" /></ui.Button></ui.AlertAction>
     </ui.Alert> : <div key={notice.id} role={notice.tone === "error" ? "alert" : "status"} className="flex items-center gap-2 rounded-md border border-border bg-background p-3 text-foreground">
       <span>{notice.message}</span>
-      <button type="button" aria-label={dismissLabel} onClick={() => dismiss(notice.id)}>×</button>
+      <button type="button" aria-label={dismissLabel} onClick={() => dismiss(notice.id)}><X size={16} aria-hidden="true" /></button>
     </div>)}
   </div>;
 }

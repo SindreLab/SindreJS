@@ -42,6 +42,7 @@ test("PageHeader renders a semantic title and the supplied actions", () => {
   expect(html).toContain("浏览模型");
   expect(html).toContain("返回");
   expect(html).toContain("上传");
+  expect(html).toContain("lucide-arrow-left");
 });
 
 test("Sonner and React 3D provide isolated React entries", () => {
@@ -67,6 +68,8 @@ test("dialog, avatar and list controls render accessible server markup", () => {
   expect(html).toContain("AL");
   expect(html).toContain("加载更多");
   expect(html).toContain("2 / 3");
+  expect(html).toContain("lucide-copy");
+  expect(html).toContain("lucide-chevron-right");
 });
 
 test("progress host renders SSR styles and async tracking preserves results", async () => {

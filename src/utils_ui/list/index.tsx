@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "../styles.js";
 
 export interface PageResult<T> { items: T[]; total?: number; hasMore?: boolean }
@@ -98,8 +99,8 @@ export function PaginationControls({ page, hasMore, loading, onPageChange, total
 }) {
   const pages = total !== undefined && pageSize ? Math.max(1, Math.ceil(total / pageSize)) : undefined;
   return <nav aria-label="分页" className={cn("flex items-center justify-between gap-4 text-sm", className)}>
-    <button type="button" disabled={loading || page <= 1} onClick={() => onPageChange(page - 1)} className="rounded-md border border-border px-3 py-1.5 disabled:opacity-50">{previousLabel}</button>
+    <button type="button" disabled={loading || page <= 1} onClick={() => onPageChange(page - 1)} className="inline-flex items-center gap-1 rounded-md border border-border px-3 py-1.5 disabled:opacity-50"><ChevronLeft size={16} aria-hidden="true" />{previousLabel}</button>
     <span aria-live="polite">{page}{pages !== undefined ? ` / ${pages}` : ""}</span>
-    <button type="button" disabled={loading || !hasMore} onClick={() => onPageChange(page + 1)} className="rounded-md border border-border px-3 py-1.5 disabled:opacity-50">{nextLabel}</button>
+    <button type="button" disabled={loading || !hasMore} onClick={() => onPageChange(page + 1)} className="inline-flex items-center gap-1 rounded-md border border-border px-3 py-1.5 disabled:opacity-50">{nextLabel}<ChevronRight size={16} aria-hidden="true" /></button>
   </nav>;
 }

@@ -1,13 +1,13 @@
 # `src/utils_ui`
 
-React UI 以宿主应用安装的 **shadcn/ui + Tailwind CSS 4** 为核心：`react.tsx` 导出异步状态、原有通知容器、`PageHeader` 与 `SindreUIProvider`；`toast/index.tsx` 导出 Sonner toast；`progress/index.tsx` 导出 NProgress 顶部进度条；`video/index.tsx` 导出 Vidstack 视频播放器；`widgets/index.tsx` 导出通用对话框、头像、复制按钮、状态 hooks；`list/index.tsx` 导出分页请求和无限滚动；`markdown.tsx` 导出 Markdown、代码块、空状态。`page_header.tsx` 是标题布局，`shadcn.tsx` 提供组件映射，`styles.ts` 提供 `cn()`。项目不复制宿主的 shadcn 源码或全局主题。
+React UI 以宿主应用安装的 **shadcn/ui + Tailwind CSS 4** 为核心：`react.tsx` 导出异步状态、原有通知容器、`PageHeader` 与 `SindreUIProvider`；`toast/index.tsx` 导出 Sonner toast；`progress/index.tsx` 导出 NProgress 顶部进度条；`video/index.tsx` 导出 Vidstack 视频播放器；`widgets/index.tsx` 导出通用对话框、头像、复制按钮、状态 hooks；`list/index.tsx` 导出分页请求和无限滚动；`markdown.tsx` 导出 Markdown、代码块、空状态。`page_header.tsx` 是标题布局，`shadcn.tsx` 提供组件映射，`styles.ts` 提供 `cn()`。按钮图标从 `lucide-react` 按需导入。项目不复制宿主的 shadcn 源码或全局主题。
 
 ```tsx
 import { MarkdownView } from "sindrejs/utils_ui/markdown";
 <MarkdownView source={answer} className="studio-markdown" />
 ```
 
-在 Studio 等宿主项目中先配置 Tailwind，并使用 shadcn CLI 安装 `button alert empty skeleton`，然后把已安装组件交给库：
+在 Studio 等宿主项目中先配置 Tailwind，并使用 shadcn CLI 安装 `button alert empty skeleton`。使用 `utils_ui/react`、`utils_ui/widgets`、`utils_ui/list` 或 `utils_ui/markdown` 时安装可选 peer `lucide-react`；然后把已安装组件交给库：
 
 ```tsx
 import { SindreUIProvider, AsyncStatus } from "sindrejs/utils_ui/react";
@@ -105,7 +105,7 @@ import { VideoPlayer } from "sindrejs/utils_ui/video";
 <VideoPlayer src={bytes} title="字节视频" mimeType="video/webm" />;
 ```
 
-组件提供 `ref` 获取 Vidstack `MediaPlayerInstance`，其他播放器属性与事件透传。可传 `layoutProps` 调整默认控制区，字幕 `tracks` 使用 Vidstack Track 属性。对象 URL 由组件创建并在源变化/卸载时回收。对于无法在浏览器解码的文件，可用 `resolveSource(input, signal)` 调用宿主转码服务并返回可播放 URL；输入读取失败调用 `onInputError`，播放失败由 `onError` 处理。**任意文件可以读写或转换成 base64，但不能保证任意视频编码直接播放**；可播格式取决于浏览器、Vidstack provider 和已部署的转码能力。Lucide 图标建议由宿主用 `lucide-react` 按需导入，Vidstack 默认控制区使用其自带图标，无需让核心包依赖 Lucide。
+组件提供 `ref` 获取 Vidstack `MediaPlayerInstance`，其他播放器属性与事件透传。可传 `layoutProps` 调整默认控制区，字幕 `tracks` 使用 Vidstack Track 属性。对象 URL 由组件创建并在源变化/卸载时回收。对于无法在浏览器解码的文件，可用 `resolveSource(input, signal)` 调用宿主转码服务并返回可播放 URL；输入读取失败调用 `onInputError`，播放失败由 `onError` 处理。**任意文件可以读写或转换成 base64，但不能保证任意视频编码直接播放**；可播格式取决于浏览器、Vidstack provider 和已部署的转码能力。Vidstack 默认控制区仍使用其自带图标；宿主可通过 `layoutProps.icons` 自定义。
 
 ## 通用组件和加载
 
@@ -154,5 +154,6 @@ function Example() {
 - 组件提供标签、角色与键盘行为，CSS 不污染宿主全局样式。
 - Markdown 不执行原始 HTML；不要打开 `rehype-raw`。代码复制由用户点击触发，需安全上下文的 Clipboard API。Markdown 样式由宿主的 `className` 提供。
 - React 和 Tailwind CSS 是 UI 宿主依赖；`general` 不加载 React。shadcn/ui 的 Button、Alert、Empty、Skeleton 源文件由宿主项目的 CLI 安装，库通过 Provider 组合使用。
+- Lucide 仅由常规 React UI 组件按图标具名导入；`general`、AI 和独立的视频入口不加载 Lucide。图标与文字一起显示时将 SVG 标记为装饰；只有图标的关闭按钮提供 `aria-label`。
 - Sonner 只由 `sindrejs/utils_ui/toast` 引入；在应用根部挂载一次 `ToastHost`，服务端渲染时不调用 `show_toast`。
 - NProgress 只由 `sindrejs/utils_ui/progress` 引入；全局仅挂载一个 `ProgressHost`，卸载时会还原它设置的 CSS 变量。

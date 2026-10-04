@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode, type ButtonHTMLAttributes, type ImgHTMLAttributes } from "react";
+import { Check, Copy, TriangleAlert, X } from "lucide-react";
 import { copy_text, get_network_status, get_system_status, subscribe_network_status, subscribe_system_status, type NetworkStatus, type SystemStatus } from "../../general/runtime/index.js";
 import { useShadcnComponents } from "../shadcn.js";
 import { cn } from "../styles.js";
@@ -47,7 +48,7 @@ export function DialogBox({ open, onOpenChange, title, description, children, fo
   return <dialog ref={dialog} onClose={() => { if (openRef.current) onOpenChangeRef.current(false); }} className={cn("w-[min(32rem,calc(100vw-2rem))] rounded-xl border border-border bg-background p-6 text-foreground shadow-xl backdrop:bg-black/50", className)} aria-label={title}>
     <div className="mb-4 flex items-start justify-between gap-4">
       <div><h2 className="text-lg font-semibold">{title}</h2>{description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}</div>
-      <button type="button" onClick={() => onOpenChange(false)} aria-label={closeLabel} className="rounded-md px-2 py-1 text-muted-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring">×</button>
+      <button type="button" onClick={() => onOpenChange(false)} aria-label={closeLabel} className="rounded-md px-2 py-1 text-muted-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"><X size={18} aria-hidden="true" /></button>
     </div>
     {children}
     {footer && <div className="mt-6 flex justify-end gap-2">{footer}</div>}
@@ -89,7 +90,7 @@ export function CopyButton({ value, label = "复制", copiedLabel = "已复制",
   const [busy, setBusy] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => { if (timer.current !== undefined) clearTimeout(timer.current); }, []);
-  return <button {...props} type="button" disabled={disabled || busy} className={cn("rounded-md border border-border px-3 py-1.5 text-sm text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50", className)} onClick={async (event) => {
+  return <button {...props} type="button" disabled={disabled || busy} className={cn("inline-flex items-center gap-2 rounded-md border border-border px-3 py-1.5 text-sm text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50", className)} onClick={async (event) => {
     onClick?.(event);
     if (event.defaultPrevented) return;
     setBusy(true);
@@ -102,7 +103,7 @@ export function CopyButton({ value, label = "复制", copiedLabel = "已复制",
       timer.current = setTimeout(() => setCopied(false), 2000);
     } catch (error) { setCopied(false); setFailed(true); onCopyError?.(error); }
     finally { setBusy(false); }
-  }}>{copied ? copiedLabel : failed ? errorLabel : label}</button>;
+  }}>{copied ? <Check size={16} aria-hidden="true" /> : failed ? <TriangleAlert size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}{copied ? copiedLabel : failed ? errorLabel : label}</button>;
 }
 
 /** Reactive browser signals. Server rendering starts from an unknown state. */

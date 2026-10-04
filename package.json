@@ -112,6 +112,7 @@
     "sonner": "^2.0.0",
     "nprogress": "^0.2.0",
     "@vidstack/react": "^1.15.6",
+    "lucide-react": "^1.52.0",
     "tailwindcss": "^4.0.0",
     "react-markdown": "^10.1.0",
     "remark-gfm": "^4.0.1",
@@ -163,6 +164,9 @@
     "@vidstack/react": {
       "optional": true
     },
+    "lucide-react": {
+      "optional": true
+    },
     "tailwindcss": {
       "optional": true
     },
@@ -202,6 +206,7 @@
     "@types/three": "^0.180.0",
     "@vidstack/react": "^1.15.6",
     "langchain": "^1.5.15",
+    "lucide-react": "^1.52.0",
     "nprogress": "^0.2.0",
     "onnxruntime-node": "*",
     "onnxruntime-web": "*",
