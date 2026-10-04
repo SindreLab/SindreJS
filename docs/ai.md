@@ -1,14 +1,15 @@
 # `src/ai`
 
-各后端独立入口。首版只封装加载、推理和释放的稳定流程，不承诺模型结构、输入尺寸、颜色顺序和输出标签一致。
+统一入口 `sindrejs/ai`，也保留各后端独立入口。统一入口内创建器惰性导入对应后端；命名采用 `get_face_detector`、`get_web_onnx_runner` 等下划线形式，原 `createFaceDetector` 等作为兼容别名。直接使用任务类（如 `FaceDetector`）时从对应的 MediaPipe 子路径导入。首版只封装加载、推理和释放的稳定流程，不承诺模型结构、输入尺寸、颜色顺序和输出标签一致。
 
 | 文件 | 后端 | 首版能力 |
 | --- | --- | --- |
+| `index.ts` | 各 AI 后端 | 统一惰性加载与 `get_xxx` 创建器 |
 | `mediapipe.ts` | `@mediapipe/tasks-vision` | 12 个公开 Vision Task 类的创建器和原生结果/方法 |
 | `mediapipe_audio.ts` | `@mediapipe/tasks-audio` | AudioClassifier |
 | `mediapipe_text.ts` | `@mediapipe/tasks-text` | LanguageDetector、TextClassifier、TextEmbedder |
 | `mediapipe_genai.ts` | `@mediapipe/tasks-genai` | LlmInference，浏览器本地生成 |
-| `tfjs.ts` | `@tensorflow/tfjs` | GraphModel 加载、推理、输入张量与输出释放 |
+| `tfjs/index.ts` | `@tensorflow/tfjs` | GraphModel 加载、推理、输入张量与输出释放 |
 | `onnx/web.ts` | `onnxruntime-web` | Web ONNX 会话、执行与资源释放 |
 | `onnx/node.ts` | `onnxruntime-node` | Node 原生 ONNX 会话、执行与资源释放 |
 
@@ -17,8 +18,8 @@
 MediaPipe Vision 的创建器覆盖 `FaceDetector`、`FaceLandmarker`、`GestureRecognizer`、`HandLandmarker`、`HolisticLandmarker`、`ImageClassifier`、`ImageEmbedder`、`ImageSegmenter`、`InteractiveSegmenter`、`InteractiveSegmenterLegacy`、`ObjectDetector`、`PoseLandmarker`。保留原 `createVisionLandmarker` 以兼容现有调用。Audio JS 包当前公开 AudioClassifier；Text 包公开三种任务；GenAI 包公开 LlmInference。每个创建器接受原生 options，输出原生任务实例；检测、分类、分割、嵌入、生成时直接调用实例方法并在结束时 `close()`。
 
 ```ts
-import { createGestureRecognizer } from "sindrejs/ai/mediapipe";
-const task = await createGestureRecognizer("/wasm/vision", {
+import { get_gesture_recognizer } from "sindrejs/ai";
+const task = await get_gesture_recognizer("/wasm/vision", {
   baseOptions: { modelAssetPath: "/models/gesture.task" },
   runningMode: "VIDEO",
 });

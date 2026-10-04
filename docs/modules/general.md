@@ -17,7 +17,30 @@ const result = success(settings); // { success: true, value: settings }
 const failed = error(new Error("failed")); // { success: false, error }
 ```
 
-`.json` 或 JSON MIME 自动解析/序列化；常见文本扩展名和 `text/*` 自动读取为字符串；其他类型返回 `Uint8Array`。`save()` 接受文本、JSON 可序列化值、`Uint8Array`、`ArrayBuffer` 或 `Blob`。Node/Bun 的保存会创建父目录。浏览器字符串路径用于网络读取，本地保存需传入 `FileSystemFileHandle`，并由应用触发浏览器选文件对话框。`load()` 还接受 `Response` 和 `File`。不通过扩展名猜测 CSV、YAML 等内部结构，只返回原文本。
+`.json` 或 JSON MIME 自动解析/序列化；常见文本扩展名和 `text/*` 自动读取为字符串。`load()` 还接受 `Response` 和 `File`，`save()` 接受文本、JSON 可序列化值、`Uint8Array`、`ArrayBuffer` 或 `Blob`。Node/Bun 的保存会创建父目录。浏览器字符串路径用于网络读取，本地保存需传入 `FileSystemFileHandle`。
+
+| 扩展名 | `load` 默认返回 | `save` 对象输入 |
+| --- | --- | --- |
+| `.png/.jpg/.jpeg/.webp` | 支持 `createImageBitmap` 时为 `ImageBitmap`；Node 等环境为 `Uint8Array` | `ImageBitmap`、`HTMLCanvasElement`、`OffscreenCanvas` 或原始字节 |
+| `.glb/.gltf` | Three.js `GLTF` 结果 | `Object3D`、`GLTF` 结果或原始字节 |
+| `.ply/.stl` | Three.js `BufferGeometry` | `Object3D`、`BufferGeometry` 或原始字节 |
+| `.obj` | Three.js `Object3D` | `Object3D`、`BufferGeometry` 或原始字节 |
+| `.onnx` | Node 的 ONNX runner；浏览器的 Web ONNX runner | 模型原始字节或 `Blob` |
+| 其他二进制 | `Uint8Array` | 原始字节或 `Blob` |
+
+```ts
+const model = await load("model.glb"); // GLTF，使用后释放场景资源
+await save("copy.glb", model);
+const geometry = await load("shape.ply"); // BufferGeometry
+await save("shape.stl", geometry);
+const session = await load("model.onnx"); // 使用完后 await session.release()
+const original = await load<Uint8Array>("model.onnx", { as: "bytes" });
+await save("model-copy.onnx", original);
+```
+
+`{ as: "bytes" }` 跳过解析，适用于复制、上传和自定义格式。ONNX runner 不包含可导出的模型原文件，保存时传原始模型字节。GLTF 带外部纹理/缓冲区时可指定 `{ resourcePath }`；URL 默认取所在目录。浏览器需要安装所用后端、部署 WASM/模型，且对资源满足 CORS；Node 中带外部资源的 GLTF 和依赖 DOM 的贴图导出应在目标环境验证。PLY/STL 不保存完整材质、动画，OBJ 也不自动生成关联 `.mtl`。不通过扩展名猜测 CSV、YAML 等内部结构，只返回原文本。
+
+根入口的 `load_module("general" | "utils_2d" | "utils_3d" | "utils_ui_react" | "utils_ui_markdown" | "utils_agent" | "ai")` 可按需加载整块模块。`lazy_module(() => import("..."))` 可包装自定义模块，缓存成功结果，并在失败后允许重试。
 
 `Result` 的辅助函数现在是 `success(value)` 和 `error(reason)`；判别字段为 `result.success`。`safeParseJSON()` 也返回这种结构。旧 `ok/err`、`loadText/loadJSON/saveText/saveJSON` 和显式文件适配器已移除。
 

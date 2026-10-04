@@ -1,12 +1,14 @@
 # SindreJS
 
-面向浏览器、Node.js 和 Bun 的 TypeScript 工具库。Bun 用于开发和测试；`general` 根据输入和运行环境加载文件操作。
+面向浏览器、Node.js 和 Bun 的 TypeScript 工具库。Bun 用于开发和测试；`general` 根据扩展名和运行环境选择读写器。
 
 | 入口 | 用途 |
 | --- | --- |
+| `sindrejs` | `load_module()` 全局惰性加载器、`lazy_module()` 包装器 |
 | `sindrejs/general` | 自动读写、上传下载、ZIP、加解密、请求、SSE、异步工具 |
 | `sindrejs/utils_2d` | Canvas 2D 标注几何与绘制 |
 | `sindrejs/utils_3d` | Three.js 模型/场景工具 |
+| `sindrejs/ai` | AI 后端统一入口，调用创建器时才加载后端 |
 | `sindrejs/ai/mediapipe` | MediaPipe Tasks Vision |
 | `sindrejs/ai/mediapipe/audio` | MediaPipe Tasks Audio |
 | `sindrejs/ai/mediapipe/text` | MediaPipe Tasks Text |
@@ -27,3 +29,9 @@ bun run build
 ```
 
 重型依赖为可选 peer dependency，只安装实际使用的入口。例如使用 3D 入口安装 `three`，浏览器 ONNX 安装 `onnxruntime-web`。目前包标记为 `private`，尚未发布。
+
+```ts
+import { load_module } from "sindrejs";
+const { get_canvas_point } = await load_module("utils_2d");
+const { get_face_detector } = await load_module("ai");
+```

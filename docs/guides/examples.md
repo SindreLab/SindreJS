@@ -2,28 +2,27 @@
 
 ```ts
 import { load, createHttpClient, readSSEStream } from "sindrejs/general";
-import { canvasToImage, drawAnnotation } from "sindrejs/utils_2d";
-import { loadGLTF, fitCameraToObject } from "sindrejs/utils_3d";
-import { createVisionLandmarker } from "sindrejs/ai/mediapipe";
-import { createWebOnnxRunner } from "sindrejs/ai/onnx/web";
+import { get_image_point, show_annotation } from "sindrejs/utils_2d";
+import { set_camera_to_object } from "sindrejs/utils_3d";
+import { get_vision_landmarker, get_web_onnx_runner } from "sindrejs/ai";
 
 const settings = await load<Settings>("settings.json");
 const http = createHttpClient({ baseURL: "https://example.com/api/" });
 const result = await http.get<Result>("items");
 
-const point = canvasToImage({ x: 80, y: 50 }, { scale: 2, offsetX: 10, offsetY: 10 });
-drawAnnotation(ctx, { kind: "keypoint", ...point }, { scale: 2, offsetX: 10, offsetY: 10 });
+const point = get_image_point({ x: 80, y: 50 }, { scale: 2, offsetX: 10, offsetY: 10 });
+show_annotation(ctx, { kind: "keypoint", ...point }, { scale: 2, offsetX: 10, offsetY: 10 });
 
-const gltf = await loadGLTF("/model.glb");
+const gltf = await load("/model.glb");
 scene.add(gltf.scene);
-fitCameraToObject(camera, gltf.scene);
+set_camera_to_object(camera, gltf.scene);
 
-const face = await createVisionLandmarker("face", {
+const face = await get_vision_landmarker("face", {
   wasmPath: "/mediapipe/wasm", modelAssetPath: "/models/face.task",
 });
 try { console.log(face.detect(image)); } finally { face.close(); }
 
-const onnx = await createWebOnnxRunner("/models/detector.onnx");
+const onnx = await get_web_onnx_runner("/models/detector.onnx");
 try { console.log(await onnx.run({ input: tensor })); } finally { await onnx.release(); }
 ```
 

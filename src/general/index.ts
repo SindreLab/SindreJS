@@ -4,6 +4,8 @@ export type { LoadSource, SaveDestination, FileInput } from "./io.js";
 export { uploadFile, uploadZip, downloadFile, downloadFiles } from "./transfer.js";
 export type { DownloadedFile, TransferOptions } from "./transfer.js";
 export { encrypt, decrypt } from "./crypto.js";
+export { lazy_module } from "./lazy.js";
+export type { LoadOptions } from "./io.js";
 
 export type Result<T, E = Error> =
   | { readonly success: true; readonly value: T }

@@ -1,0 +1,18 @@
+import { lazy_module } from "./general/lazy.js";
+
+/** Select a module without loading unrelated engines or platform bindings. */
+const modules = {
+  general: lazy_module(() => import("./general/index.js")),
+  utils_2d: lazy_module(() => import("./utils_2d/index.js")),
+  utils_3d: lazy_module(() => import("./utils_3d/index.js")),
+  utils_ui_react: lazy_module(() => import("./utils_ui/react.js")),
+  utils_ui_markdown: lazy_module(() => import("./utils_ui/markdown.js")),
+  utils_agent: lazy_module(() => import("./utils_agent/index.js")),
+  ai: lazy_module(() => import("./ai/index.js")),
+} as const;
+
+export function load_module<K extends keyof typeof modules>(name: K): ReturnType<(typeof modules)[K]> {
+  return modules[name]() as ReturnType<(typeof modules)[K]>;
+}
+
+export { lazy_module } from "./general/lazy.js";

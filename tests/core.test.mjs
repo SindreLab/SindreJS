@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 const {
-  success, error, retry, sleep, load, safeParseJSON,
+  success, error, retry, sleep, load, save, safeParseJSON, lazy_module,
   SSEDecoder, readSSEStream, createHttpClient, HttpError,
 } = await import(process.env.SINDREJS_TEST_BUILD ? "../dist/general/index.js" : "../src/general/index.ts");
 const { imageToCanvas, canvasToImage, hitTest, drawAnnotation } = await import(
@@ -85,4 +85,37 @@ test("Canvas drawing restores caller state", () => {
   drawAnnotation(ctx, { kind: "keypoint", x: 2, y: 3 }, { scale: 2, offsetX: 0, offsetY: 0 });
   assert.equal(calls[0][0], "save");
   assert.equal(calls.at(-1)[0], "restore");
+});
+
+test("lazy module shares an import and retries after failure", async () => {
+  let calls = 0;
+  const get = lazy_module(async () => { calls++; if (calls === 1) throw Error("retry"); return { answer: 42 }; });
+  await assert.rejects(get(), /retry/);
+  assert.deepEqual(await Promise.all([get(), get()]), [{ answer: 42 }, { answer: 42 }]);
+  assert.equal(calls, 2);
+});
+
+test("unified module loader and 3D formats", async () => {
+  const { load_module } = await import(process.env.SINDREJS_TEST_BUILD ? "../dist/index.js" : "../src/index.ts");
+  const threeD = await load_module("utils_3d");
+  assert.equal(typeof threeD.get_ply, "function");
+  assert.equal((await load_module("ai")).get_node_onnx_runner instanceof Function, true);
+  const { mkdtemp, rm } = await import("node:fs/promises");
+  const { join } = await import("node:path");
+  const { tmpdir } = await import("node:os");
+  const { BoxGeometry, Mesh } = await import("three");
+  const dir = await mkdtemp(join(tmpdir(), "sindrejs-mesh-"));
+  try {
+    const mesh = new Mesh(new BoxGeometry(1, 2, 3));
+    for (const ext of ["ply", "stl", "obj", "glb", "gltf"]) {
+      const file = join(dir, `shape.${ext}`);
+      await save(file, mesh);
+      const parsed = await load(file);
+      assert.ok(ext === "ply" || ext === "stl" ? parsed.isBufferGeometry : ext === "obj" ? parsed.isObject3D : parsed.scene?.isObject3D, ext);
+      assert.ok((await load(file, { as: "bytes" })).byteLength > 0, ext);
+    }
+    const onnx = join(dir, "sample.onnx");
+    await save(onnx, Uint8Array.of(1, 2, 3));
+    assert.deepEqual(await load(onnx, { as: "bytes" }), Uint8Array.of(1, 2, 3));
+  } finally { await rm(dir, { recursive: true, force: true }); }
 });

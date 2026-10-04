@@ -1,11 +1,12 @@
 # 架构与依赖边界
 
-这是一个 npm 包，使用具名子路径导入，例如 `sindrejs/utils_3d`，JS/TS 中不使用 Python 式 `sindrejs.utils_3d` 属性路径。各入口只加载自己的实现；不要建一个同时重导出所有模块的根入口。
+这是一个 npm 包，使用具名子路径导入，例如 `sindrejs/utils_3d`，JS/TS 中不使用 Python 式 `sindrejs.utils_3d` 属性路径。根入口 `sindrejs` 只提供 `load_module()` 和 `lazy_module()`，不立即引入所有模块；需要同步工具时先 `await load_module("utils_2d")`，获得模块后函数仍是同步的。
 
 - `general` 不导入 React、Three.js 或 AI 引擎；Web 标准的 `fetch`、`Blob`、`AbortSignal` 可在浏览器/Node/Bun 使用。Node/Bun 文件系统在 `load/save/zipFolder` 执行时动态加载，公开入口只有 `sindrejs/general`。
 - 浏览器的本地文件读取传入 `File/Blob`，本地保存传入 File System Access 句柄；URL 用 `fetch`。Node/Bun 的字符串路径代表本地文件，HTTP(S) 字符串代表远程资源。
 - 2D 使用浏览器 Canvas 2D API。Three.js、React、AI 引擎是可选 peer dependency，使用对应入口才安装。
 - AI 按引擎分别提供入口；浏览器 ONNX 为 `onnxruntime-web`，Node 原生 ONNX 为 `onnxruntime-node`。不要在浏览器代码中导入 Node 原生模块。
+- `sindrejs/ai` 提供各后端创建器的统一入口，内部惰性导入；仅调用 Node ONNX 创建器时才加载其原生绑定。`lazy_module()` 缓存并发导入，导入失败后可重试。
 - MediaPipe Vision、Audio、Text、GenAI 各有子路径，按需安装相应包；模型、WASM 资源由应用指定。
 - 每个源代码和文档子目录最多 5 个直接文件。新增内容应先确认模块归属，避免随意拆分为重复入口。
 - `utils_agent` 使用 LangChain.js 的 `createAgent` 和 `ChatOpenAI`；模型服务端支持 OpenAI Chat Completions 接口。Agent 请求在可信服务端发起，不在浏览器嵌入 API 密钥。LangChain 依赖仅在该子路径加载。

@@ -6,6 +6,10 @@
   "sideEffects": false,
   "files": ["dist", "README.md", "docs"],
   "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
     "./general": {
       "types": "./dist/general/index.d.ts",
       "default": "./dist/general/index.js"
@@ -17,6 +21,10 @@
     "./utils_3d": {
       "types": "./dist/utils_3d/index.d.ts",
       "default": "./dist/utils_3d/index.js"
+    },
+    "./ai": {
+      "types": "./dist/ai/index.d.ts",
+      "default": "./dist/ai/index.js"
     },
     "./ai/mediapipe": {
       "types": "./dist/ai/mediapipe.d.ts",
@@ -35,8 +43,8 @@
       "default": "./dist/ai/mediapipe_genai.js"
     },
     "./ai/tfjs": {
-      "types": "./dist/ai/tfjs.d.ts",
-      "default": "./dist/ai/tfjs.js"
+      "types": "./dist/ai/tfjs/index.d.ts",
+      "default": "./dist/ai/tfjs/index.js"
     },
     "./ai/onnx/web": {
       "types": "./dist/ai/onnx/web.d.ts",
