@@ -1,0 +1,12 @@
+# 架构与依赖边界
+
+这是一个 npm 包，使用具名子路径导入，例如 `sindrejs/utils_3d`，JS/TS 中不使用 Python 式 `sindrejs.utils_3d` 属性路径。各入口只加载自己的实现；不要建一个同时重导出所有模块的根入口。
+
+- `general` 不导入 React、Three.js 或 AI 引擎；Web 标准的 `fetch`、`Blob`、`AbortSignal` 可在浏览器/Node/Bun 使用。
+- `general/node`、`general/bun` 分别使用 `node:fs`、`Bun.file/Bun.write`；浏览器不能导入这些入口。文件读写使用显式适配器，避免路径和 URL 被混淆。
+- 2D 使用浏览器 Canvas 2D API。Three.js、React、AI 引擎是可选 peer dependency，使用对应入口才安装。
+- AI 按引擎分别提供入口；浏览器 ONNX 为 `onnxruntime-web`，Node 原生 ONNX 为 `onnxruntime-node`。不要在浏览器代码中导入 Node 原生模块。
+- Bun 用作包管理、测试和开发；构建产物为标准 ESM + `.d.ts`，核心 API 不需要 Bun。
+- 对外暴露的对象要有明确生命周期：AI 推理、Three.js 场景、订阅/流都要能取消或释放。
+
+SindreStudio 的 `api.ts`、`sse.ts`、Canvas 标注与 GLB 导入是需求来源；只有与 Studio 配置无关的能力可以抽取。具体端点、认证与通知文案由 Studio 决定。

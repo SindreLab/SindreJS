@@ -1,0 +1,98 @@
+{
+  "name": "sindrejs",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "files": ["dist", "README.md", "docs"],
+  "exports": {
+    "./general": {
+      "types": "./dist/general/index.d.ts",
+      "default": "./dist/general/index.js"
+    },
+    "./general/node": {
+      "types": "./dist/general/node.d.ts",
+      "default": "./dist/general/node.js"
+    },
+    "./general/bun": {
+      "types": "./dist/general/bun.d.ts",
+      "default": "./dist/general/bun.js"
+    },
+    "./utils_2d": {
+      "types": "./dist/utils_2d/index.d.ts",
+      "default": "./dist/utils_2d/index.js"
+    },
+    "./utils_3d": {
+      "types": "./dist/utils_3d/index.d.ts",
+      "default": "./dist/utils_3d/index.js"
+    },
+    "./ai/mediapipe": {
+      "types": "./dist/ai/mediapipe.d.ts",
+      "default": "./dist/ai/mediapipe.js"
+    },
+    "./ai/tfjs": {
+      "types": "./dist/ai/tfjs.d.ts",
+      "default": "./dist/ai/tfjs.js"
+    },
+    "./ai/onnx/web": {
+      "types": "./dist/ai/onnx/web.d.ts",
+      "default": "./dist/ai/onnx/web.js"
+    },
+    "./ai/onnx/node": {
+      "types": "./dist/ai/onnx/node.d.ts",
+      "default": "./dist/ai/onnx/node.js"
+    },
+    "./utils_ui/react": {
+      "types": "./dist/utils_ui/react.d.ts",
+      "default": "./dist/utils_ui/react.js"
+    }
+  },
+  "scripts": {
+    "build": "bunx tsc -p tsconfig.build.json",
+    "check": "bunx tsc --noEmit",
+    "test": "bun test",
+    "test:node": "node --experimental-strip-types tests/core.test.mjs"
+  },
+  "peerDependencies": {
+    "@mediapipe/tasks-vision": "*",
+    "@tensorflow/tfjs": "*",
+    "onnxruntime-web": "*",
+    "onnxruntime-node": "*",
+    "three": "*",
+    "react": "^18 || ^19"
+  },
+  "peerDependenciesMeta": {
+    "@mediapipe/tasks-vision": {
+      "optional": true
+    },
+    "@tensorflow/tfjs": {
+      "optional": true
+    },
+    "onnxruntime-web": {
+      "optional": true
+    },
+    "onnxruntime-node": {
+      "optional": true
+    },
+    "three": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/bun": "^1.2.0",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.0.0",
+    "@types/three": "^0.180.0",
+    "@mediapipe/tasks-vision": "*",
+    "@tensorflow/tfjs": "*",
+    "onnxruntime-web": "*",
+    "onnxruntime-node": "*",
+    "three": "*",
+    "react": "^19.0.0",
+    "react-dom": "^19.3.0",
+    "typescript": "^5.9.0"
+  }
+}
