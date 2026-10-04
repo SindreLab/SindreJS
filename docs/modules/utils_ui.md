@@ -149,6 +149,54 @@ function Example() {
 
 ## 注意
 
+### 拖放与排序
+
+需要拖放的应用安装 `@dnd-kit/react@^0.5` 和 `lucide-react`。`SortableList` 是受控组件：释放后通过 `onReorder` 返回新顺序，由应用更新状态；每项的 ID 必须唯一且稳定。手柄可聚焦，支持 dnd-kit 的键盘排序。
+
+```tsx
+import { useState } from "react";
+import { SortableList, DndArea, Draggable, Droppable } from "sindrejs/utils_ui/dnd";
+
+function Tasks() {
+  const [tasks, setTasks] = useState([{ id: "a", title: "准备" }, { id: "b", title: "提交" }]);
+  return <SortableList items={tasks} getId={(task) => task.id}
+    renderItem={(task) => <span>{task.title}</span>} onReorder={setTasks} />;
+}
+
+function DropExample() {
+  return <DndArea onDrop={(sourceId, targetId) => console.log(sourceId, targetId)}>
+    <Draggable id="card">拖动卡片</Draggable>
+    <Droppable id="box" activeClassName="ring-2 ring-primary">放置区域</Droppable>
+  </DndArea>;
+}
+```
+
+也可从同一入口导入 `DragDropProvider`、`DragOverlay`、`useDraggable`、`useDroppable`、`useSortable`、`isSortable` 自定义多容器排序或画布拖放。`DndArea` 只负责传出 ID，宿主决定数据如何移动；取消拖放不触发回调。`SortableList` 自带 Provider，勿在同一拖放场景外再嵌套一层。
+
+### 轮播
+
+需要轮播的应用安装 `swiper@^14.3`，并在宿主的全局样式入口导入：
+
+```ts
+import "swiper/css";
+import "swiper/css/navigation";
+import "swiper/css/pagination";
+```
+
+```tsx
+import { Carousel } from "sindrejs/utils_ui/swiper";
+
+<Carousel items={photos} getKey={(photo) => photo.id}
+  renderSlide={(photo) => <img src={photo.url} alt={photo.alt} />}
+  slidesPerView={1} spaceBetween={16}
+  breakpoints={{ 768: { slidesPerView: 2 }, 1200: { slidesPerView: 3 } }}
+  autoplay={{ delay: 5000, disableOnInteraction: true }} />;
+```
+
+默认启用导航、可点击分页、键盘操作与无障碍模块；自动播放需显式配置。可透传 Swiper 的 `loop`、`onSlideChange`、`breakpoints` 等属性。复杂布局可从同一入口导入原生 `Swiper` 和 `SwiperSlide`。全局 CSS 由宿主引入一次；服务端渲染输出初始幻灯片，交互在客户端挂载后启动。
+
+## 其他注意
+
 - 不读取 Studio 路由、令牌或全局单例状态。
 - SSR 中不要在模块顶层访问 `window`、`document` 或 Canvas；交互事件由组件处理。
 - 组件提供标签、角色与键盘行为，CSS 不污染宿主全局样式。

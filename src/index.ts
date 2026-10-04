@@ -13,6 +13,8 @@ const modules = {
   utils_ui_widgets: lazy_module(() => import("./utils_ui/widgets/index.js")),
   utils_ui_list: lazy_module(() => import("./utils_ui/list/index.js")),
   utils_ui_markdown: lazy_module(() => import("./utils_ui/markdown.js")),
+  utils_ui_dnd: lazy_module(() => import("./utils_ui/dnd/index.js")),
+  utils_ui_swiper: lazy_module(() => import("./utils_ui/swiper/index.js")),
   utils_agent: lazy_module(() => import("./utils_agent/index.js")),
   ai: lazy_module(() => import("./ai/index.js")),
 } as const;

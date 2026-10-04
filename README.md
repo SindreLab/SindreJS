@@ -23,6 +23,8 @@
 | `sindrejs/utils_ui/widgets` | 对话框、圆形容错头像、复制按钮与状态 hooks |
 | `sindrejs/utils_ui/list` | 分页请求、无限滚动与分页控件 |
 | `sindrejs/utils_ui/markdown` | Tailwind Markdown、代码块与空状态组件 |
+| `sindrejs/utils_ui/dnd` | dnd-kit 通用拖放和可排序列表 |
+| `sindrejs/utils_ui/swiper` | Swiper React 轮播、导航、分页与响应式布局 |
 | `sindrejs/utils_agent` | LangChain 消息、多模态 Agent、流式与 SSE |
 
 先读 [docs/README.md](docs/README.md) 了解目录分工、运行环境和限制。安装并检查：

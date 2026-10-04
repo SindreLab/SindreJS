@@ -86,6 +86,14 @@
       "types": "./dist/utils_ui/markdown.d.ts",
       "default": "./dist/utils_ui/markdown.js"
     },
+    "./utils_ui/dnd": {
+      "types": "./dist/utils_ui/dnd/index.d.ts",
+      "default": "./dist/utils_ui/dnd/index.js"
+    },
+    "./utils_ui/swiper": {
+      "types": "./dist/utils_ui/swiper/index.d.ts",
+      "default": "./dist/utils_ui/swiper/index.js"
+    },
     "./utils_agent": {
       "types": "./dist/utils_agent/index.d.ts",
       "default": "./dist/utils_agent/index.js"
@@ -119,7 +127,9 @@
     "langchain": "^1.5.15",
     "@langchain/core": "^1.2.14",
     "@langchain/openai": "^1.6.2",
-    "zod": "^4.6.5"
+    "zod": "^4.6.5",
+    "@dnd-kit/react": "^0.5.0",
+    "swiper": "^14.3.0"
   },
   "peerDependenciesMeta": {
     "@mediapipe/tasks-vision": {
@@ -187,9 +197,16 @@
     },
     "zod": {
       "optional": true
+    },
+    "@dnd-kit/react": {
+      "optional": true
+    },
+    "swiper": {
+      "optional": true
     }
   },
   "devDependencies": {
+    "@dnd-kit/react": "^0.5.0",
     "@langchain/core": "^1.2.14",
     "@langchain/openai": "^1.6.2",
     "@mediapipe/tasks-audio": "^1.0.1",
@@ -215,6 +232,7 @@
     "react-markdown": "^10.1.0",
     "remark-gfm": "^4.0.1",
     "sonner": "^2.0.8",
+    "swiper": "^14.3.0",
     "three": "*",
     "typescript": "^5.9.0",
     "zod": "^4.6.5"
