@@ -1,4 +1,5 @@
 /** Cross-runtime entry: local file access is loaded only when needed. */
+import { HttpError } from "./http/index.js";
 export { load, save, zipFolder } from "./io.js";
 export type { LoadSource, SaveDestination, FileInput } from "./io.js";
 export { uploadFile, uploadZip, downloadFile, downloadFiles } from "./transfer.js";
@@ -6,6 +7,10 @@ export type { DownloadedFile, TransferOptions } from "./transfer.js";
 export { encrypt, decrypt } from "./crypto.js";
 export { lazy_module } from "./lazy.js";
 export type { LoadOptions } from "./io.js";
+export { get_logger, get_file_logger } from "./logs/index.js";
+export type { LoggerOptions, FileLoggerOptions, SindreLogger } from "./logs/index.js";
+export { createHttpClient, HttpError } from "./http/index.js";
+export type { HttpClientOptions } from "./http/index.js";
 
 export type Result<T, E = Error> =
   | { readonly success: true; readonly value: T }
@@ -58,45 +63,6 @@ export async function retry<T>(
     }
   }
   throw new Error("unreachable");
-}
-
-export class HttpError extends Error {
-  readonly status: number;
-  readonly body: string;
-  constructor(status: number, body: string) {
-    super(`HTTP ${status}`);
-    this.name = "HttpError";
-    this.status = status;
-    this.body = body;
-  }
-}
-
-export interface HttpClientOptions {
-  baseURL: string;
-  fetch?: typeof globalThis.fetch;
-  headers?: HeadersInit;
-}
-
-/** No implicit auth, notifications, or automatic retry of writes. */
-export function createHttpClient({ baseURL, fetch: fetcher = globalThis.fetch, headers }: HttpClientOptions) {
-  const request = async <T>(path: string, init: RequestInit = {}): Promise<T> => {
-    const url = new URL(path, baseURL).toString();
-    const merged = new Headers(headers);
-    new Headers(init.headers).forEach((value, name) => merged.set(name, value));
-    const response = await fetcher(url, { ...init, headers: merged });
-    if (!response.ok) throw new HttpError(response.status, await response.text());
-    if (response.status === 204) return undefined as T;
-    return response.json() as Promise<T>;
-  };
-  return {
-    request,
-    get: <T>(path: string, init?: RequestInit) => request<T>(path, { ...init, method: "GET" }),
-    post: <T>(path: string, value: unknown, init?: RequestInit) => {
-      const h = new Headers(init?.headers);
-      h.set("Content-Type", "application/json");
-      return request<T>(path, { ...init, method: "POST", headers: h, body: JSON.stringify(value) });
-    },
-  };
 }
 
 export interface SSEEvent { data: string; event?: string; id?: string; retry?: number }

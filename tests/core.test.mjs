@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 const {
-  success, error, retry, sleep, load, save, safeParseJSON, lazy_module,
+  success, error, retry, sleep, load, save, safeParseJSON, lazy_module, get_logger, get_file_logger,
   SSEDecoder, readSSEStream, createHttpClient, HttpError,
 } = await import(process.env.SINDREJS_TEST_BUILD ? "../dist/general/index.js" : "../src/general/index.ts");
 const { imageToCanvas, canvasToImage, hitTest, drawAnnotation } = await import(
@@ -57,16 +57,22 @@ test("HTTP client merges headers and does not retry failed writes", async () => 
   const client = createHttpClient({
     baseURL: "https://example.org/api/",
     headers: { "X-Base": "yes" },
-    fetch: async (url, init) => {
-      calls.push({ url, init });
-      return new Response(JSON.stringify({ ok: true }), { headers: { "Content-Type": "application/json" } });
+    adapter: async (config) => {
+      calls.push(config);
+      return { data: { ok: true }, status: 200, statusText: "OK", headers: {}, config };
     },
   });
   assert.deepEqual(await client.post("items", { x: 1 }), { ok: true });
-  assert.equal(calls[0].url, "https://example.org/api/items");
-  assert.equal(calls[0].init.headers.get("x-base"), "yes");
-  assert.equal(calls[0].init.headers.get("content-type"), "application/json");
-  const bad = createHttpClient({ baseURL: "https://example.org/", fetch: async () => new Response("oops", { status: 500 }) });
+  assert.equal(calls[0].baseURL, "https://example.org/api/");
+  assert.equal(calls[0].url, "items");
+  assert.equal(calls[0].headers.get("x-base"), "yes");
+  assert.equal(calls[0].headers.get("content-type"), "application/json");
+  assert.equal(calls.length, 1);
+  const { AxiosError } = await import("axios");
+  const bad = createHttpClient({ baseURL: "https://example.org/", adapter: async (config) => {
+    const response = { data: "oops", status: 500, statusText: "Bad", headers: {}, config };
+    throw new AxiosError("bad", "ERR_BAD_RESPONSE", config, undefined, response);
+  } });
   await assert.rejects(bad.get("broken"), HttpError);
 });
 
@@ -93,6 +99,29 @@ test("lazy module shares an import and retries after failure", async () => {
   await assert.rejects(get(), /retry/);
   assert.deepEqual(await Promise.all([get(), get()]), [{ answer: 42 }, { answer: 42 }]);
   assert.equal(calls, 2);
+});
+
+test("Pino logger names components and redacts secrets in files", async () => {
+  const { mkdtemp, readFile, readdir, rm } = await import("node:fs/promises");
+  const { join } = await import("node:path");
+  const { tmpdir } = await import("node:os");
+  const dir = await mkdtemp(join(tmpdir(), "sindrejs-logs-"));
+  try {
+    const parent = get_logger("host", { enabled: false });
+    const component = get_logger("renderer", { parent });
+    assert.equal(typeof component.warning, "function");
+    const file = await get_file_logger("studio", { log_dir: dir, console_output: false });
+    file.logger.success({ password: "secret" }, "ready");
+    file.logger.error({ token: "secret" }, "failed");
+    await file.close();
+    const files = await readdir(dir);
+    const logs = (await readFile(join(dir, files.find((name) => /^run\..*\.log$/.test(name))), "utf8")).trim().split("\n").map(JSON.parse);
+    assert.equal(logs.length, 2);
+    assert.equal(logs[0].password, "[Redacted]");
+    assert.equal(logs[0].level, 35);
+    assert.equal(logs[1].token, "[Redacted]");
+    assert.equal((await readFile(join(dir, files.find((name) => /^error\..*\.log$/.test(name))), "utf8")).trim().split("\n").length, 1);
+  } finally { await rm(dir, { recursive: true, force: true }); }
 });
 
 test("unified module loader and 3D formats", async () => {

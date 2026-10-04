@@ -1,9 +1,11 @@
 import { zipFolder, type FileInput } from "./io.js";
+import axios, { AxiosHeaders, type AxiosAdapter, type AxiosInstance } from "axios";
 
 export interface TransferOptions {
   signal?: AbortSignal;
-  headers?: HeadersInit;
-  fetch?: typeof globalThis.fetch;
+  headers?: Record<string, string>;
+  client?: AxiosInstance;
+  adapter?: AxiosAdapter;
 }
 
 export interface DownloadedFile {
@@ -12,24 +14,19 @@ export interface DownloadedFile {
   contentType: string;
 }
 
-function fetcher(options: TransferOptions) { return options.fetch ?? globalThis.fetch; }
-
-async function checked(response: Response): Promise<Response> {
-  if (!response.ok) throw new Error(`HTTP ${response.status}: ${await response.text()}`);
-  return response;
-}
-
 function filename(url: string): string {
   const name = new URL(url, "https://local.invalid").pathname.split("/").pop() || "download";
   try { return decodeURIComponent(name); } catch { return name; }
 }
 
 export async function downloadFile(url: string, options: TransferOptions = {}): Promise<DownloadedFile> {
-  const response = await checked(await fetcher(options)(url, { headers: options.headers, signal: options.signal }));
+  const response = await (options.client ?? axios).get<ArrayBuffer | Uint8Array>(url, {
+    headers: options.headers, signal: options.signal, adapter: options.adapter, responseType: "arraybuffer",
+  });
   return {
-    name: filename(response.url || url),
-    contentType: response.headers.get("content-type") ?? "application/octet-stream",
-    data: new Uint8Array(await response.arrayBuffer()),
+    name: filename(url),
+    contentType: String(response.headers["content-type"] ?? "application/octet-stream"),
+    data: new Uint8Array(response.data),
   };
 }
 
@@ -68,12 +65,11 @@ export async function uploadFile<T = unknown>(
   const form = new FormData();
   for (const [key, value] of Object.entries(options.fields ?? {})) form.append(key, value);
   form.append(options.fieldName ?? "file", blob, name);
-  const headers = new Headers(options.headers);
-  headers.delete("content-type"); // fetch sets multipart boundary
-  const response = await checked(await fetcher(options)(url, { method: "POST", body: form, headers, signal: options.signal }));
+  const headers = AxiosHeaders.from(options.headers);
+  headers.delete("content-type"); // Axios sets the multipart boundary for this runtime.
+  const response = await (options.client ?? axios).post<T>(url, form, { headers, signal: options.signal, adapter: options.adapter });
   if (response.status === 204) return undefined as T;
-  const type = response.headers.get("content-type") ?? "";
-  return (type.includes("json") ? response.json() : response.text()) as Promise<T>;
+  return response.data;
 }
 
 export async function uploadZip<T = unknown>(

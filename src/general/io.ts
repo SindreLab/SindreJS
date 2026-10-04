@@ -21,6 +21,39 @@ function extension(name: string): string {
 }
 
 const imageTypes: Record<string, string> = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp" };
+const isEnvFile = (name: string) => /(?:^|[/\\])\.env(?:\.[\w-]+)?(?:[?#]|$)/i.test(name);
+
+function closingQuote(value: string, quote: string): number {
+  for (let index = 0; index < value.length; index++) {
+    if (value[index] !== quote) continue;
+    let escapes = 0;
+    for (let previous = index - 1; previous >= 0 && value[previous] === "\\"; previous--) escapes++;
+    if (escapes % 2 === 0) return index;
+  }
+  return -1;
+}
+
+function parseEnv(text: string): Record<string, string> {
+  const values: Record<string, string> = Object.create(null);
+  const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    const match = /^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$/.exec(lines[i]);
+    if (!match) continue;
+    const [, key, raw] = match;
+    const quote = raw[0];
+    if (quote === '"' || quote === "'" || quote === "`") {
+      let rest = raw.slice(1);
+      while (closingQuote(rest, quote) < 0 && i + 1 < lines.length) {
+        rest += `\n${lines[++i]}`;
+      }
+      const end = closingQuote(rest, quote);
+      const content = end < 0 ? rest : rest.slice(0, end);
+      values[key] = quote === '"' ? content.replace(/\\(n|r|"|\\)/g, (_, escaped: string) =>
+        escaped === "n" ? "\n" : escaped === "r" ? "\r" : escaped) : content;
+    } else values[key] = raw.split("#", 1)[0].trim();
+  }
+  return values;
+}
 
 async function pathOf(value: string | URL): Promise<string> {
   if (value instanceof URL || value.startsWith("file://")) {
@@ -60,6 +93,9 @@ export async function load<T = unknown>(source: LoadSource, options: LoadOptions
   }
   options.signal?.throwIfAborted();
   if (options.as === "bytes") return bytes as T;
+  if (isEnvFile(name)) {
+    return parseEnv(new TextDecoder().decode(bytes)) as T;
+  }
   const ext = extension(name) || Object.keys(imageTypes).find((suffix) => imageTypes[suffix] === mime) || "";
   if (ext in imageTypes && typeof globalThis.createImageBitmap === "function") {
     return await createImageBitmap(new Blob([new Uint8Array(bytes)], { type: mime || imageTypes[ext] })) as T;
@@ -103,6 +139,16 @@ export async function save(destination: SaveDestination, value: unknown): Promis
   if (value instanceof Uint8Array) bytes = value;
   else if (value instanceof ArrayBuffer) bytes = new Uint8Array(value);
   else if (value instanceof Blob) bytes = new Uint8Array(await value.arrayBuffer());
+  else if (isEnvFile(name) && typeof value === "object" && value !== null && !Array.isArray(value)) {
+    const lines = Object.entries(value).map(([key, item]) => {
+      if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(key)) throw new TypeError(`Invalid environment key: ${key}`);
+      if (typeof item !== "string" && typeof item !== "number" && typeof item !== "boolean") {
+        throw new TypeError(`Environment value for ${key} must be a string, number or boolean`);
+      }
+      return `${key}=${JSON.stringify(String(item))}`;
+    });
+    bytes = new TextEncoder().encode(lines.join("\n") + (lines.length ? "\n" : ""));
+  }
   else if (ext in imageTypes && isBitmap(value)) {
     const canvas = typeof OffscreenCanvas !== "undefined" ? new OffscreenCanvas(value.width, value.height) :
       typeof document !== "undefined" ? document.createElement("canvas") : undefined;

@@ -24,6 +24,19 @@ test("load/save chooses JSON, text and binary and supports browser handles", asy
   } finally { await rm(dir, { recursive: true, force: true }); }
 });
 
+test("load and save .env without touching process.env", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "sindrejs-env-"));
+  try {
+    const path = join(dir, ".env.local");
+    await save(path, { API_URL: "https://example.com/a#b", PORT: 8080, FLAG: true });
+    expect(await load(path)).toEqual({ API_URL: "https://example.com/a#b", PORT: "8080", FLAG: "true" });
+    expect(process.env.API_URL).toBeUndefined();
+    expect(await load(new File(["# comment\nexport A='a # b'\nB=first # tail\nC=\"line\\nnext\"\n"], ".env")))
+      .toEqual({ A: "a # b", B: "first", C: "line\nnext" });
+    await expect(save(path, { "BAD-KEY": "value" })).rejects.toThrow();
+  } finally { await rm(dir, { recursive: true, force: true }); }
+});
+
 test("zipFolder preserves nested paths and skips symlinks", async () => {
   const dir = await mkdtemp(join(tmpdir(), "sindrejs-zip-"));
   try {
@@ -42,38 +55,38 @@ test("zipFolder preserves nested paths and skips symlinks", async () => {
 test("upload and download use multipart, preserve order and bound concurrency", async () => {
   let active = 0;
   let peak = 0;
-  const mockFetch: typeof fetch = async (url, init) => {
-    if (init?.method === "POST") {
-      const form = init.body as FormData;
+  const adapter = async (config: import("axios").InternalAxiosRequestConfig) => {
+    if (config.method === "post") {
+      const form = config.data as FormData;
       const blob = form.get("file") as File;
-      expect(init.headers && new Headers(init.headers).has("content-type")).toBe(false);
-      return Response.json({ name: blob.name, bytes: new Uint8Array(await blob.arrayBuffer()).length });
+      expect(config.headers.get("content-type")?.includes("boundary=")).toBe(false);
+      return { data: { name: blob.name, bytes: new Uint8Array(await blob.arrayBuffer()).length }, status: 200, statusText: "OK", headers: {}, config };
     }
     active++;
     peak = Math.max(peak, active);
     await new Promise((resolve) => setTimeout(resolve, 2));
     active--;
-    return new Response(String(url), { headers: { "content-type": "text/plain" } });
+    return { data: new TextEncoder().encode(String(config.url)).buffer, status: 200, statusText: "OK", headers: { "content-type": "text/plain" }, config };
   };
-  const uploaded = await uploadFile<{ name: string }>("https://example.com/upload", new File(["abc"], "a.txt"), { fetch: mockFetch });
+  const uploaded = await uploadFile<{ name: string }>("https://example.com/upload", new File(["abc"], "a.txt"), { adapter });
   expect(uploaded.name).toBe("a.txt");
   const dir = await mkdtemp(join(tmpdir(), "sindrejs-upload-"));
   try {
     const path = join(dir, "data.json");
     await writeFile(path, '{"a":1}');
-    const local = await uploadFile<{ bytes: number }>("https://example.com/upload", path, { fetch: mockFetch });
+    const local = await uploadFile<{ bytes: number }>("https://example.com/upload", path, { adapter });
     expect(local.bytes).toBe(7);
     const archivePath = join(dir, "ready.zip");
     await writeFile(archivePath, await zipFolder([new File(["z"], "z.txt")]));
-    const existing = await uploadZip<{ name: string }>("https://example.com/upload", archivePath, { fetch: mockFetch });
+    const existing = await uploadZip<{ name: string }>("https://example.com/upload", archivePath, { adapter });
     expect(existing.name).toBe("ready.zip");
   } finally { await rm(dir, { recursive: true, force: true }); }
-  const zipped = await uploadZip<{ name: string }>("https://example.com/upload", [new File(["a"], "a.txt")], { fetch: mockFetch });
+  const zipped = await uploadZip<{ name: string }>("https://example.com/upload", [new File(["a"], "a.txt")], { adapter });
   expect(zipped.name).toBe("archive.zip");
-  const files = await downloadFiles(["https://example.com/1", "https://example.com/2", "https://example.com/3"], { fetch: mockFetch, concurrency: 2 });
+  const files = await downloadFiles(["https://example.com/1", "https://example.com/2", "https://example.com/3"], { adapter, concurrency: 2 });
   expect(files.map((f) => f.name)).toEqual(["1", "2", "3"]);
   expect(peak).toBe(2);
-  expect(new TextDecoder().decode((await downloadFile("https://example.com/x", { fetch: mockFetch })).data)).toBe("https://example.com/x");
+  expect(new TextDecoder().decode((await downloadFile("https://example.com/x", { adapter })).data)).toBe("https://example.com/x");
 });
 
 test("AES-GCM decrypts and rejects wrong password or tampered data", async () => {

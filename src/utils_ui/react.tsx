@@ -1,6 +1,11 @@
 "use client";
 
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
+import { useShadcnComponents } from "./shadcn.js";
+import { cn } from "./styles.js";
+
+export { SindreUIProvider } from "./shadcn.js";
+export type { ShadcnComponents } from "./shadcn.js";
 
 export interface Notice { id: number; message: string; tone: "info" | "success" | "error" }
 interface NotifyContextValue {
@@ -35,8 +40,12 @@ export function NotifyHost({ className, label = "Notifications", dismissLabel = 
   className?: string; label?: string; dismissLabel?: string;
 }) {
   const { notices, dismiss } = useNotify();
-  return <div className={className} aria-label={label}>
-    {notices.map((notice) => <div key={notice.id} role={notice.tone === "error" ? "alert" : "status"}>
+  const ui = useShadcnComponents();
+  return <div className={cn("flex flex-col gap-2", className)} aria-label={label}>
+    {notices.map((notice) => ui ? <ui.Alert key={notice.id} role={notice.tone === "error" ? "alert" : "status"} variant={notice.tone === "error" ? "destructive" : "default"}>
+      <ui.AlertDescription>{notice.message}</ui.AlertDescription>
+      <ui.AlertAction><ui.Button type="button" variant="ghost" size="sm" aria-label={dismissLabel} onClick={() => dismiss(notice.id)}>×</ui.Button></ui.AlertAction>
+    </ui.Alert> : <div key={notice.id} role={notice.tone === "error" ? "alert" : "status"} className="flex items-center gap-2 rounded-md border border-border bg-background p-3 text-foreground">
       <span>{notice.message}</span>
       <button type="button" aria-label={dismissLabel} onClick={() => dismiss(notice.id)}>×</button>
     </div>)}
@@ -46,7 +55,10 @@ export function NotifyHost({ className, label = "Notifications", dismissLabel = 
 export function AsyncStatus({ busy, error, children, loadingLabel = "Loading…" }: {
   busy: boolean; error?: string | null; children: ReactNode; loadingLabel?: string;
 }) {
-  if (busy) return <div role="status" aria-busy="true">{loadingLabel}</div>;
-  if (error) return <div role="alert">{error}</div>;
+  const ui = useShadcnComponents();
+  if (busy) return <div role="status" aria-busy="true" aria-label={loadingLabel}>
+    {ui ? <ui.Skeleton className="h-6 w-full" /> : loadingLabel}
+  </div>;
+  if (error) return ui ? <ui.Alert variant="destructive" role="alert"><ui.AlertDescription>{error}</ui.AlertDescription></ui.Alert> : <div role="alert">{error}</div>;
   return <>{children}</>;
 }

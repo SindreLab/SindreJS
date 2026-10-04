@@ -5,7 +5,7 @@
 | 入口 | 用途 |
 | --- | --- |
 | `sindrejs` | `load_module()` 全局惰性加载器、`lazy_module()` 包装器 |
-| `sindrejs/general` | 自动读写、上传下载、ZIP、加解密、请求、SSE、异步工具 |
+| `sindrejs/general` | 自动读写（含 `.env`）、Axios 请求与传输、Pino 日志、ZIP、加解密、SSE、异步工具 |
 | `sindrejs/utils_2d` | Canvas 2D 标注几何与绘制 |
 | `sindrejs/utils_3d` | Three.js 模型/场景工具 |
 | `sindrejs/ai` | AI 后端统一入口，调用创建器时才加载后端 |
@@ -15,8 +15,8 @@
 | `sindrejs/ai/mediapipe/genai` | MediaPipe Tasks GenAI |
 | `sindrejs/ai/tfjs` | TensorFlow.js 推理 |
 | `sindrejs/ai/onnx/web`、`sindrejs/ai/onnx/node` | ONNX Runtime Web / Node |
-| `sindrejs/utils_ui/react` | React 通用 UI 组件 |
-| `sindrejs/utils_ui/markdown` | Markdown、代码块与空状态组件 |
+| `sindrejs/utils_ui/react` | shadcn/ui Provider、React 通知与状态组件 |
+| `sindrejs/utils_ui/markdown` | Tailwind Markdown、代码块与空状态组件 |
 | `sindrejs/utils_agent` | LangChain 消息、多模态 Agent、流式与 SSE |
 
 先读 [docs/README.md](docs/README.md) 了解目录分工、运行环境和限制。安装并检查：

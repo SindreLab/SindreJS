@@ -26,6 +26,7 @@ const failed = error(new Error("failed")); // { success: false, error }
 | `.ply/.stl` | Three.js `BufferGeometry` | `Object3D`、`BufferGeometry` 或原始字节 |
 | `.obj` | Three.js `Object3D` | `Object3D`、`BufferGeometry` 或原始字节 |
 | `.onnx` | Node 的 ONNX runner；浏览器的 Web ONNX runner | 模型原始字节或 `Blob` |
+| `.env`、`.env.local` 等 | `Record<string,string>` | 字符串/数字/布尔值组成的对象或原始文本 |
 | 其他二进制 | `Uint8Array` | 原始字节或 `Blob` |
 
 ```ts
@@ -36,7 +37,11 @@ await save("shape.stl", geometry);
 const session = await load("model.onnx"); // 使用完后 await session.release()
 const original = await load<Uint8Array>("model.onnx", { as: "bytes" });
 await save("model-copy.onnx", original);
+const config = await load<Record<string, string>>(".env.local");
+await save(".env.generated", { API_URL: "https://example.com", DEBUG: false });
 ```
+
+`.env` 解析支持 `KEY=value`、`export KEY=value`、注释和引号中的空格或换行；返回的值都是字符串。`load()` **不会**修改 `process.env`。浏览器可读取用户提供的 `File`；应用不应把服务端密钥文件发布到静态资源目录。
 
 `{ as: "bytes" }` 跳过解析，适用于复制、上传和自定义格式。ONNX runner 不包含可导出的模型原文件，保存时传原始模型字节。GLTF 带外部纹理/缓冲区时可指定 `{ resourcePath }`；URL 默认取所在目录。浏览器需要安装所用后端、部署 WASM/模型，且对资源满足 CORS；Node 中带外部资源的 GLTF 和依赖 DOM 的贴图导出应在目标环境验证。PLY/STL 不保存完整材质、动画，OBJ 也不自动生成关联 `.mtl`。不通过扩展名猜测 CSV、YAML 等内部结构，只返回原文本。
 
@@ -57,7 +62,7 @@ const archive = await zipFolder("./assets"); // Node/Bun 目录，或浏览器 F
 await uploadZip("https://example.com/upload", "./assets", { filename: "assets.zip" });
 ```
 
-`downloadFile()` 返回 `{ name, data, contentType }`，不会自动覆盖磁盘文件；`downloadFiles()` 按输入顺序返回，默认最多三个并发。`uploadFile()` 使用 `multipart/form-data`，可传 `File`、`Blob`、字节或本地路径，并接受 `fieldName`、`filename`、`fields`、`headers`、`signal` 和自定义 `fetch`。本地路径按原始字节上传。不要自己设置 multipart 的 `Content-Type` 边界。`uploadZip()` 可直接上传现成 `.zip` 文件、`Blob`，或先压缩目录、`File[]` 再上传；服务器必须提供相应上传端点。`zipFolder()` 保留相对路径、跳过符号链接。压缩包与下载内容当前都在内存中，大文件应改用流式方案。
+`downloadFile()` 返回 `{ name, data, contentType }`，不会自动覆盖磁盘文件；`downloadFiles()` 按输入顺序返回，默认最多三个并发。`uploadFile()` 使用 Axios 的 `multipart/form-data`，可传 `File`、`Blob`、字节或本地路径，并接受 `fieldName`、`filename`、`fields`、`headers`、`signal`、Axios `client` 或 `adapter`。本地路径按原始字节上传。不要自己设置 multipart 的 `Content-Type` 边界。`uploadZip()` 可直接上传现成 `.zip` 文件、`Blob`，或先压缩目录、`File[]` 再上传；服务器必须提供相应上传端点。`zipFolder()` 保留相对路径、跳过符号链接。压缩包与下载内容当前都在内存中，大文件应改用流式方案。
 
 ## 加解密
 
@@ -70,6 +75,37 @@ const plain = new TextDecoder().decode(await decrypt(await load<Uint8Array>("sec
 
 使用 Web Crypto 的 PBKDF2-SHA-256（210000 次）从密码派生 AES-256-GCM 密钥，每次随机生成 16 字节 salt 和 12 字节 IV。文件头为 `SJS1`，随后是 salt、IV、密文与认证标签。密码错误或数据损坏会抛错；解密返回 `Uint8Array`。应用自行保管密码。浏览器 Web Crypto 需要安全上下文。
 
+## 日志
+
+```ts
+import { get_logger, get_file_logger } from "sindrejs/general";
+
+const app = get_logger("Studio", { level: "debug" });
+const component = get_logger("ImageCanvas", { parent: app });
+component.success({ imageId: 1 }, "渲染完成");
+component.warning("纹理尺寸较大");
+
+// Node/Bun 中按需建立文件日志，由调用方负责关闭。
+const { logger, close } = await get_file_logger("Studio", { log_dir: "logs", console_output: false });
+logger.error({ err: new Error("failed") }, "处理失败");
+await close();
+```
+
+Pino 提供结构化日志和组件子 logger；默认级别 `debug`，`success` 位于 info 与 warn 之间，`warning/critical` 分别映射到 `warn/fatal`。默认遮盖 `password/token/apiKey/authorization` 等字段，不能依靠它遮盖任意位置的秘密，调用方仍应避免记录凭据。`get_logger("组件名", { parent })` 不会改动宿主 Pino 配置。文件日志显式开启：运行日志按天轮转，错误日志达到 10 MB 时轮转；每个活跃文件之外最多保留当前进程生成的 30 个轮转文件，关闭前完成刷新。浏览器只使用 `get_logger`。不会自动重定向 `console.log` 或接管宿主全局输出。
+
+## Axios 请求
+
+```ts
+import { createHttpClient, get_logger } from "sindrejs/general";
+
+const http = createHttpClient({ baseURL: "https://example.com/api/", timeout: 10_000, logger: get_logger("API") });
+const item = await http.get<{ id: number }>("items/1");
+await http.post("items", { name: "test" });
+http.instance.interceptors.request.use((config) => config);
+```
+
+`request/get/post` 返回响应数据；非 2xx 响应抛 `HttpError`（含 `status`、`body`，原 AxiosError 在 `cause`），网络中断和取消保留 Axios 原始错误。`instance` 是 Axios 实例，可设置拦截器、超时、认证、`signal` 和 adapter。旧 `fetch` 选项改为 Axios `adapter`；上传下载也接受 `client`/`adapter`。请求日志只记录方法、路径、状态，不主动写入请求体和鉴权头。不会自动重试写请求。
+
 ## 其他功能
 
-`sleep()`、`retry()` 支持 `AbortSignal`；`createHttpClient()` 提供 `request/get/post` 与 `HttpError`；`SSEDecoder` 和 `readSSEStream()` 处理流式 UTF-8、CRLF、多行 `data:` 和取消。HTTP 不自动重试非幂等请求。URL 上传下载受服务端鉴权与浏览器 CORS 配置约束。
+`sleep()`、`retry()` 支持 `AbortSignal`；`SSEDecoder` 和 `readSSEStream()` 处理流式 UTF-8、CRLF、多行 `data:` 和取消。Agent 使用的 `readSSEStream` 保持 Fetch `Response` 输入；URL 上传下载受服务端鉴权与浏览器 CORS 配置约束。
