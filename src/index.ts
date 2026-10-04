@@ -4,8 +4,8 @@ import { lazy_module } from "./general/lazy.js";
 const modules = {
   general: lazy_module(() => import("./general/index.js")),
   utils_2d: lazy_module(() => import("./utils_2d/index.js")),
-  utils_3d: lazy_module(() => import("./utils_3d/index.js")),
-  utils_3d_react: lazy_module(() => import("./utils_3d/react.js")),
+  utils3d: lazy_module(() => import("./utils3d/index.js")),
+  utils3d_react: lazy_module(() => import("./utils3d/react.js")),
   utils_ui_react: lazy_module(() => import("./utils_ui/react.js")),
   utils_ui_toast: lazy_module(() => import("./utils_ui/toast/index.js")),
   utils_ui_progress: lazy_module(() => import("./utils_ui/progress/index.js")),

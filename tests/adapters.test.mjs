@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { load, save } from "../src/general/index.ts";
 import { BoxGeometry, Mesh, MeshBasicMaterial, PerspectiveCamera, Group } from "three";
-import { set_camera_to_object, dispose_object } from "../src/utils_3d/index.ts";
+import { set_camera_to_object, dispose_object } from "../src/utils3d/index.ts";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { AsyncStatus } from "../src/utils_ui/react.tsx";

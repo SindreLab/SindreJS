@@ -95,7 +95,7 @@ test("Canvas drawing restores caller state", () => {
 
 test("3D spline samples and screen insertion use stable control segments", async () => {
   const { get_catmull_rom_points, get_curve_insert_index, get_polyline_length } = await import(
-    process.env.SINDREJS_TEST_BUILD ? "../dist/utils_3d/index.js" : "../src/utils_3d/index.ts"
+    process.env.SINDREJS_TEST_BUILD ? "../dist/utils3d/index.js" : "../src/utils3d/index.ts"
   );
   const points = [[0, 0, 0], [10, 0, 0], [20, 0, 0]];
   const samples = get_catmull_rom_points(points, 20);
@@ -109,7 +109,7 @@ test("3D spline samples and screen insertion use stable control segments", async
 
 test("surface path follows mesh edges and refreshes changed control points", async () => {
   const { get_path_cache, get_mesh_path_data, get_surface_path } = await import(
-    process.env.SINDREJS_TEST_BUILD ? "../dist/utils_3d/index.js" : "../src/utils_3d/index.ts"
+    process.env.SINDREJS_TEST_BUILD ? "../dist/utils3d/index.js" : "../src/utils3d/index.ts"
   );
   const mesh = { faces: Uint32Array.of(0, 1, 2, 0xffffffff),
     verts: Float32Array.of(0, 0, 0, 2, 0, 0, 2, 2, 0), nbFaces: 1, nbVerts: 3 };
@@ -125,6 +125,64 @@ test("surface path follows mesh edges and refreshes changed control points", asy
   assert.deepEqual(get_surface_path([[0, 0, 0]], false, cache, () => mesh), [[0, 0, 0]]);
   assert.equal(cache.cachedSegments.length, 0);
   assert.throws(() => get_mesh_path_data(get_path_cache(), () => ({ ...mesh, nbVerts: 4 })), RangeError);
+});
+
+test("mesh region follows one connected surface and pulling preserves faces", async () => {
+  const { get_mesh_topology, get_mesh_region, change_mesh_by_brush } = await import(
+    process.env.SINDREJS_TEST_BUILD ? "../dist/utils3d/index.js" : "../src/utils3d/index.ts"
+  );
+  const mesh = { vertices: Float32Array.of(0, 0, 0, 1, 0, 0, 0, 1, 0,
+    0, 0, 0.01, 1, 0, 0.01, 0, 1, 0.01),
+  faces: Uint32Array.of(0, 1, 2, 3, 4, 5) };
+  const topology = get_mesh_topology(mesh);
+  const region = get_mesh_region(mesh, [0, 0, 0], 2, { seed_index: 0, topology });
+  assert.deepEqual([...region.indices].sort(), [0, 1, 2]);
+  const moved = change_mesh_by_brush(mesh, region, [0, 0, 2]);
+  assert.equal(moved[2], 2);
+  assert.equal(moved[11], mesh.vertices[11]);
+  assert.equal(mesh.vertices[2], 0);
+  assert.deepEqual(mesh.faces, Uint32Array.of(0, 1, 2, 3, 4, 5));
+  const masked = get_mesh_region(mesh, [0, 0, 0], 2, { seed_index: 0, topology,
+    mask: Float32Array.of(1, 0, 1, 1, 1, 1) });
+  assert.deepEqual([...masked.indices].sort(), [0, 2]);
+  assert.throws(() => get_mesh_region(mesh, [0, 0, 0], 2, { seed_index: 6 }), RangeError);
+  assert.throws(() => get_mesh_topology({ ...mesh, faces: Uint32Array.of(0, 1, 6) }), RangeError);
+});
+
+test("smoothing and flattening edit only selected vertices with stable boundaries", async () => {
+  const { get_mesh_topology, smooth_mesh_region, flatten_mesh_region } = await import(
+    process.env.SINDREJS_TEST_BUILD ? "../dist/utils3d/index.js" : "../src/utils3d/index.ts"
+  );
+  const mesh = { vertices: Float32Array.of(
+    0,0,0, 1,0,0, 2,0,0, 0,1,0, 1,1,1, 2,1,0, 0,2,0, 1,2,0, 2,2,0),
+    faces: Uint32Array.of(0,1,4, 0,4,3, 1,2,5, 1,5,4, 3,4,7, 3,7,6, 4,5,8, 4,8,7) };
+  const topology = get_mesh_topology(mesh);
+  const region = { indices: Uint32Array.of(0,4), weights: Float32Array.of(1,1) };
+  assert.equal(topology.boundary[0], 1);
+  assert.equal(topology.boundary[4], 0);
+  const smooth = smooth_mesh_region(mesh, region, { topology, boundary: "fixed", strength: 0.5 });
+  assert.equal(smooth[2], 0);
+  assert.ok(smooth[14] < 1 && smooth[14] > 0);
+  assert.equal(mesh.vertices[14], 1);
+  const flat = flatten_mesh_region(mesh, region, { point: [0,0,0], normal: [0,0,2], strength: 1 });
+  assert.equal(flat[14], 0);
+  assert.equal(flat[17], 0);
+  assert.throws(() => flatten_mesh_region(mesh, region, { point: [0,0,0], normal: [0,0,0] }), RangeError);
+  assert.throws(() => smooth_mesh_region(mesh, region, { strength: 1.1 }), RangeError);
+});
+
+test("mesh topology reads mixed triangles and quads without adding a diagonal", async () => {
+  const { get_mesh_topology, get_mesh_region } = await import(
+    process.env.SINDREJS_TEST_BUILD ? "../dist/utils3d/index.js" : "../src/utils3d/index.ts"
+  );
+  const mesh = { vertices: Float32Array.of(0,0,0, 1,0,0, 1,1,0, 0,1,0, 2,0,0),
+    faces: Uint32Array.of(0,1,2,3, 1,4,2,0xffffffff), face_stride: 4 };
+  const topology = get_mesh_topology(mesh);
+  assert.deepEqual(topology.neighbors[0].sort(), [1,3]);
+  assert.deepEqual(topology.neighbors[4].sort(), [1,2]);
+  const region = get_mesh_region(mesh, [0,0,0], 1.1, { seed_index: 0, topology });
+  assert.deepEqual([...region.indices].sort(), [0,1,3]);
+  assert.throws(() => get_mesh_topology({ ...mesh, faces: Uint32Array.of(0,0,2,3) }), RangeError);
 });
 
 test("lazy module shares an import and retries after failure", async () => {
@@ -174,7 +232,7 @@ test("Pino logger names components and redacts secrets in files", async () => {
 
 test("unified module loader and 3D formats", async () => {
   const { load_module } = await import(process.env.SINDREJS_TEST_BUILD ? "../dist/index.js" : "../src/index.ts");
-  const threeD = await load_module("utils_3d");
+  const threeD = await load_module("utils3d");
   assert.equal(typeof threeD.get_ply, "function");
   assert.equal((await load_module("ai")).get_node_onnx_runner instanceof Function, true);
   const { mkdtemp, rm } = await import("node:fs/promises");

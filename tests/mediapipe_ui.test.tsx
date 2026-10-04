@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { MarkdownView, EmptyState } from "../src/utils_ui/markdown.tsx";
 import { AsyncStatus, PageHeader, SindreUIProvider } from "../src/utils_ui/react.tsx";
 import { ToastHost, show_toast, dismiss_toast } from "../src/utils_ui/toast/index.tsx";
-import { Scene3D, Model3D, preload_model } from "../src/utils_3d/react.tsx";
+import { Scene3D, Model3D, preload_model } from "../src/utils3d/react.tsx";
 import { AvatarImage, CopyButton, DialogBox } from "../src/utils_ui/widgets/index.tsx";
 import { InfiniteScroll, PaginationControls } from "../src/utils_ui/list/index.tsx";
 import { ProgressHost, start_progress, set_progress, increment_progress, done_progress, track_progress } from "../src/utils_ui/progress/index.tsx";

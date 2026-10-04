@@ -3,7 +3,7 @@
 ```ts
 import { load, get_http_client, read_sse_stream } from "sindrejs/general";
 import { get_image_point, show_annotation } from "sindrejs/utils_2d";
-import { set_camera_to_object } from "sindrejs/utils_3d";
+import { set_camera_to_object } from "sindrejs/utils3d";
 import { get_face_landmarker, get_web_onnx_runner } from "sindrejs/ai";
 
 const settings = await load<Settings>("settings.json");

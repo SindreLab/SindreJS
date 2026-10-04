@@ -100,17 +100,17 @@ export async function load<T = unknown>(source: LoadSource, options: LoadOptions
     return await createImageBitmap(new Blob([new Uint8Array(bytes)], { type: mime || imageTypes[ext] })) as T;
   }
   if (ext === "glb" || ext === "gltf") {
-    const { get_gltf } = await import("../utils_3d/algorithms.js");
+    const { get_gltf } = await import("../utils3d/algorithms.js");
     const resourcePath = options.resourcePath ?? (isWebURL(name) ? new URL(".", name).href : "");
     return await get_gltf(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer, resourcePath) as T;
   }
   if (ext === "ply" || ext === "stl") {
-    const { get_ply, get_stl } = await import("../utils_3d/algorithms.js");
+    const { get_ply, get_stl } = await import("../utils3d/algorithms.js");
     const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
     return await (ext === "ply" ? get_ply(buffer) : get_stl(buffer)) as T;
   }
   if (ext === "obj") {
-    const { get_obj } = await import("../utils_3d/algorithms.js");
+    const { get_obj } = await import("../utils3d/algorithms.js");
     return await get_obj(new TextDecoder().decode(bytes)) as T;
   }
   if (ext === "onnx") {

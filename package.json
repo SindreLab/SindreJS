@@ -18,13 +18,13 @@
       "types": "./dist/utils_2d/index.d.ts",
       "default": "./dist/utils_2d/index.js"
     },
-    "./utils_3d": {
-      "types": "./dist/utils_3d/index.d.ts",
-      "default": "./dist/utils_3d/index.js"
+    "./utils3d": {
+      "types": "./dist/utils3d/index.d.ts",
+      "default": "./dist/utils3d/index.js"
     },
-    "./utils_3d/react": {
-      "types": "./dist/utils_3d/react.d.ts",
-      "default": "./dist/utils_3d/react.js"
+    "./utils3d/react": {
+      "types": "./dist/utils3d/react.d.ts",
+      "default": "./dist/utils3d/react.js"
     },
     "./ai": {
       "types": "./dist/ai/index.d.ts",
