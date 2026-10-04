@@ -66,6 +66,14 @@
       "types": "./dist/utils_ui/toast/index.d.ts",
       "default": "./dist/utils_ui/toast/index.js"
     },
+    "./utils_ui/widgets": {
+      "types": "./dist/utils_ui/widgets/index.d.ts",
+      "default": "./dist/utils_ui/widgets/index.js"
+    },
+    "./utils_ui/list": {
+      "types": "./dist/utils_ui/list/index.d.ts",
+      "default": "./dist/utils_ui/list/index.js"
+    },
     "./utils_ui/markdown": {
       "types": "./dist/utils_ui/markdown.d.ts",
       "default": "./dist/utils_ui/markdown.js"

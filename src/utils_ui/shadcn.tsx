@@ -14,6 +14,12 @@ export interface ShadcnComponents {
   EmptyDescription: ComponentType<any>;
   EmptyContent: ComponentType<any>;
   Skeleton: ComponentType<any>;
+  Dialog?: ComponentType<any>;
+  DialogContent?: ComponentType<any>;
+  DialogHeader?: ComponentType<any>;
+  DialogTitle?: ComponentType<any>;
+  DialogDescription?: ComponentType<any>;
+  DialogFooter?: ComponentType<any>;
 }
 
 const UIContext = createContext<ShadcnComponents | null>(null);

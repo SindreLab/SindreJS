@@ -1,6 +1,6 @@
 # `src/utils_ui`
 
-React UI 以宿主应用安装的 **shadcn/ui + Tailwind CSS 4** 为核心：`react.tsx` 导出异步状态、原有通知容器、`PageHeader` 与 `SindreUIProvider`；`toast/index.tsx` 导出 Sonner toast；`markdown.tsx` 导出 Markdown、代码块、空状态。`page_header.tsx` 是标题布局，`shadcn.tsx` 提供组件映射，`styles.ts` 提供 `cn()`。项目不复制宿主的 shadcn 源码或全局主题。
+React UI 以宿主应用安装的 **shadcn/ui + Tailwind CSS 4** 为核心：`react.tsx` 导出异步状态、原有通知容器、`PageHeader` 与 `SindreUIProvider`；`toast/index.tsx` 导出 Sonner toast；`widgets/index.tsx` 导出通用对话框、头像、复制按钮、状态 hooks；`list/index.tsx` 导出分页请求和无限滚动；`markdown.tsx` 导出 Markdown、代码块、空状态。`page_header.tsx` 是标题布局，`shadcn.tsx` 提供组件映射，`styles.ts` 提供 `cn()`。项目不复制宿主的 shadcn 源码或全局主题。
 
 ```tsx
 import { MarkdownView } from "sindrejs/utils_ui/markdown";
@@ -52,6 +52,44 @@ function ModelsPage() {
 ```
 
 上例中的 `saveModel/openModel` 由宿主实现。`PageHeader` 还接受 `eyebrow`、`back: {label,onClick}`、`className`；标题用语义 `h1`，操作区可传入宿主 shadcn Button。Toast 有 `info/success/warning/error`、`duration` 和稳定的 `id`；点击操作后 Sonner 默认关闭通知，操作函数可调用 `event.preventDefault()` 保持显示。
+
+## 通用组件和加载
+
+```tsx
+import { useState } from "react";
+import { DialogBox, AvatarImage, CopyButton, useNetworkStatus, useSystemStatus } from "sindrejs/utils_ui/widgets";
+import { usePageLoader, InfiniteScroll, PaginationControls } from "sindrejs/utils_ui/list";
+
+function Example() {
+  const [open, setOpen] = useState(false);
+  const network = useNetworkStatus();
+  const system = useSystemStatus();
+  const list = usePageLoader({
+    mode: "append", pageSize: 20,
+    loadPage: async (page, pageSize, signal) => {
+      const response = await fetch(`/api/items?page=${page}&size=${pageSize}`, { signal });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return await response.json() as { items: { id: string; name: string }[]; total: number };
+    },
+  });
+  return <>
+    <AvatarImage src="/avatar.png" alt="Ada Lovelace" />
+    <CopyButton value="要复制的内容" onCopyError={console.error} />
+    <button onClick={() => setOpen(true)}>打开</button>
+    <DialogBox open={open} onOpenChange={setOpen} title="确认操作" footer={<button onClick={() => setOpen(false)}>确定</button>}>
+      请检查信息。
+    </DialogBox>
+    <p>网络：{network.online === null ? "未知" : network.online ? "在线" : "离线"}；页面：{system.visibility}</p>
+    <InfiniteScroll hasMore={list.hasMore} loading={list.loading} error={list.error} onRetry={list.retry} onLoadMore={list.load_more}>
+      {list.items.map((item) => <p key={item.id}>{item.name}</p>)}
+    </InfiniteScroll>
+  </>;
+}
+```
+
+常规分页把 `mode` 改为 `"replace"`（默认），使用 `<PaginationControls page={list.page} pageSize={20} total={list.total} hasMore={list.hasMore} loading={list.loading} onPageChange={list.set_page} />`。`usePageLoader` 每页从 1 起；返回 `items/page/total/hasMore/loading/error/set_page/load_more/retry/reset`。`loadPage` 接收 `AbortSignal`，请求函数应将它传给 fetch/Axios；`hasMore` 优先采用服务端返回值，其次用 `total`，最后按满页推断。变更筛选条件后调用 `reset()`。`InfiniteScroll` 使用 IntersectionObserver 并保留“加载更多”按钮。
+
+宿主可在 `SindreUIProvider` 映射中额外提供 `Dialog/DialogContent/DialogHeader/DialogTitle/DialogDescription/DialogFooter`（shadcn/ui 的 dialog 组件）；没有映射时 `DialogBox` 使用浏览器原生模态 `<dialog>`。头像加载中显示圆形文字占位，失败保留占位，更换 `src` 重试。`CopyButton` 在用户点击时复制，失败显示文字并调用 `onCopyError`。系统与网络 hooks 在 SSR 时从未知状态开始，挂载后订阅浏览器事件。
 
 上例的 `@/` 是宿主项目的路径别名，应使用该项目 `components.json` 中的真实别名。Tailwind 4 的宿主样式文件中显式添加 `@source "../node_modules/sindrejs/dist/utils_ui";`（按 CSS 文件所在目录调整相对路径），才能生成依赖包里的工具类。主题颜色使用 shadcn 的 `background/foreground/muted/border/primary` 等语义变量。无 Provider 时保留基础标记作为兼容回退。
 

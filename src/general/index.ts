@@ -6,6 +6,8 @@ export { uploadFile, uploadZip, downloadFile, downloadFiles } from "./transfer.j
 export type { DownloadedFile, TransferOptions } from "./transfer.js";
 export { encrypt, decrypt } from "./crypto.js";
 export { lazy_module } from "./lazy.js";
+export { debounce, throttle, copy_text, get_network_status, subscribe_network_status, get_system_status, get_battery_status, subscribe_system_status } from "./runtime/index.js";
+export type { TimedFunction, NetworkStatus, SystemStatus } from "./runtime/index.js";
 export type { LoadOptions } from "./io.js";
 export { get_logger, get_file_logger } from "./logs/index.js";
 export type { LoggerOptions, FileLoggerOptions, SindreLogger } from "./logs/index.js";

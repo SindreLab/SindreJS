@@ -4,6 +4,8 @@ import { MarkdownView, EmptyState } from "../src/utils_ui/markdown.tsx";
 import { AsyncStatus, PageHeader, SindreUIProvider } from "../src/utils_ui/react.tsx";
 import { ToastHost, show_toast, dismiss_toast } from "../src/utils_ui/toast/index.tsx";
 import { Scene3D, Model3D, preload_model } from "../src/utils_3d/react.tsx";
+import { AvatarImage, CopyButton, DialogBox } from "../src/utils_ui/widgets/index.tsx";
+import { InfiniteScroll, PaginationControls } from "../src/utils_ui/list/index.tsx";
 import * as vision from "../src/ai/mediapipe.ts";
 import * as audio from "../src/ai/mediapipe_audio.ts";
 import * as text from "../src/ai/mediapipe_text.ts";
@@ -47,6 +49,22 @@ test("Sonner and React 3D provide isolated React entries", () => {
   expect(typeof Scene3D).toBe("function");
   expect(typeof Model3D).toBe("function");
   expect(typeof preload_model).toBe("function");
+});
+
+test("dialog, avatar and list controls render accessible server markup", () => {
+  const html = renderToStaticMarkup(<>
+    <DialogBox open title="确认操作" onOpenChange={() => {}} footer={<button>确定</button>}>正文</DialogBox>
+    <AvatarImage src="/missing.png" alt="Ada Lovelace" />
+    <CopyButton value="hello" />
+    <InfiniteScroll hasMore loading={false} onLoadMore={() => {}}><p>项目</p></InfiniteScroll>
+    <PaginationControls page={2} pageSize={20} total={50} hasMore onPageChange={() => {}} />
+  </>);
+  expect(html).toContain("<dialog");
+  expect(html).toContain("确认操作");
+  expect(html).toContain('aria-label="Ada Lovelace"');
+  expect(html).toContain("AL");
+  expect(html).toContain("加载更多");
+  expect(html).toContain("2 / 3");
 });
 
 test("all JS MediaPipe task classes have creators", () => {

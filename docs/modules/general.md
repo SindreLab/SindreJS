@@ -45,7 +45,7 @@ await save(".env.generated", { API_URL: "https://example.com", DEBUG: false });
 
 `{ as: "bytes" }` 跳过解析，适用于复制、上传和自定义格式。ONNX runner 不包含可导出的模型原文件，保存时传原始模型字节。GLTF 带外部纹理/缓冲区时可指定 `{ resourcePath }`；URL 默认取所在目录。浏览器需要安装所用后端、部署 WASM/模型，且对资源满足 CORS；Node 中带外部资源的 GLTF 和依赖 DOM 的贴图导出应在目标环境验证。PLY/STL 不保存完整材质、动画，OBJ 也不自动生成关联 `.mtl`。不通过扩展名猜测 CSV、YAML 等内部结构，只返回原文本。
 
-根入口的 `load_module("general" | "utils_2d" | "utils_3d" | "utils_ui_react" | "utils_ui_markdown" | "utils_agent" | "ai")` 可按需加载整块模块。`lazy_module(() => import("..."))` 可包装自定义模块，缓存成功结果，并在失败后允许重试。
+根入口的 `load_module("general" | "utils_2d" | "utils_3d" | "utils_3d_react" | "utils_ui_react" | "utils_ui_toast" | "utils_ui_widgets" | "utils_ui_list" | "utils_ui_markdown" | "utils_agent" | "ai")` 可按需加载整块模块。`lazy_module(() => import("..."))` 可包装自定义模块，缓存成功结果，并在失败后允许重试。
 
 `Result` 的辅助函数现在是 `success(value)` 和 `error(reason)`；判别字段为 `result.success`。`safeParseJSON()` 也返回这种结构。旧 `ok/err`、`loadText/loadJSON/saveText/saveJSON` 和显式文件适配器已移除。
 
@@ -109,3 +109,20 @@ http.instance.interceptors.request.use((config) => config);
 ## 其他功能
 
 `sleep()`、`retry()` 支持 `AbortSignal`；`SSEDecoder` 和 `readSSEStream()` 处理流式 UTF-8、CRLF、多行 `data:` 和取消。Agent 使用的 `readSSEStream` 保持 Fetch `Response` 输入；URL 上传下载受服务端鉴权与浏览器 CORS 配置约束。
+
+`runtime/algorithms.ts` 集中放置不依赖 UI 的通用算法，`runtime/index.ts` 导出，并由 `sindrejs/general` 统一公开：
+
+```ts
+import { debounce, throttle, copy_text, get_network_status, subscribe_network_status, get_system_status, get_battery_status, subscribe_system_status } from "sindrejs/general";
+
+const search = debounce((query: string) => requestSearch(query), 250);
+const scroll = throttle(() => updatePosition(), 100);
+search("模型"); // 组件卸载时 search.cancel()；需要立即执行则 search.flush()
+const stop = subscribe_network_status((network) => console.log(network.online));
+const stopSystem = subscribe_system_status((system) => console.log(system.visibility, system.colorScheme));
+const battery = await get_battery_status(); // 不支持或被禁止时为 null
+// 按钮点击时：await copy_text("要复制的文本");
+// 组件卸载时：stop(); stopSystem(); scroll.cancel();
+```
+
+浏览器 `online` 只是连接提示，不代表 API 可达；网络质量信息是可选字段。系统状态包括页面可见性、深浅色、减少动画偏好，以及浏览器可提供的语言、逻辑核心数、设备内存。电池信息是可选异步读取，电量 `level` 为 0～1。SSR 返回 `unknown`/`null`，不触碰 DOM。`copy_text` 需要 HTTPS 或 localhost 等安全上下文及用户手势，失败会抛错。示例中的 `requestSearch/updatePosition` 由宿主实现。

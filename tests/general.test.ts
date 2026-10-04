@@ -3,7 +3,29 @@ import { mkdtemp, mkdir, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { unzipSync } from "fflate";
-import { decrypt, downloadFile, downloadFiles, encrypt, load, save, uploadFile, uploadZip, zipFolder } from "../src/general/index.ts";
+import { copy_text, debounce, decrypt, downloadFile, downloadFiles, encrypt, get_battery_status, get_network_status, get_system_status, load, save, throttle, uploadFile, uploadZip, zipFolder } from "../src/general/index.ts";
+
+test("timed callbacks cancel, flush and keep the latest trailing value", async () => {
+  const values: number[] = [];
+  const delayed = debounce((value: number) => values.push(value), 10);
+  delayed(1); delayed(2); delayed.flush();
+  expect(values).toEqual([2]);
+  delayed(3); delayed.cancel();
+  await Bun.sleep(20);
+  expect(values).toEqual([2]);
+  const limited = throttle((value: number) => values.push(value), 10);
+  limited(4); limited(5); limited(6);
+  limited.flush();
+  expect(values).toEqual([2, 4, 6]);
+  limited.cancel();
+});
+
+test("runtime status and clipboard fail safely outside a browser", async () => {
+  expect(get_network_status()).toEqual({ online: null });
+  expect(get_system_status().visibility).toBe("unknown");
+  expect(await get_battery_status()).toBeNull();
+  await expect(copy_text("hello")).rejects.toThrow("Clipboard is unavailable");
+});
 
 test("load/save chooses JSON, text and binary and supports browser handles", async () => {
   const dir = await mkdtemp(join(tmpdir(), "sindrejs-general-"));
