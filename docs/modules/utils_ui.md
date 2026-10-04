@@ -1,6 +1,6 @@
 # `src/utils_ui`
 
-React UI 以宿主应用安装的 **shadcn/ui + Tailwind CSS 4** 为核心：`react.tsx` 导出异步状态、原有通知容器、`PageHeader` 与 `SindreUIProvider`；`toast/index.tsx` 导出 Sonner toast；`progress/index.tsx` 导出 NProgress 顶部进度条；`video/index.tsx` 导出 Vidstack 视频播放器；`widgets/index.tsx` 导出通用对话框、头像、复制按钮、状态 hooks；`list/index.tsx` 导出分页请求和无限滚动；`markdown.tsx` 导出 Markdown、代码块、空状态。`page_header.tsx` 是标题布局，`shadcn.tsx` 提供组件映射，`styles.ts` 提供 `cn()`。按钮图标从 `lucide-react` 按需导入。项目不复制宿主的 shadcn 源码或全局主题。
+React UI 以宿主应用安装的 **shadcn/ui + Tailwind CSS 4** 为核心：`react.tsx` 导出异步状态、`PageHeader` 与 `SindreUIProvider`；`toast/index.tsx` 导出 Sonner toast；`progress/index.tsx` 导出 NProgress 顶部进度条；`video/index.tsx` 导出 Vidstack 视频播放器；`widgets/index.tsx` 导出通用对话框、头像、复制按钮、状态 hooks；`list/index.tsx` 导出分页请求和无限滚动；`markdown.tsx` 导出 Markdown、代码块、空状态。`page_header.tsx` 是标题布局，`shadcn.tsx` 提供组件映射，`styles.ts` 提供 `cn()`。按钮图标从 `lucide-react` 按需导入。项目不复制宿主的 shadcn 源码或全局主题。
 
 ```tsx
 import { MarkdownView } from "sindrejs/utils_ui/markdown";
@@ -30,7 +30,7 @@ const components = { Button, Alert, AlertAction, AlertDescription,
 
 ## 页面标题与操作通知
 
-在宿主应用安装 `sonner`；在 React 根布局放一个 `ToastHost`。`show_toast` 可从事件处理器或其他浏览器侧代码调用，返回 id 供更新或关闭；不需要 `NotifyProvider`。
+在宿主应用安装 `sonner`；在 React 根布局放一个 `ToastHost`。`show_toast` 可从事件处理器或其他浏览器侧代码调用，返回 id 供更新或关闭。
 
 ```tsx
 import { PageHeader } from "sindrejs/utils_ui/react";
@@ -155,7 +155,7 @@ function Example() {
 
 ```tsx
 import { useState } from "react";
-import { SortableList, DndArea, Draggable, Droppable } from "sindrejs/utils_ui/dnd";
+import { SortableList } from "sindrejs/utils_ui/dnd";
 
 function Tasks() {
   const [tasks, setTasks] = useState([{ id: "a", title: "准备" }, { id: "b", title: "提交" }]);
@@ -163,15 +163,9 @@ function Tasks() {
     renderItem={(task) => <span>{task.title}</span>} onReorder={setTasks} />;
 }
 
-function DropExample() {
-  return <DndArea onDrop={(sourceId, targetId) => console.log(sourceId, targetId)}>
-    <Draggable id="card">拖动卡片</Draggable>
-    <Droppable id="box" activeClassName="ring-2 ring-primary">放置区域</Droppable>
-  </DndArea>;
-}
 ```
 
-也可从同一入口导入 `DragDropProvider`、`DragOverlay`、`useDraggable`、`useDroppable`、`useSortable`、`isSortable` 自定义多容器排序或画布拖放。`DndArea` 只负责传出 ID，宿主决定数据如何移动；取消拖放不触发回调。`SortableList` 自带 Provider，勿在同一拖放场景外再嵌套一层。
+自定义多容器排序或画布拖放时，从同一入口导入 dnd-kit 的 `DragDropProvider`、`DragOverlay`、`useDraggable`、`useDroppable`、`useSortable`、`isSortable`。在 `onDragEnd` 中检查 `canceled`，再用 `operation.source?.id` 与 `operation.target?.id` 更新宿主数据。`SortableList` 自带 Provider，勿在同一拖放场景外再嵌套一层。
 
 ### 轮播
 

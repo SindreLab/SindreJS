@@ -4,7 +4,7 @@
 import { load, createHttpClient, readSSEStream } from "sindrejs/general";
 import { get_image_point, show_annotation } from "sindrejs/utils_2d";
 import { set_camera_to_object } from "sindrejs/utils_3d";
-import { get_vision_landmarker, get_web_onnx_runner } from "sindrejs/ai";
+import { get_face_landmarker, get_web_onnx_runner } from "sindrejs/ai";
 
 const settings = await load<Settings>("settings.json");
 const http = createHttpClient({ baseURL: "https://example.com/api/" });
@@ -17,8 +17,8 @@ const gltf = await load("/model.glb");
 scene.add(gltf.scene);
 set_camera_to_object(camera, gltf.scene);
 
-const face = await get_vision_landmarker("face", {
-  wasmPath: "/mediapipe/wasm", modelAssetPath: "/models/face.task",
+const face = await get_face_landmarker("/mediapipe/wasm", {
+  baseOptions: { modelAssetPath: "/models/face.task" },
 });
 try { console.log(face.detect(image)); } finally { face.close(); }
 

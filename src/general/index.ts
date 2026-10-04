@@ -1,9 +1,9 @@
 /** Cross-runtime entry: local file access is loaded only when needed. */
 import { HttpError } from "./http/index.js";
-export { load, save, zipFolder } from "./io.js";
-export type { LoadSource, SaveDestination, FileInput } from "./io.js";
-export { uploadFile, uploadZip, downloadFile, downloadFiles } from "./transfer.js";
-export type { DownloadedFile, TransferOptions } from "./transfer.js";
+export { load, save } from "./io.js";
+export type { LoadSource, SaveDestination } from "./io.js";
+export { uploadFile, uploadZip, downloadFile, downloadFiles, zipFolder } from "./transfer.js";
+export type { DownloadedFile, TransferOptions, FileInput } from "./transfer.js";
 export { encrypt, decrypt } from "./crypto.js";
 export { lazy_module } from "./lazy.js";
 export { bytes_to_base64, base64_to_bytes, base64_to_blob, base64_to_file, file_to_base64 } from "./base64/index.js";

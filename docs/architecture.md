@@ -2,7 +2,7 @@
 
 这是一个 npm 包，使用具名子路径导入，例如 `sindrejs/utils_3d`，JS/TS 中不使用 Python 式 `sindrejs.utils_3d` 属性路径。根入口 `sindrejs` 只提供 `load_module()` 和 `lazy_module()`，不立即引入所有模块；需要同步工具时先 `await load_module("utils_2d")`，获得模块后函数仍是同步的。
 
-- `general` 不导入 React、Three.js 或 AI 引擎；Axios 与 Pino 是通用基础依赖，`load/save/zipFolder` 在需要时才动态加载 Node/Bun 文件系统。公开入口只有 `sindrejs/general`。
+- `general` 不导入 React、Three.js 或 AI 引擎；Axios 与 Pino 是通用基础依赖，`load/save` 位于 `io.ts`，压缩和传输位于 `transfer.ts`，在需要时才动态加载 Node/Bun 文件系统。公开入口只有 `sindrejs/general`。
 - 浏览器的本地文件读取传入 `File/Blob`，本地保存传入 File System Access 句柄；URL 用 `fetch`。Node/Bun 的字符串路径代表本地文件，HTTP(S) 字符串代表远程资源。
 - 2D 使用浏览器 Canvas 2D API。Three.js、React、AI 引擎是可选 peer dependency，使用对应入口才安装。
 - `utils_ui` 通过宿主安装的 shadcn/ui 组件和 Tailwind 主题工作；Provider 注入宿主组件，不固定 Studio 的路径别名和全局 CSS。宿主应让 Tailwind 扫描本包的 UI 构建产物。

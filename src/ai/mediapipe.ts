@@ -5,9 +5,6 @@ import {
   InteractiveSegmenter, InteractiveSegmenterLegacy, ObjectDetector, PoseLandmarker,
 } from "@mediapipe/tasks-vision";
 
-export type VisionTaskKind = "face" | "hand" | "pose";
-export type VisionTask = FaceLandmarker | HandLandmarker | PoseLandmarker;
-
 export { FaceDetector, FaceLandmarker, GestureRecognizer, HandLandmarker,
   HolisticLandmarker, ImageClassifier, ImageEmbedder, ImageSegmenter,
   InteractiveSegmenter, InteractiveSegmenterLegacy, ObjectDetector, PoseLandmarker };
@@ -55,15 +52,3 @@ export const createObjectDetector = async (wasmPath: string, options: Parameters
   ObjectDetector.createFromOptions(await visionFileset(wasmPath), options);
 export const createPoseLandmarker = async (wasmPath: string, options: Parameters<typeof PoseLandmarker.createFromOptions>[1]) =>
   PoseLandmarker.createFromOptions(await visionFileset(wasmPath), options);
-
-/** Compatibility with the original three-landmarker API. */
-export async function createVisionLandmarker(kind: VisionTaskKind, {
-  wasmPath, modelAssetPath, runningMode = "IMAGE",
-}: { wasmPath: string; modelAssetPath: string; runningMode?: "IMAGE" | "VIDEO" }): Promise<VisionTask> {
-  const options = { baseOptions: { modelAssetPath }, runningMode };
-  switch (kind) {
-    case "face": return createFaceLandmarker(wasmPath, options);
-    case "hand": return createHandLandmarker(wasmPath, options);
-    case "pose": return createPoseLandmarker(wasmPath, options);
-  }
-}

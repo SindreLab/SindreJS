@@ -4,7 +4,7 @@ const {
   success, error, retry, sleep, load, save, safeParseJSON, lazy_module, get_logger, get_file_logger,
   SSEDecoder, readSSEStream, createHttpClient, HttpError,
 } = await import(process.env.SINDREJS_TEST_BUILD ? "../dist/general/index.js" : "../src/general/index.ts");
-const { imageToCanvas, canvasToImage, hitTest, drawAnnotation } = await import(
+const { get_canvas_point, get_image_point, get_annotation_hit, show_annotation } = await import(
   process.env.SINDREJS_TEST_BUILD ? "../dist/utils_2d/index.js" : "../src/utils_2d/index.ts"
 );
 
@@ -78,17 +78,17 @@ test("HTTP client merges headers and does not retry failed writes", async () => 
 
 test("Canvas transform round-trip and rotated box hit detection", () => {
   const view = { scale: 2, offsetX: 12, offsetY: -7 };
-  assert.deepEqual(canvasToImage(imageToCanvas({ x: 5, y: 4 }, view), view), { x: 5, y: 4 });
+  assert.deepEqual(get_image_point(get_canvas_point({ x: 5, y: 4 }, view), view), { x: 5, y: 4 });
   const obb = { kind: "rotatedRect", cx: 10, cy: 10, width: 8, height: 4, angle: Math.PI / 2 };
-  assert.equal(hitTest(obb, { x: 10, y: 13 }, 0), true);
-  assert.equal(hitTest(obb, { x: 13, y: 10 }, 0), false);
-  assert.equal(hitTest({ kind: "polygon", points: [{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 0, y: 10 }] }, { x: 2, y: 2 }, 0), true);
+  assert.equal(get_annotation_hit(obb, { x: 10, y: 13 }, 0), true);
+  assert.equal(get_annotation_hit(obb, { x: 13, y: 10 }, 0), false);
+  assert.equal(get_annotation_hit({ kind: "polygon", points: [{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 0, y: 10 }] }, { x: 2, y: 2 }, 0), true);
 });
 
 test("Canvas drawing restores caller state", () => {
   const calls = [];
   const ctx = new Proxy({}, { get: (target, key) => target[key] ?? ((...args) => calls.push([key, ...args])) });
-  drawAnnotation(ctx, { kind: "keypoint", x: 2, y: 3 }, { scale: 2, offsetX: 0, offsetY: 0 });
+  show_annotation(ctx, { kind: "keypoint", x: 2, y: 3 }, { scale: 2, offsetX: 0, offsetY: 0 });
   assert.equal(calls[0][0], "save");
   assert.equal(calls.at(-1)[0], "restore");
 });
@@ -99,6 +99,20 @@ test("lazy module shares an import and retries after failure", async () => {
   await assert.rejects(get(), /retry/);
   assert.deepEqual(await Promise.all([get(), get()]), [{ answer: 42 }, { answer: 42 }]);
   assert.equal(calls, 2);
+});
+
+test("ONNX runner shares release behavior across runtimes", async () => {
+  const { createRunner } = await import(process.env.SINDREJS_TEST_BUILD
+    ? "../dist/ai/onnx/runner.js" : "../src/ai/onnx/runner.ts");
+  let releases = 0;
+  const runner = createRunner({ inputNames: ["input"], outputNames: ["output"],
+    async run(feeds) { return feeds; }, async release() { releases++; } });
+  assert.deepEqual(await runner.run({ input: 1 }), { input: 1 });
+  assert.deepEqual(runner.inputNames, ["input"]);
+  await runner.release();
+  await runner.release();
+  assert.equal(releases, 1);
+  assert.throws(() => runner.run({ input: 2 }), /released/);
 });
 
 test("Pino logger names components and redacts secrets in files", async () => {

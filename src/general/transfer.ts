@@ -1,5 +1,6 @@
-import { zipFolder, type FileInput } from "./io.js";
 import axios, { AxiosHeaders, type AxiosAdapter, type AxiosInstance } from "axios";
+
+export type FileInput = string | Iterable<File>;
 
 export interface TransferOptions {
   signal?: AbortSignal;
@@ -90,5 +91,48 @@ export async function uploadZip<T = unknown>(
   const data = await zipFolder(input);
   return uploadFile<T>(url, new Blob([data as Uint8Array<ArrayBuffer>], { type: "application/zip" }), {
     ...options, filename: options.filename ?? "archive.zip",
+  });
+}
+
+function archiveName(name: string): string {
+  const normalized = name.replaceAll("\\", "/").replace(/^\/+/, "");
+  if (!normalized || normalized.split("/").some((part) => part === ".." || part === "")) {
+    throw new TypeError(`Invalid archive name: ${name}`);
+  }
+  return normalized;
+}
+
+/** ZIP output is held in memory. Symlinks are skipped for local directories. */
+export async function zipFolder(folder: FileInput): Promise<Uint8Array> {
+  const files: Record<string, Uint8Array> = Object.create(null);
+  if (typeof folder === "string") {
+    if (typeof process === "undefined" || !process.versions?.node) throw new TypeError("Browser folders require an iterable of File objects");
+    const [{ readdir, readFile, lstat }, { join, relative, sep }] = await Promise.all([
+      import("node:fs/promises"), import("node:path"),
+    ]);
+    if (!(await lstat(folder)).isDirectory()) throw new TypeError("folder must be a directory");
+    async function walk(current: string): Promise<void> {
+      const entries = await readdir(current, { withFileTypes: true });
+      if (!entries.length && current !== folder) {
+        files[archiveName(relative(folder as string, current).split(sep).join("/")) + "/"] = new Uint8Array();
+      }
+      for (const entry of entries) {
+        const path = join(current, entry.name);
+        if (entry.isSymbolicLink()) continue;
+        if (entry.isDirectory()) await walk(path);
+        else if (entry.isFile()) files[archiveName(relative(folder as string, path).split(sep).join("/"))] = await readFile(path);
+      }
+    }
+    await walk(folder);
+  } else {
+    for (const file of folder) {
+      const name = archiveName(file.webkitRelativePath || file.name);
+      if (Object.hasOwn(files, name)) throw new TypeError(`Duplicate archive name: ${name}`);
+      files[name] = new Uint8Array(await file.arrayBuffer());
+    }
+  }
+  const { zip } = await import("fflate");
+  return new Promise<Uint8Array>((resolve, reject) => {
+    zip(files, { level: 6 }, (reason, data) => reason ? reject(reason) : resolve(data));
   });
 }

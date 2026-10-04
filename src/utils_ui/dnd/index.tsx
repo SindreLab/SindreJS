@@ -2,36 +2,12 @@
 
 import type { ReactNode } from "react";
 import { GripVertical } from "lucide-react";
-import { DragDropProvider, useDraggable, useDroppable, type DragEndEvent } from "@dnd-kit/react";
+import { DragDropProvider, type DragEndEvent } from "@dnd-kit/react";
 import { isSortable, useSortable } from "@dnd-kit/react/sortable";
 import { cn } from "../styles.js";
 
 export { DragDropProvider, DragOverlay, useDraggable, useDroppable } from "@dnd-kit/react";
 export { useSortable, isSortable } from "@dnd-kit/react/sortable";
-
-export interface DndAreaProps {
-  children: ReactNode;
-  onDrop: (sourceId: string | number, targetId: string | number | null) => void;
-}
-
-/** The host owns the drop result; canceled drags do not trigger onDrop. */
-export function DndArea({ children, onDrop }: DndAreaProps) {
-  return <DragDropProvider onDragEnd={({ canceled, operation }) => {
-    if (!canceled && operation.source) onDrop(operation.source.id, operation.target?.id ?? null);
-  }}>{children}</DragDropProvider>;
-}
-
-export function Draggable({ id, children, className }: { id: string | number; children: ReactNode; className?: string }) {
-  const { ref, isDragging } = useDraggable({ id });
-  return <div ref={ref} className={cn(isDragging && "opacity-60", className)}>{children}</div>;
-}
-
-export function Droppable({ id, children, className, activeClassName }: {
-  id: string | number; children: ReactNode; className?: string; activeClassName?: string;
-}) {
-  const { ref, isDropTarget } = useDroppable({ id });
-  return <div ref={ref} className={cn(className, isDropTarget && activeClassName)}>{children}</div>;
-}
 
 export interface SortableListProps<T> {
   items: readonly T[];

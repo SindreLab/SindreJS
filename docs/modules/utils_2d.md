@@ -2,7 +2,7 @@
 
 使用原生 Canvas 2D：图像坐标与 CSS/Canvas 像素坐标换算、矩形/旋转框/多边形/折线/关键点的纯数据类型与绘制。参考 SindreStudio 的 `LabelImageCanvas`，把几何与绘制从组件状态中分离。
 
-实现位于 `algorithms.ts`，`index.ts` 统一导出。公开命名为 `get_canvas_point`、`get_image_point`、`get_annotation_hit`、`show_annotation`；旧名称暂作兼容别名。
+实现位于 `algorithms.ts`，`index.ts` 统一导出。公开命名为 `get_canvas_point`、`get_image_point`、`get_annotation_hit`、`show_annotation`。
 
 ## 首版
 

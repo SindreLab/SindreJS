@@ -8,7 +8,7 @@ import { AvatarImage, CopyButton, DialogBox } from "../src/utils_ui/widgets/inde
 import { InfiniteScroll, PaginationControls } from "../src/utils_ui/list/index.tsx";
 import { ProgressHost, start_progress, set_progress, increment_progress, done_progress, track_progress } from "../src/utils_ui/progress/index.tsx";
 import { VideoPlayer } from "../src/utils_ui/video/index.tsx";
-import { SortableList, DndArea, Draggable, Droppable } from "../src/utils_ui/dnd/index.tsx";
+import { SortableList } from "../src/utils_ui/dnd/index.tsx";
 import { Carousel } from "../src/utils_ui/swiper/index.tsx";
 import * as vision from "../src/ai/mediapipe.ts";
 import * as audio from "../src/ai/mediapipe_audio.ts";
@@ -97,11 +97,6 @@ test("drag and carousel entries render their initial content on the server", () 
     getId={(item) => item.id} renderItem={(item) => item.label} onReorder={() => {}} />);
   expect(sorted).toContain("首项");
   expect(sorted).toContain('aria-label="拖动排序: a"');
-  const drop = renderToStaticMarkup(<DndArea onDrop={() => {}}>
-    <Draggable id="a">卡片</Draggable><Droppable id="b">区域</Droppable>
-  </DndArea>);
-  expect(drop).toContain("卡片");
-  expect(drop).toContain("区域");
   const slides = renderToStaticMarkup(<Carousel items={[{ id: 1, label: "图片一" }]}
     getKey={(item) => item.id} renderSlide={(item) => item.label} />);
   expect(slides).toContain("图片一");

@@ -5,10 +5,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { load, save } from "../src/general/index.ts";
 import { BoxGeometry, Mesh, MeshBasicMaterial, PerspectiveCamera, Group } from "three";
-import { fitCameraToObject, disposeObject } from "../src/utils_3d/index.ts";
+import { set_camera_to_object, dispose_object } from "../src/utils_3d/index.ts";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { AsyncStatus, NotifyHost, NotifyProvider } from "../src/utils_ui/react.tsx";
+import { AsyncStatus } from "../src/utils_ui/react.tsx";
+import { ToastHost } from "../src/utils_ui/toast/index.tsx";
 
 test("unified local file API preserves JSON and text", async () => {
   const dir = await mkdtemp(join(tmpdir(), "sindrejs-"));
@@ -37,20 +38,19 @@ test("Three.js camera fitting and owned resource disposal", () => {
   const group = new Group(); group.add(mesh);
   const camera = new PerspectiveCamera(60, 1.5, .1, 1000);
   camera.position.set(0, 0, 15);
-  const { center, distance } = fitCameraToObject(camera, group);
+  const { center, distance } = set_camera_to_object(camera, group);
   assert.deepEqual(center.toArray(), [0, 0, 0]);
   assert.ok(distance > 3);
   let geometryDisposed = false, materialDisposed = false;
   mesh.geometry.addEventListener("dispose", () => { geometryDisposed = true; });
   mesh.material.addEventListener("dispose", () => { materialDisposed = true; });
-  disposeObject(group);
+  dispose_object(group);
   assert.equal(geometryDisposed && materialDisposed, true);
 });
 
 test("UI components render on server without browser globals", () => {
   const status = renderToStaticMarkup(createElement(AsyncStatus, { busy: true, children: "done" }));
   assert.match(status, /aria-busy="true"/);
-  const markup = renderToStaticMarkup(createElement(NotifyProvider, null,
-    createElement(NotifyHost)));
-  assert.match(markup, /Notifications/);
+  const markup = renderToStaticMarkup(createElement(ToastHost));
+  assert.match(markup, /aria-live="polite"/);
 });
