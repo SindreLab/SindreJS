@@ -10,6 +10,8 @@ export { bytes_to_base64, base64_to_bytes, base64_to_blob, base64_to_file, file_
 export type { BinaryInput, Base64FileInput, Base64Options } from "./base64/index.js";
 export { debounce, throttle, copy_text, get_network_status, subscribe_network_status, get_system_status, get_battery_status, subscribe_system_status } from "./runtime/index.js";
 export type { TimedFunction, NetworkStatus, SystemStatus } from "./runtime/index.js";
+export { get_stream_lifecycle } from "./runtime/index.js";
+export type { StreamPhase, StreamLifecycleOptions } from "./runtime/index.js";
 export type { LoadOptions } from "./io.js";
 export { get_logger, get_file_logger } from "./logs/index.js";
 export type { LoggerOptions, FileLoggerOptions, SindreLogger } from "./logs/index.js";

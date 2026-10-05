@@ -1,5 +1,7 @@
 # `src/utils_ui`
 
+`dialog/index.tsx` 提供按顺序处理确认和输入请求的 `DialogProvider/useDialog`，复用 `widgets` 中的 `DialogBox`。
+
 React UI 以宿主应用安装的 **shadcn/ui + Tailwind CSS 4** 为核心：`react.tsx` 导出异步状态、`PageHeader` 与 `SindreUIProvider`；`toast/index.tsx` 导出 Sonner toast；`progress/index.tsx` 导出 NProgress 顶部进度条；`video/index.tsx` 导出 Vidstack 视频播放器；`widgets/index.tsx` 导出通用对话框、头像、复制按钮、状态 hooks；`list/index.tsx` 导出分页请求和无限滚动；`markdown.tsx` 导出 Markdown、代码块、空状态。`page_header.tsx` 是标题布局，`shadcn.tsx` 提供组件映射，`styles.ts` 提供 `cn()`。按钮图标从 `lucide-react` 按需导入。项目不复制宿主的 shadcn 源码或全局主题。
 
 ```tsx
@@ -144,6 +146,26 @@ function Example() {
 常规分页把 `mode` 改为 `"replace"`（默认），使用 `<PaginationControls page={list.page} pageSize={20} total={list.total} hasMore={list.hasMore} loading={list.loading} onPageChange={list.set_page} />`。`usePageLoader` 每页从 1 起；返回 `items/page/total/hasMore/loading/error/set_page/load_more/retry/reset`。`loadPage` 接收 `AbortSignal`，请求函数应将它传给 fetch/Axios；`hasMore` 优先采用服务端返回值，其次用 `total`，最后按满页推断。变更筛选条件后调用 `reset()`。`InfiniteScroll` 使用 IntersectionObserver 并保留“加载更多”按钮。
 
 宿主可在 `SindreUIProvider` 映射中额外提供 `Dialog/DialogContent/DialogHeader/DialogTitle/DialogDescription/DialogFooter`（shadcn/ui 的 dialog 组件）；没有映射时 `DialogBox` 使用浏览器原生模态 `<dialog>`。头像加载中显示圆形文字占位，失败保留占位，更换 `src` 重试。`CopyButton` 在用户点击时复制，失败显示文字并调用 `onCopyError`。系统与网络 hooks 在 SSR 时从未知状态开始，挂载后订阅浏览器事件。
+
+需要从事件处理器等待用户确认或输入时，将 `DialogProvider` 放在应用子树中，子组件通过 `useDialog()` 调用。它沿用上述 `DialogBox` 与宿主 shadcn 组件，按顺序显示请求；取消返回 `false` 或 `null`，Provider 卸载时所有待处理请求也会返回取消值。无需挂载全局事件监听器。
+
+```tsx
+import { DialogProvider, useDialog } from "sindrejs/utils_ui/dialog";
+
+function RenameButton() {
+  const dialog = useDialog();
+  return <button onClick={async () => {
+    const name = await dialog.prompt({ title: "重命名", default_value: "草稿" });
+    if (name !== null && await dialog.confirm({ title: `保存 ${name}？` })) {
+      // 调用宿主自己的保存逻辑
+    }
+  }}>重命名</button>;
+}
+
+<DialogProvider><RenameButton /></DialogProvider>;
+```
+
+`confirm/prompt` 可指定 `description`、`confirm_label` 和 `cancel_label`，`prompt` 还支持 `placeholder`。`useDialog()` 必须在 Provider 下调用，服务端渲染时不要发起交互请求。
 
 上例的 `@/` 是宿主项目的路径别名，应使用该项目 `components.json` 中的真实别名。Tailwind 4 的宿主样式文件中显式添加 `@source "../node_modules/sindrejs/dist/utils_ui";`（按 CSS 文件所在目录调整相对路径），才能生成依赖包里的工具类。主题颜色使用 shadcn 的 `background/foreground/muted/border/primary` 等语义变量。无 Provider 时保留基础标记作为兼容回退。
 

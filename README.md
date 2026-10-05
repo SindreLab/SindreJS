@@ -5,7 +5,7 @@
 | 入口 | 用途 |
 | --- | --- |
 | `sindrejs` | `load_module()` 全局惰性加载器、`lazy_module()` 包装器 |
-| `sindrejs/general` | 自动读写（含 `.env`）、Axios 请求与传输、Pino 日志、ZIP、加解密、SSE、异步工具 |
+| `sindrejs/general` | 自动读写（含 `.env`）、Axios 请求与传输、Pino 日志、ZIP、加解密、SSE、流式任务生命周期与异步工具 |
 | `sindrejs/utils2d` | Canvas 2D 标注几何与绘制 |
 | `sindrejs/utils3d` | Three.js 模型/场景工具、样条、表面路径与局部塑形 |
 | `sindrejs/utils3d/react` | React Three Fiber 场景和 Drei 模型、控制器、辅助组件 |
@@ -21,6 +21,7 @@
 | `sindrejs/utils_ui/progress` | NProgress 顶部进度条与异步任务跟踪 |
 | `sindrejs/utils_ui/video` | Vidstack 统一视频播放器，字幕、封面和流媒体 |
 | `sindrejs/utils_ui/widgets` | 对话框、圆形容错头像、复制按钮与状态 hooks |
+| `sindrejs/utils_ui/dialog` | 复用对话框的确认与输入请求队列 |
 | `sindrejs/utils_ui/list` | 分页请求、无限滚动与分页控件 |
 | `sindrejs/utils_ui/markdown` | Tailwind Markdown、代码块与空状态组件 |
 | `sindrejs/utils_ui/dnd` | dnd-kit 可排序列表和底层拖放 API |

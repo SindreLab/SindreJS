@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 const {
   success, error, retry, sleep, load, save, safe_parse_json, lazy_module, get_logger, get_file_logger,
-  SSEDecoder, read_sse_stream, get_http_client, HttpError,
+  SSEDecoder, read_sse_stream, get_stream_lifecycle, get_http_client, HttpError,
 } = await import(process.env.SINDREJS_TEST_BUILD ? "../dist/general/index.js" : "../src/general/index.ts");
 const { get_canvas_point, get_image_point, get_annotation_hit, show_annotation } = await import(
   process.env.SINDREJS_TEST_BUILD ? "../dist/utils2d/index.js" : "../src/utils2d/index.ts"
@@ -37,6 +37,41 @@ test("SSE handles split UTF-8, CRLF, multiline payloads, and trailing frame", ()
     { data: "你\n好", event: "news", id: "x" },
     { data: "tail", id: "x" },
   ]);
+});
+
+test("stream lifecycle separates first and idle timeouts and settles only once", async () => {
+  const phases = [], timeouts = [];
+  const stream = get_stream_lifecycle({ first_timeout_ms: 15, idle_timeout_ms: 25,
+    on_change: (phase) => phases.push(phase), on_timeout: (stage) => timeouts.push(stage) });
+  stream.start();
+  stream.activity();
+  stream.wait();
+  stream.done();
+  await sleep(35);
+  assert.equal(stream.phase, "success");
+  assert.deepEqual(phases, ["connecting", "active", "waiting", "success"]);
+  assert.deepEqual(timeouts, []);
+  stream.start();
+  await sleep(25);
+  assert.equal(stream.phase, "timeout");
+  assert.deepEqual(timeouts, ["first"]);
+  stream.done();
+  assert.equal(stream.phase, "timeout");
+  stream.start();
+  stream.activity();
+  await sleep(35);
+  assert.deepEqual(timeouts, ["first", "idle"]);
+  stream.dispose();
+  assert.throws(() => get_stream_lifecycle({ idle_timeout_ms: 0 }), RangeError);
+});
+
+test("dialog module renders on the server and requires its provider for actions", async () => {
+  const React = await import("react");
+  const { renderToString } = await import("react-dom/server");
+  const { DialogProvider, useDialog } = await import(process.env.SINDREJS_TEST_BUILD
+    ? "../dist/utils_ui/dialog/index.js" : "../src/utils_ui/dialog/index.tsx");
+  assert.match(renderToString(React.createElement(DialogProvider, null, React.createElement("span", null, "content"))), /content/);
+  assert.throws(() => renderToString(React.createElement(() => { useDialog(); return null; })), /requires DialogProvider/);
 });
 
 test("read_sse_stream cancels reader when consumer stops", async () => {

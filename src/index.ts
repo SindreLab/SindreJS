@@ -11,6 +11,7 @@ const modules = {
   utils_ui_progress: lazy_module(() => import("./utils_ui/progress/index.js")),
   utils_ui_video: lazy_module(() => import("./utils_ui/video/index.js")),
   utils_ui_widgets: lazy_module(() => import("./utils_ui/widgets/index.js")),
+  utils_ui_dialog: lazy_module(() => import("./utils_ui/dialog/index.js")),
   utils_ui_list: lazy_module(() => import("./utils_ui/list/index.js")),
   utils_ui_markdown: lazy_module(() => import("./utils_ui/markdown.js")),
   utils_ui_dnd: lazy_module(() => import("./utils_ui/dnd/index.js")),

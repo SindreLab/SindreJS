@@ -78,6 +78,10 @@
       "types": "./dist/utils_ui/widgets/index.d.ts",
       "default": "./dist/utils_ui/widgets/index.js"
     },
+    "./utils_ui/dialog": {
+      "types": "./dist/utils_ui/dialog/index.d.ts",
+      "default": "./dist/utils_ui/dialog/index.js"
+    },
     "./utils_ui/list": {
       "types": "./dist/utils_ui/list/index.d.ts",
       "default": "./dist/utils_ui/list/index.js"
