@@ -5,7 +5,7 @@ const {
   SSEDecoder, read_sse_stream, get_http_client, HttpError,
 } = await import(process.env.SINDREJS_TEST_BUILD ? "../dist/general/index.js" : "../src/general/index.ts");
 const { get_canvas_point, get_image_point, get_annotation_hit, show_annotation } = await import(
-  process.env.SINDREJS_TEST_BUILD ? "../dist/utils_2d/index.js" : "../src/utils_2d/index.ts"
+  process.env.SINDREJS_TEST_BUILD ? "../dist/utils2d/index.js" : "../src/utils2d/index.ts"
 );
 
 test("Result names and automatic JSON loading", async () => {

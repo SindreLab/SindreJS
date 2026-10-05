@@ -1,6 +1,6 @@
 # 架构与依赖边界
 
-这是一个 npm 包，使用具名子路径导入，例如 `sindrejs/utils3d`，JS/TS 中不使用 Python 式 `sindrejs.utils3d` 属性路径。根入口 `sindrejs` 只提供 `load_module()` 和 `lazy_module()`，不立即引入所有模块；需要同步工具时先 `await load_module("utils_2d")`，获得模块后函数仍是同步的。
+这是一个 npm 包，使用具名子路径导入，例如 `sindrejs/utils3d`，JS/TS 中不使用 Python 式 `sindrejs.utils3d` 属性路径。根入口 `sindrejs` 只提供 `load_module()` 和 `lazy_module()`，不立即引入所有模块；需要同步工具时先 `await load_module("utils2d")`，获得模块后函数仍是同步的。
 
 公共工具函数沿用 sindre 的下划线命名，`load(source)`、`save(value, destination)` 保持数据与路径顺序一致。React 组件用 PascalCase，hooks 用 `useXxx`；第三方类、参数对象和事件仍采用 JS/TS 原生名称。调用方在统一入口和独立后端入口使用同一组 `get_xxx` 名称。
 

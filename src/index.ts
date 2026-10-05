@@ -3,7 +3,7 @@ import { lazy_module } from "./general/lazy.js";
 /** Select a module without loading unrelated engines or platform bindings. */
 const modules = {
   general: lazy_module(() => import("./general/index.js")),
-  utils_2d: lazy_module(() => import("./utils_2d/index.js")),
+  utils2d: lazy_module(() => import("./utils2d/index.js")),
   utils3d: lazy_module(() => import("./utils3d/index.js")),
   utils3d_react: lazy_module(() => import("./utils3d/react.js")),
   utils_ui_react: lazy_module(() => import("./utils_ui/react.js")),

@@ -6,7 +6,7 @@
 | --- | --- |
 | `sindrejs` | `load_module()` 全局惰性加载器、`lazy_module()` 包装器 |
 | `sindrejs/general` | 自动读写（含 `.env`）、Axios 请求与传输、Pino 日志、ZIP、加解密、SSE、异步工具 |
-| `sindrejs/utils_2d` | Canvas 2D 标注几何与绘制 |
+| `sindrejs/utils2d` | Canvas 2D 标注几何与绘制 |
 | `sindrejs/utils3d` | Three.js 模型/场景工具、样条、表面路径与局部塑形 |
 | `sindrejs/utils3d/react` | React Three Fiber 场景和 Drei 模型、控制器、辅助组件 |
 | `sindrejs/ai` | AI 后端统一入口，调用创建器时才加载后端 |
@@ -40,6 +40,6 @@ bun run build
 
 ```ts
 import { load_module } from "sindrejs";
-const { get_canvas_point } = await load_module("utils_2d");
+const { get_canvas_point } = await load_module("utils2d");
 const { get_face_detector } = await load_module("ai");
 ```
