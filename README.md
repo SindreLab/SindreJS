@@ -41,7 +41,13 @@ bun test
 bun run build
 ```
 
-当前最小安装有 6 个运行时直接依赖：`axios`、`clsx`、`fflate`、`pino`、`pino-roll`、`tailwind-merge`。React、Lucide、Three.js、Sonner、Vidstack、AI 引擎等是可选 peer dependency，只安装实际使用的入口。例如使用常规 React UI 组件安装 `lucide-react`，使用 3D 入口安装 `three`，浏览器 ONNX 安装 `onnxruntime-web`。目前包标记为 `private`，尚未发布。
+当前最小安装有 6 个运行时直接依赖：`axios`、`clsx`、`fflate`、`pino`、`pino-roll`、`tailwind-merge`。React、Lucide、Three.js、Sonner、Vidstack、AI 引擎等是可选 peer dependency，只安装实际使用的入口。例如使用常规 React UI 组件安装 `lucide-react`，使用 3D 入口安装 `three`，浏览器 ONNX 安装 `onnxruntime-web`。
+
+安装：
+
+```sh
+npm install sindrejs
+```
 
 ```ts
 import { load_module } from "sindrejs";

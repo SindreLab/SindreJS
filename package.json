@@ -1,7 +1,19 @@
 {
   "name": "sindrejs",
   "version": "0.1.0",
-  "private": true,
+  "description": "Modular TypeScript utilities for browser, Node.js, and Bun",
+  "homepage": "https://github.com/SindreYang/SindreJS#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SindreYang/SindreJS.git"
+  },
+  "bugs": {
+    "url": "https://github.com/SindreYang/SindreJS/issues"
+  },
+  "keywords": ["typescript", "browser", "node", "bun", "canvas", "three", "onnx", "mediapipe", "react"],
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "sideEffects": false,
   "files": ["dist", "README.md", "docs"],
