@@ -103,16 +103,25 @@ export function get_agent_sse(events: AsyncIterable<AgentEvent>, signal?: AbortS
   const encoder = new TextEncoder();
   const iterator = events[Symbol.asyncIterator]();
   let closed = false;
+  const stop = () => { closed = true; void iterator.return?.().catch(() => undefined); };
   const body = new ReadableStream<Uint8Array>({
     async pull(controller) {
       if (signal?.aborted) {
-        closed = true;
-        await iterator.return?.();
+        stop();
         controller.close();
         return;
       }
+      let onAbort: (() => void) | undefined;
       try {
-        const next = await iterator.next();
+        const next = signal ? await Promise.race([
+          iterator.next(),
+          new Promise<"aborted">((resolve) => {
+            onAbort = () => resolve("aborted");
+            signal.addEventListener("abort", onAbort, { once: true });
+            if (signal.aborted) onAbort();
+          }),
+        ]) : await iterator.next();
+        if (next === "aborted") { stop(); controller.close(); return; }
         if (next.done) {
           closed = true;
           controller.close();
@@ -122,10 +131,12 @@ export function get_agent_sse(events: AsyncIterable<AgentEvent>, signal?: AbortS
       } catch (error) {
         closed = true;
         controller.error(error);
+      } finally {
+        if (onAbort) signal?.removeEventListener("abort", onAbort);
       }
     },
     async cancel() {
-      if (!closed) await iterator.return?.();
+      if (!closed) stop();
     },
   });
   return new Response(body, {

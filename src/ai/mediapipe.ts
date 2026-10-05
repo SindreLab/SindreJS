@@ -4,6 +4,7 @@ import {
   HolisticLandmarker, ImageClassifier, ImageEmbedder, ImageSegmenter,
   InteractiveSegmenter, InteractiveSegmenterLegacy, ObjectDetector, PoseLandmarker,
 } from "@mediapipe/tasks-vision";
+import { lazy_keyed } from "../general/lazy.js";
 
 export { FaceDetector, FaceLandmarker, GestureRecognizer, HandLandmarker,
   HolisticLandmarker, ImageClassifier, ImageEmbedder, ImageSegmenter,
@@ -15,18 +16,7 @@ export const vision_task_kinds = [
   "interactiveSegmenter", "interactiveSegmenterLegacy", "objectDetector", "poseLandmarker",
 ] as const;
 
-const filesets = new Map<string, ReturnType<typeof FilesetResolver.forVisionTasks>>();
-function visionFileset(wasmPath: string) {
-  let pending = filesets.get(wasmPath);
-  if (!pending) {
-    pending = FilesetResolver.forVisionTasks(wasmPath).catch((error: unknown) => {
-      filesets.delete(wasmPath);
-      throw error;
-    });
-    filesets.set(wasmPath, pending);
-  }
-  return pending;
-}
+const visionFileset = lazy_keyed((wasmPath: string) => FilesetResolver.forVisionTasks(wasmPath));
 
 export const get_face_detector = async (wasmPath: string, options: Parameters<typeof FaceDetector.createFromOptions>[1]) =>
   FaceDetector.createFromOptions(await visionFileset(wasmPath), options);

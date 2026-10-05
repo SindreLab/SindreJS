@@ -3,13 +3,14 @@ import assert from "node:assert/strict";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { load, save } from "../src/general/index.ts";
 import { BoxGeometry, Mesh, MeshBasicMaterial, PerspectiveCamera, Group } from "three";
-import { set_camera_to_object, dispose_object } from "../src/utils3d/index.ts";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { AsyncStatus } from "../src/utils_ui/react.tsx";
-import { ToastHost } from "../src/utils_ui/toast/index.tsx";
+const built = !!process.env.SINDREJS_TEST_BUILD;
+const { load, save } = await import(built ? "../dist/general/index.js" : "../src/general/index.ts");
+const { set_camera_to_object, dispose_object } = await import(built ? "../dist/utils3d/index.js" : "../src/utils3d/index.ts");
+const { AsyncStatus } = await import(built ? "../dist/utilsui/react.js" : "../src/utilsui/react.tsx");
+const { ToastHost } = await import(built ? "../dist/utilsui/toast/index.js" : "../src/utilsui/toast/index.tsx");
 
 test("unified local file API preserves JSON and text", async () => {
   const dir = await mkdtemp(join(tmpdir(), "sindrejs-"));

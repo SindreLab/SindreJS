@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 const {
   success, error, retry, sleep, load, save, safe_parse_json, lazy_module, get_logger, get_file_logger,
-  SSEDecoder, read_sse_stream, get_stream_lifecycle, get_http_client, HttpError,
+  SSEDecoder, read_sse_stream, get_stream_lifecycle, get_http_client, HttpError, lazy_keyed,
 } = await import(process.env.SINDREJS_TEST_BUILD ? "../dist/general/index.js" : "../src/general/index.ts");
 const { get_canvas_point, get_image_point, get_annotation_hit, show_annotation } = await import(
   process.env.SINDREJS_TEST_BUILD ? "../dist/utils2d/index.js" : "../src/utils2d/index.ts"
@@ -13,6 +13,18 @@ test("Result names and automatic JSON loading", async () => {
   assert.deepEqual(error("bad"), { success: false, error: "bad" });
   assert.equal(safe_parse_json("not-json").success, false);
   assert.deepEqual(await load(new File(['{"a":1}'], "a.json")), { a: 1 });
+});
+
+test("binary save rejects text while text save still works", async () => {
+  const { mkdtemp, rm } = await import("node:fs/promises");
+  const { join } = await import("node:path");
+  const { tmpdir } = await import("node:os");
+  const dir = await mkdtemp(join(tmpdir(), "sindrejs-binary-"));
+  try {
+    await assert.rejects(save("not an image", join(dir, "image.png")), TypeError);
+    await save("hello", join(dir, "note.txt"));
+    assert.equal(await load(join(dir, "note.txt")), "hello");
+  } finally { await rm(dir, { recursive: true, force: true }); }
 });
 
 test("retry stops at success or cancellation", async () => {
@@ -69,9 +81,22 @@ test("dialog module renders on the server and requires its provider for actions"
   const React = await import("react");
   const { renderToString } = await import("react-dom/server");
   const { DialogProvider, useDialog } = await import(process.env.SINDREJS_TEST_BUILD
-    ? "../dist/utils_ui/dialog/index.js" : "../src/utils_ui/dialog/index.tsx");
+    ? "../dist/utilsui/dialog/index.js" : "../src/utilsui/dialog/index.tsx");
   assert.match(renderToString(React.createElement(DialogProvider, null, React.createElement("span", null, "content"))), /content/);
   assert.throws(() => renderToString(React.createElement(() => { useDialog(); return null; })), /requires DialogProvider/);
+});
+
+test("agent SSE abort settles a read while the producer is idle", async () => {
+  const { get_agent_sse } = await import(process.env.SINDREJS_TEST_BUILD
+    ? "../dist/utilsagent/index.js" : "../src/utilsagent/index.ts");
+  const abort = new AbortController();
+  async function* idle() { await new Promise(() => {}); yield { type: "text", text: "late" }; }
+  const reader = get_agent_sse(idle(), abort.signal).body.getReader();
+  const read = reader.read();
+  abort.abort();
+  const result = await Promise.race([read, sleep(100).then(() => "timed out")]);
+  assert.deepEqual(result, { done: true, value: undefined });
+  reader.releaseLock();
 });
 
 test("read_sse_stream cancels reader when consumer stops", async () => {
@@ -140,6 +165,21 @@ test("3D spline samples and screen insertion use stable control segments", async
   assert.equal(get_curve_insert_index(5, 0, 3, samples, p => [p[0], p[1]]), 1);
   assert.equal(get_polyline_length(points), 20);
   assert.throws(() => get_catmull_rom_points(points, 0), RangeError);
+});
+
+test("camera frames an elongated model from the side", async () => {
+  const { BoxGeometry, Mesh, PerspectiveCamera, Vector3 } = await import("three");
+  const { set_camera_to_object } = await import(process.env.SINDREJS_TEST_BUILD
+    ? "../dist/utils3d/index.js" : "../src/utils3d/index.ts");
+  const box = new Mesh(new BoxGeometry(1, 1, 10));
+  const camera = new PerspectiveCamera(50, 1, 0.1, 100);
+  camera.position.set(10, 0, 0);
+  set_camera_to_object(camera, box);
+  camera.updateMatrixWorld();
+  for (const x of [-0.5, 0.5]) for (const y of [-0.5, 0.5]) for (const z of [-5, 5]) {
+    const projected = new Vector3(x, y, z).project(camera);
+    assert.ok(Math.abs(projected.x) <= 1 && Math.abs(projected.y) <= 1 && projected.z >= -1 && projected.z <= 1);
+  }
 });
 
 test("surface path follows mesh edges and refreshes changed control points", async () => {
@@ -225,6 +265,14 @@ test("lazy module shares an import and retries after failure", async () => {
   const get = lazy_module(async () => { calls++; if (calls === 1) throw Error("retry"); return { answer: 42 }; });
   await assert.rejects(get(), /retry/);
   assert.deepEqual(await Promise.all([get(), get()]), [{ answer: 42 }, { answer: 42 }]);
+  assert.equal(calls, 2);
+});
+
+test("keyed loader shares filesets and retries a failed path", async () => {
+  let calls = 0;
+  const get = lazy_keyed(async (path) => { if (++calls === 1) throw Error("temporary"); return path.toUpperCase(); });
+  await assert.rejects(get("wasm"), /temporary/);
+  assert.deepEqual(await Promise.all([get("wasm"), get("wasm")]), ["WASM", "WASM"]);
   assert.equal(calls, 2);
 });
 

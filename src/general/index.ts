@@ -5,7 +5,7 @@ export type { LoadSource, SaveDestination } from "./io.js";
 export { upload_file, upload_zip, download_file, download_files, zip_folder } from "./transfer.js";
 export type { DownloadedFile, TransferOptions, FileInput } from "./transfer.js";
 export { encrypt, decrypt } from "./crypto.js";
-export { lazy_module } from "./lazy.js";
+export { lazy_module, lazy_keyed } from "./lazy.js";
 export { bytes_to_base64, base64_to_bytes, base64_to_blob, base64_to_file, file_to_base64 } from "./base64/index.js";
 export type { BinaryInput, Base64FileInput, Base64Options } from "./base64/index.js";
 export { debounce, throttle, copy_text, get_network_status, subscribe_network_status, get_system_status, get_battery_status, subscribe_system_status } from "./runtime/index.js";

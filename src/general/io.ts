@@ -195,7 +195,7 @@ export async function save(value: unknown, destination: SaveDestination): Promis
     const json = JSON.stringify(value);
     if (json === undefined) throw new TypeError("value cannot be serialized as JSON");
     bytes = new TextEncoder().encode(json);
-  } else if (typeof value === "string") bytes = new TextEncoder().encode(value);
+  } else if (typeof value === "string" && (format === "text" || isEnvFile(name))) bytes = new TextEncoder().encode(value);
   else throw new TypeError("Text files require a string; binary files require bytes or Blob");
 
   if (typeof destination !== "string") {

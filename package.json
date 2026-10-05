@@ -58,56 +58,56 @@
       "types": "./dist/ai/onnx/node.d.ts",
       "default": "./dist/ai/onnx/node.js"
     },
-    "./utils_ui/react": {
-      "types": "./dist/utils_ui/react.d.ts",
-      "default": "./dist/utils_ui/react.js"
+    "./utilsui/react": {
+      "types": "./dist/utilsui/react.d.ts",
+      "default": "./dist/utilsui/react.js"
     },
-    "./utils_ui/toast": {
-      "types": "./dist/utils_ui/toast/index.d.ts",
-      "default": "./dist/utils_ui/toast/index.js"
+    "./utilsui/toast": {
+      "types": "./dist/utilsui/toast/index.d.ts",
+      "default": "./dist/utilsui/toast/index.js"
     },
-    "./utils_ui/progress": {
-      "types": "./dist/utils_ui/progress/index.d.ts",
-      "default": "./dist/utils_ui/progress/index.js"
+    "./utilsui/progress": {
+      "types": "./dist/utilsui/progress/index.d.ts",
+      "default": "./dist/utilsui/progress/index.js"
     },
-    "./utils_ui/video": {
-      "types": "./dist/utils_ui/video/index.d.ts",
-      "default": "./dist/utils_ui/video/index.js"
+    "./utilsui/video": {
+      "types": "./dist/utilsui/video/index.d.ts",
+      "default": "./dist/utilsui/video/index.js"
     },
-    "./utils_ui/widgets": {
-      "types": "./dist/utils_ui/widgets/index.d.ts",
-      "default": "./dist/utils_ui/widgets/index.js"
+    "./utilsui/widgets": {
+      "types": "./dist/utilsui/widgets/index.d.ts",
+      "default": "./dist/utilsui/widgets/index.js"
     },
-    "./utils_ui/dialog": {
-      "types": "./dist/utils_ui/dialog/index.d.ts",
-      "default": "./dist/utils_ui/dialog/index.js"
+    "./utilsui/dialog": {
+      "types": "./dist/utilsui/dialog/index.d.ts",
+      "default": "./dist/utilsui/dialog/index.js"
     },
-    "./utils_ui/list": {
-      "types": "./dist/utils_ui/list/index.d.ts",
-      "default": "./dist/utils_ui/list/index.js"
+    "./utilsui/list": {
+      "types": "./dist/utilsui/list/index.d.ts",
+      "default": "./dist/utilsui/list/index.js"
     },
-    "./utils_ui/markdown": {
-      "types": "./dist/utils_ui/markdown.d.ts",
-      "default": "./dist/utils_ui/markdown.js"
+    "./utilsui/markdown": {
+      "types": "./dist/utilsui/markdown.d.ts",
+      "default": "./dist/utilsui/markdown.js"
     },
-    "./utils_ui/dnd": {
-      "types": "./dist/utils_ui/dnd/index.d.ts",
-      "default": "./dist/utils_ui/dnd/index.js"
+    "./utilsui/dnd": {
+      "types": "./dist/utilsui/dnd/index.d.ts",
+      "default": "./dist/utilsui/dnd/index.js"
     },
-    "./utils_ui/swiper": {
-      "types": "./dist/utils_ui/swiper/index.d.ts",
-      "default": "./dist/utils_ui/swiper/index.js"
+    "./utilsui/swiper": {
+      "types": "./dist/utilsui/swiper/index.d.ts",
+      "default": "./dist/utilsui/swiper/index.js"
     },
-    "./utils_agent": {
-      "types": "./dist/utils_agent/index.d.ts",
-      "default": "./dist/utils_agent/index.js"
+    "./utilsagent": {
+      "types": "./dist/utilsagent/index.d.ts",
+      "default": "./dist/utilsagent/index.js"
     }
   },
   "scripts": {
     "build": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && bunx tsc -p tsconfig.build.json",
     "check": "bunx tsc --noEmit",
     "test": "bun test",
-    "test:node": "bun run build && node -e \"process.env.SINDREJS_TEST_BUILD='1'; import('./tests/core.test.mjs')\""
+    "test:node": "bun run build && node -e \"process.env.SINDREJS_TEST_BUILD='1'; Promise.all([import('./tests/core.test.mjs'), import('./tests/adapters.test.mjs')])\""
   },
   "peerDependencies": {
     "@mediapipe/tasks-vision": "*",

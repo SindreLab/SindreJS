@@ -17,6 +17,8 @@
 
 MediaPipe Vision 的创建器覆盖 `FaceDetector`、`FaceLandmarker`、`GestureRecognizer`、`HandLandmarker`、`HolisticLandmarker`、`ImageClassifier`、`ImageEmbedder`、`ImageSegmenter`、`InteractiveSegmenter`、`InteractiveSegmenterLegacy`、`ObjectDetector`、`PoseLandmarker`。Audio JS 包当前公开 AudioClassifier；Text 包公开三种任务；GenAI 包公开 LlmInference。每个创建器接受原生 options，输出原生任务实例；检测、分类、分割、嵌入、生成时直接调用实例方法并在结束时 `close()`。
 
+四类任务分别按 WASM 路径共享 fileset 初始化；相同路径的并发调用共用一个 Promise，加载失败后下次调用可以重试。模型任务实例仍由每次创建器调用独立创建和关闭。
+
 ```ts
 import { get_gesture_recognizer } from "sindrejs/ai";
 const task = await get_gesture_recognizer("/wasm/vision", {

@@ -8,8 +8,8 @@
 | `src/utils2d` | 原生 Canvas 2D 几何、标注绘制 | [utils2d.md](modules/utils2d.md) |
 | `src/utils3d` | Three.js 加载、场景操作、局部网格编辑、清理 | [utils3d.md](modules/utils3d.md) |
 | `src/ai` | MediaPipe、TF.js、ONNX 统一惰性入口及独立后端 | [ai.md](ai.md) |
-| `src/utils_agent` | LangChain 消息、多模态 Agent 与 SSE 输出 | [utils_agent.md](modules/utils_agent.md) |
-| `src/utils_ui` | shadcn/ui + Tailwind 宿主组件适配与 Markdown | [utils_ui.md](modules/utils_ui.md) |
+| `src/utilsagent` | LangChain 消息、多模态 Agent 与 SSE 输出 | [utilsagent.md](modules/utilsagent.md) |
+| `src/utilsui` | shadcn/ui + Tailwind 宿主组件适配与 Markdown | [utilsui.md](modules/utilsui.md) |
 
 [architecture.md](architecture.md) 说明依赖与调用方式；[development.md](guides/development.md) 说明验证和发布门槛；[roadmap.md](guides/roadmap.md) 列出首版与后续范围。
 常见调用参见 [examples.md](guides/examples.md)。每个目录最多 5 个直接文件；模块文档置于 `modules`，开发指南置于 `guides`。

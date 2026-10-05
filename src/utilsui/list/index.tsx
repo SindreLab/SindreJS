@@ -15,6 +15,8 @@ export interface PageLoaderOptions<T> {
 export function usePageLoader<T>({ loadPage, pageSize = 20, mode = "replace" }: PageLoaderOptions<T>) {
   const loader = useRef(loadPage);
   loader.current = loadPage;
+  const pageStarts = useRef(new Map<number, number>());
+  const moreRequested = useRef(false);
   const [page, setPage] = useState(1);
   const [revision, setRevision] = useState(0);
   const [items, setItems] = useState<T[]>([]);
@@ -25,16 +27,18 @@ export function usePageLoader<T>({ loadPage, pageSize = 20, mode = "replace" }: 
 
   useEffect(() => {
     const controller = new AbortController();
+    const start = mode === "append" && page > 1 ? (pageStarts.current.get(page) ?? items.length) : 0;
     setLoading(true);
     setError(null);
     loader.current(page, pageSize, controller.signal).then((result) => {
       if (controller.signal.aborted) return;
-      setItems((previous) => mode === "append" && page > 1 ? [...previous, ...result.items] : result.items);
+      setItems((previous) => mode === "append" && page > 1 ? [...previous.slice(0, start), ...result.items] : result.items);
+      if (mode === "append") pageStarts.current.set(page, start);
       setTotal(result.total);
       setHasMore(result.hasMore ?? (result.total !== undefined ? page * pageSize < result.total : result.items.length === pageSize));
     }).catch((reason: unknown) => { if (!controller.signal.aborted) setError(reason); })
-      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
-    return () => controller.abort();
+      .finally(() => { if (!controller.signal.aborted) { moreRequested.current = false; setLoading(false); } });
+    return () => { controller.abort(); moreRequested.current = false; };
   }, [page, pageSize, mode, revision]);
 
   const set_page = useCallback((next: number) => {
@@ -44,10 +48,13 @@ export function usePageLoader<T>({ loadPage, pageSize = 20, mode = "replace" }: 
   }, [mode]);
   const load_more = useCallback(() => {
     if (mode !== "append") throw new Error("load_more requires append mode");
-    if (!loading && !error && hasMore) setPage((current) => current + 1);
+    if (!loading && !error && hasMore && !moreRequested.current) {
+      moreRequested.current = true;
+      setPage((current) => current + 1);
+    }
   }, [mode, loading, error, hasMore]);
   const retry = useCallback(() => setRevision((current) => current + 1), []);
-  const reset = useCallback(() => { setItems([]); setTotal(undefined); setHasMore(true); setPage(1); setRevision((current) => current + 1); }, []);
+  const reset = useCallback(() => { pageStarts.current.clear(); moreRequested.current = false; setItems([]); setTotal(undefined); setHasMore(true); setPage(1); setRevision((current) => current + 1); }, []);
   return { items, page, total, hasMore, loading, error, set_page, load_more, retry, reset };
 }
 

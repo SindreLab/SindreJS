@@ -67,19 +67,31 @@ export function set_camera_to_object(
   const box = new Box3().setFromObject(object);
   if (box.isEmpty()) throw new Error("object has no measurable bounds");
   const center = box.getCenter(new Vector3());
-  const size = box.getSize(new Vector3());
-  const verticalFov = camera.fov * Math.PI / 180;
-  const horizontalFov = 2 * Math.atan(Math.tan(verticalFov / 2) * camera.aspect);
-  const distance = padding * Math.max(
-    size.y / (2 * Math.tan(verticalFov / 2)),
-    size.x / (2 * Math.tan(horizontalFov / 2)),
-  ) + size.z / 2;
   const direction = camera.position.clone().sub(center);
   if (direction.lengthSq() === 0) direction.set(0, 0, 1);
-  camera.position.copy(center).add(direction.normalize().multiplyScalar(Math.max(distance, 0.001)));
-  camera.near = Math.max(0.001, distance / 1000);
-  camera.far = Math.max(camera.near + 1, distance + size.length() * 2);
+  if (!Number.isFinite(camera.zoom) || camera.zoom <= 0) throw new RangeError("camera needs a positive zoom");
+  direction.normalize();
+  camera.position.copy(center).add(direction);
   camera.lookAt(center);
+  camera.updateMatrixWorld();
+  const right = new Vector3().setFromMatrixColumn(camera.matrixWorld, 0);
+  const up = new Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
+  const tanY = Math.tan(camera.fov * Math.PI / 360) / camera.zoom;
+  const tanX = tanY * camera.aspect;
+  let distance = 0;
+  let depth = 0;
+  for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) {
+    const point = new Vector3(x, y, z).sub(center);
+    const forwardOffset = point.dot(direction);
+    depth = Math.max(depth, forwardOffset);
+    distance = Math.max(distance, forwardOffset + padding * Math.max(
+      Math.abs(point.dot(right)) / tanX, Math.abs(point.dot(up)) / tanY,
+    ));
+  }
+  distance = Math.max(distance, depth + 0.001);
+  camera.position.copy(center).addScaledVector(direction, distance);
+  camera.near = Math.max(0.0001, (distance - depth) / 100);
+  camera.far = Math.max(camera.near + 1, distance + depth + box.getSize(new Vector3()).length());
   camera.updateProjectionMatrix();
   return { center, distance };
 }

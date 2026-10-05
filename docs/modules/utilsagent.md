@@ -1,13 +1,13 @@
-# utils_agent：多模态 Agent
+# utilsagent：多模态 Agent
 
-`src/utils_agent/index.ts` 是独立的服务端入口。使用 LangChain.js `createAgent`、`@langchain/core` Message 和 `@langchain/openai` `ChatOpenAI`。模型服务可配置 OpenAI 兼容的 `baseURL`（通常包含 `/v1`），需要支持 Chat Completions。Bun 与 Node.js 可调用，浏览器只消费服务端输出；不要把 API 密钥放进前端。
+`src/utilsagent/index.ts` 是独立的服务端入口。使用 LangChain.js `createAgent`、`@langchain/core` Message 和 `@langchain/openai` `ChatOpenAI`。模型服务可配置 OpenAI 兼容的 `baseURL`（通常包含 `/v1`），需要支持 Chat Completions。Bun 与 Node.js 可调用，浏览器只消费服务端输出；不要把 API 密钥放进前端。
 
 ## 调用
 
 ```ts
 import {
   get_openai_compatible_agent, get_user_message, get_text_block, get_image_block, get_agent_sse,
-} from "sindrejs/utils_agent";
+} from "sindrejs/utilsagent";
 
 const agent = get_openai_compatible_agent({
   baseURL: process.env.MODEL_BASE_URL,
@@ -27,7 +27,7 @@ console.log(message.text);
 return get_agent_sse(agent.stream([input], { signal: request.signal }), request.signal);
 ```
 
-`run()` 返回最后一条 `AIMessage` 与完整的 LangChain Message 历史；`stream()` 返回 `text`、`tool`、`progress`、`interrupt`、`done` 事件。直接 `for await` 可用于命令行，`get_agent_sse()` 转为 Web `Response`，前端使用 `sindrejs/general` 的 `read_sse_stream(response)` 读取。给 `run`/`stream` 传 `AbortSignal` 可取消模型请求；SSE 也接收断连信号。
+`run()` 返回最后一条 `AIMessage` 与完整的 LangChain Message 历史；`stream()` 返回 `text`、`tool`、`progress`、`interrupt`、`done` 事件。直接 `for await` 可用于命令行，`get_agent_sse()` 转为 Web `Response`，前端使用 `sindrejs/general` 的 `read_sse_stream(response)` 读取。给 `run`/`stream` 传 `AbortSignal` 可取消模型请求；SSE 等待下一事件时也会立即结束读取。应将同一个信号传给上游 Agent 流，以便终止正在执行的模型或工具请求。
 
 `get_user_message()` 接受标准 LangChain ContentBlock。`get_text_block`、`get_image_block` 提供常用写法；`get_media_block(type, base64, mimeType)` 接收图片、音频、视频或文件的 base64 内容。完整会话可以直接传入 `SystemMessage`、`HumanMessage`、`AIMessage`、`ToolMessage` 等 LangChain 消息，保留工具调用与元数据，不先压成字符串。
 

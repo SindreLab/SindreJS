@@ -1,19 +1,19 @@
-# `src/utils_ui`
+# `src/utilsui`
 
 `dialog/index.tsx` 提供按顺序处理确认和输入请求的 `DialogProvider/useDialog`，复用 `widgets` 中的 `DialogBox`。
 
 React UI 以宿主应用安装的 **shadcn/ui + Tailwind CSS 4** 为核心：`react.tsx` 导出异步状态、`PageHeader` 与 `SindreUIProvider`；`toast/index.tsx` 导出 Sonner toast；`progress/index.tsx` 导出 NProgress 顶部进度条；`video/index.tsx` 导出 Vidstack 视频播放器；`widgets/index.tsx` 导出通用对话框、头像、复制按钮、状态 hooks；`list/index.tsx` 导出分页请求和无限滚动；`markdown.tsx` 导出 Markdown、代码块、空状态。`page_header.tsx` 是标题布局，`shadcn.tsx` 提供组件映射，`styles.ts` 提供 `cn()`。按钮图标从 `lucide-react` 按需导入。项目不复制宿主的 shadcn 源码或全局主题。
 
 ```tsx
-import { MarkdownView } from "sindrejs/utils_ui/markdown";
+import { MarkdownView } from "sindrejs/utilsui/markdown";
 <MarkdownView source={answer} className="studio-markdown" />
 ```
 
-在 Studio 等宿主项目中先配置 Tailwind，并使用 shadcn CLI 安装 `button alert empty skeleton`。使用 `utils_ui/react`、`utils_ui/widgets`、`utils_ui/list` 或 `utils_ui/markdown` 时安装可选 peer `lucide-react`；然后把已安装组件交给库：
+在 Studio 等宿主项目中先配置 Tailwind，并使用 shadcn CLI 安装 `button alert empty skeleton`。使用 `utilsui/react`、`utilsui/widgets`、`utilsui/list` 或 `utilsui/markdown` 时安装可选 peer `lucide-react`；然后把已安装组件交给库：
 
 ```tsx
-import { SindreUIProvider, AsyncStatus } from "sindrejs/utils_ui/react";
-import { EmptyState, MarkdownView } from "sindrejs/utils_ui/markdown";
+import { SindreUIProvider, AsyncStatus } from "sindrejs/utilsui/react";
+import { EmptyState, MarkdownView } from "sindrejs/utilsui/markdown";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertAction, AlertDescription } from "@/components/ui/alert";
 import { Empty, EmptyHeader, EmptyTitle, EmptyDescription, EmptyContent } from "@/components/ui/empty";
@@ -35,8 +35,8 @@ const components = { Button, Alert, AlertAction, AlertDescription,
 在宿主应用安装 `sonner`；在 React 根布局放一个 `ToastHost`。`show_toast` 可从事件处理器或其他浏览器侧代码调用，返回 id 供更新或关闭。
 
 ```tsx
-import { PageHeader } from "sindrejs/utils_ui/react";
-import { ToastHost, show_toast, dismiss_toast } from "sindrejs/utils_ui/toast";
+import { PageHeader } from "sindrejs/utilsui/react";
+import { ToastHost, show_toast, dismiss_toast } from "sindrejs/utilsui/toast";
 
 function ModelsPage() {
   return <>
@@ -57,10 +57,10 @@ function ModelsPage() {
 
 ## 顶部进度条
 
-只在使用 `sindrejs/utils_ui/progress` 的应用安装 `nprogress`。在 React 根布局挂载一次 `ProgressHost`，无需额外导入 NProgress 的 CSS。颜色默认继承 shadcn 的 `--primary`，高度默认 2px，默认不显示右上角 spinner；可传 `color`、`height`、`showSpinner`、`minimum` 和 `trickleSpeed`。
+只在使用 `sindrejs/utilsui/progress` 的应用安装 `nprogress`。在 React 根布局挂载一次 `ProgressHost`，无需额外导入 NProgress 的 CSS。颜色默认继承 shadcn 的 `--primary`，高度默认 2px，默认不显示右上角 spinner；可传 `color`、`height`、`showSpinner`、`minimum` 和 `trickleSpeed`。
 
 ```tsx
-import { ProgressHost, start_progress, set_progress, increment_progress, done_progress, remove_progress, track_progress } from "sindrejs/utils_ui/progress";
+import { ProgressHost, start_progress, set_progress, increment_progress, done_progress, remove_progress, track_progress } from "sindrejs/utilsui/progress";
 
 function App() {
   return <>
@@ -92,7 +92,7 @@ import "@vidstack/react/player/styles/default/layouts/video.css";
 ```
 
 ```tsx
-import { VideoPlayer } from "sindrejs/utils_ui/video";
+import { VideoPlayer } from "sindrejs/utilsui/video";
 
 <VideoPlayer
   src="/videos/demo.mp4" title="演示" poster="/videos/poster.jpg"
@@ -113,8 +113,8 @@ import { VideoPlayer } from "sindrejs/utils_ui/video";
 
 ```tsx
 import { useState } from "react";
-import { DialogBox, AvatarImage, CopyButton, useNetworkStatus, useSystemStatus } from "sindrejs/utils_ui/widgets";
-import { usePageLoader, InfiniteScroll, PaginationControls } from "sindrejs/utils_ui/list";
+import { DialogBox, AvatarImage, CopyButton, useNetworkStatus, useSystemStatus } from "sindrejs/utilsui/widgets";
+import { usePageLoader, InfiniteScroll, PaginationControls } from "sindrejs/utilsui/list";
 
 function Example() {
   const [open, setOpen] = useState(false);
@@ -143,14 +143,14 @@ function Example() {
 }
 ```
 
-常规分页把 `mode` 改为 `"replace"`（默认），使用 `<PaginationControls page={list.page} pageSize={20} total={list.total} hasMore={list.hasMore} loading={list.loading} onPageChange={list.set_page} />`。`usePageLoader` 每页从 1 起；返回 `items/page/total/hasMore/loading/error/set_page/load_more/retry/reset`。`loadPage` 接收 `AbortSignal`，请求函数应将它传给 fetch/Axios；`hasMore` 优先采用服务端返回值，其次用 `total`，最后按满页推断。变更筛选条件后调用 `reset()`。`InfiniteScroll` 使用 IntersectionObserver 并保留“加载更多”按钮。
+常规分页把 `mode` 改为 `"replace"`（默认），使用 `<PaginationControls page={list.page} pageSize={20} total={list.total} hasMore={list.hasMore} loading={list.loading} onPageChange={list.set_page} />`。`usePageLoader` 每页从 1 起；返回 `items/page/total/hasMore/loading/error/set_page/load_more/retry/reset`。`loadPage` 接收 `AbortSignal`，请求函数应将它传给 fetch/Axios；`hasMore` 优先采用服务端返回值，其次用 `total`，最后按满页推断。追加模式对当前页 `retry()` 会替换该页已有数据，连续触发 `load_more()` 只请求一次。变更筛选条件后调用 `reset()`。`InfiniteScroll` 使用 IntersectionObserver 并保留“加载更多”按钮。
 
 宿主可在 `SindreUIProvider` 映射中额外提供 `Dialog/DialogContent/DialogHeader/DialogTitle/DialogDescription/DialogFooter`（shadcn/ui 的 dialog 组件）；没有映射时 `DialogBox` 使用浏览器原生模态 `<dialog>`。头像加载中显示圆形文字占位，失败保留占位，更换 `src` 重试。`CopyButton` 在用户点击时复制，失败显示文字并调用 `onCopyError`。系统与网络 hooks 在 SSR 时从未知状态开始，挂载后订阅浏览器事件。
 
 需要从事件处理器等待用户确认或输入时，将 `DialogProvider` 放在应用子树中，子组件通过 `useDialog()` 调用。它沿用上述 `DialogBox` 与宿主 shadcn 组件，按顺序显示请求；取消返回 `false` 或 `null`，Provider 卸载时所有待处理请求也会返回取消值。无需挂载全局事件监听器。
 
 ```tsx
-import { DialogProvider, useDialog } from "sindrejs/utils_ui/dialog";
+import { DialogProvider, useDialog } from "sindrejs/utilsui/dialog";
 
 function RenameButton() {
   const dialog = useDialog();
@@ -167,7 +167,7 @@ function RenameButton() {
 
 `confirm/prompt` 可指定 `description`、`confirm_label` 和 `cancel_label`，`prompt` 还支持 `placeholder`。`useDialog()` 必须在 Provider 下调用，服务端渲染时不要发起交互请求。
 
-上例的 `@/` 是宿主项目的路径别名，应使用该项目 `components.json` 中的真实别名。Tailwind 4 的宿主样式文件中显式添加 `@source "../node_modules/sindrejs/dist/utils_ui";`（按 CSS 文件所在目录调整相对路径），才能生成依赖包里的工具类。主题颜色使用 shadcn 的 `background/foreground/muted/border/primary` 等语义变量。无 Provider 时保留基础标记作为兼容回退。
+上例的 `@/` 是宿主项目的路径别名，应使用该项目 `components.json` 中的真实别名。Tailwind 4 的宿主样式文件中显式添加 `@source "../node_modules/sindrejs/dist/utilsui";`（按 CSS 文件所在目录调整相对路径），才能生成依赖包里的工具类。主题颜色使用 shadcn 的 `background/foreground/muted/border/primary` 等语义变量。无 Provider 时保留基础标记作为兼容回退。
 
 ## 注意
 
@@ -177,7 +177,7 @@ function RenameButton() {
 
 ```tsx
 import { useState } from "react";
-import { SortableList } from "sindrejs/utils_ui/dnd";
+import { SortableList } from "sindrejs/utilsui/dnd";
 
 function Tasks() {
   const [tasks, setTasks] = useState([{ id: "a", title: "准备" }, { id: "b", title: "提交" }]);
@@ -200,7 +200,7 @@ import "swiper/css/pagination";
 ```
 
 ```tsx
-import { Carousel } from "sindrejs/utils_ui/swiper";
+import { Carousel } from "sindrejs/utilsui/swiper";
 
 <Carousel items={photos} getKey={(photo) => photo.id}
   renderSlide={(photo) => <img src={photo.url} alt={photo.alt} />}
@@ -219,5 +219,5 @@ import { Carousel } from "sindrejs/utils_ui/swiper";
 - Markdown 不执行原始 HTML；不要打开 `rehype-raw`。代码复制由用户点击触发，需安全上下文的 Clipboard API。Markdown 样式由宿主的 `className` 提供。
 - React 和 Tailwind CSS 是 UI 宿主依赖；`general` 不加载 React。shadcn/ui 的 Button、Alert、Empty、Skeleton 源文件由宿主项目的 CLI 安装，库通过 Provider 组合使用。
 - Lucide 仅由常规 React UI 组件按图标具名导入；`general`、AI 和独立的视频入口不加载 Lucide。图标与文字一起显示时将 SVG 标记为装饰；只有图标的关闭按钮提供 `aria-label`。
-- Sonner 只由 `sindrejs/utils_ui/toast` 引入；在应用根部挂载一次 `ToastHost`，服务端渲染时不调用 `show_toast`。
-- NProgress 只由 `sindrejs/utils_ui/progress` 引入；全局仅挂载一个 `ProgressHost`，卸载时会还原它设置的 CSS 变量。
+- Sonner 只由 `sindrejs/utilsui/toast` 引入；在应用根部挂载一次 `ToastHost`，服务端渲染时不调用 `show_toast`。
+- NProgress 只由 `sindrejs/utilsui/progress` 引入；全局仅挂载一个 `ProgressHost`，卸载时会还原它设置的 CSS 变量。
