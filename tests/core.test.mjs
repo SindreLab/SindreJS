@@ -86,6 +86,25 @@ test("dialog module renders on the server and requires its provider for actions"
   assert.throws(() => renderToString(React.createElement(() => { useDialog(); return null; })), /requires DialogProvider/);
 });
 
+test("canvas viewport and adaptive panel render without browser globals", async () => {
+  const React = await import("react");
+  const { renderToString } = await import("react-dom/server");
+  const { CanvasViewport } = await import(process.env.SINDREJS_TEST_BUILD
+    ? "../dist/utilsui/canvas/index.js" : "../src/utilsui/canvas/index.tsx");
+  const { AdaptivePanel } = await import(process.env.SINDREJS_TEST_BUILD
+    ? "../dist/utilsui/panel/index.js" : "../src/utilsui/panel/index.tsx");
+  const canvas = renderToString(React.createElement(CanvasViewport, { className: "h-40" },
+    ({ size, get_point }) => React.createElement("canvas", { width: size.pixelWidth, height: size.pixelHeight,
+      "data-point": get_point({ clientX: 1, clientY: 2 }) === null ? "unmounted" : "mounted" })));
+  assert.match(canvas, /data-point="unmounted"/);
+  assert.match(canvas, /class="relative min-h-0 min-w-0 h-40"/);
+  const panel = renderToString(React.createElement(AdaptivePanel,
+    { title: "工具", open: false, onOpenChange() {} }, React.createElement("span", null, "选项")));
+  assert.match(panel, /aria-haspopup="dialog"/);
+  assert.match(panel, /<aside/);
+  assert.match(panel, /选项/);
+});
+
 test("agent SSE abort settles a read while the producer is idle", async () => {
   const { get_agent_sse } = await import(process.env.SINDREJS_TEST_BUILD
     ? "../dist/utilsagent/index.js" : "../src/utilsagent/index.ts");

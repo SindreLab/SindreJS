@@ -22,6 +22,8 @@
 | `sindrejs/utilsui/video` | Vidstack 统一视频播放器，字幕、封面和流媒体 |
 | `sindrejs/utilsui/widgets` | 对话框、圆形容错头像、复制按钮与状态 hooks |
 | `sindrejs/utilsui/dialog` | 复用对话框的确认与输入请求队列 |
+| `sindrejs/utilsui/canvas` | Canvas/WebGL 容器尺寸、像素比例和指针坐标 |
+| `sindrejs/utilsui/panel` | 桌面侧栏与窄屏对话框切换 |
 | `sindrejs/utilsui/list` | 分页请求、无限滚动与分页控件 |
 | `sindrejs/utilsui/markdown` | Tailwind Markdown、代码块与空状态组件 |
 | `sindrejs/utilsui/dnd` | dnd-kit 可排序列表和底层拖放 API |

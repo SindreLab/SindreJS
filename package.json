@@ -82,6 +82,14 @@
       "types": "./dist/utilsui/dialog/index.d.ts",
       "default": "./dist/utilsui/dialog/index.js"
     },
+    "./utilsui/canvas": {
+      "types": "./dist/utilsui/canvas/index.d.ts",
+      "default": "./dist/utilsui/canvas/index.js"
+    },
+    "./utilsui/panel": {
+      "types": "./dist/utilsui/panel/index.d.ts",
+      "default": "./dist/utilsui/panel/index.js"
+    },
     "./utilsui/list": {
       "types": "./dist/utilsui/list/index.d.ts",
       "default": "./dist/utilsui/list/index.js"

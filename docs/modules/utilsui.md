@@ -109,6 +109,41 @@ import { VideoPlayer } from "sindrejs/utilsui/video";
 
 组件提供 `ref` 获取 Vidstack `MediaPlayerInstance`，其他播放器属性与事件透传。可传 `layoutProps` 调整默认控制区，字幕 `tracks` 使用 Vidstack Track 属性。对象 URL 由组件创建并在源变化/卸载时回收。对于无法在浏览器解码的文件，可用 `resolveSource(input, signal)` 调用宿主转码服务并返回可播放 URL；输入读取失败调用 `onInputError`，播放失败由 `onError` 处理。**任意文件可以读写或转换成 base64，但不能保证任意视频编码直接播放**；可播格式取决于浏览器、Vidstack provider 和已部署的转码能力。Vidstack 默认控制区仍使用其自带图标；宿主可通过 `layoutProps.icons` 自定义。
 
+## 画布与窄屏工具面板
+
+`CanvasViewport` 监听容器尺寸和设备像素比例。`size.width/height` 是 CSS 像素，`pixelWidth/pixelHeight` 适合作为 2D Canvas 的后备画布尺寸；`get_point(event)` 返回相对于容器左上角的 CSS 像素坐标，未挂载时返回 `null`。已有容器可直接调用 `useCanvasViewport()` 并将 `ref` 绑定到元素。调整 Canvas 的 `width/height` 会清空绘图状态，应用需在尺寸变化后重绘；WebGL/R3F 可以只使用容器尺寸，由渲染器管理内部画布。
+
+```tsx
+import { CanvasViewport } from "sindrejs/utilsui/canvas";
+
+<CanvasViewport className="h-[50vh] w-full">
+  {({ size, get_point }) => <canvas
+    width={size.pixelWidth} height={size.pixelHeight}
+    className="h-full w-full touch-none"
+    onPointerDown={(event) => {
+      const point = get_point(event);
+      if (point) selectAt(point.x, point.y);
+    }}
+  />}
+</CanvasViewport>;
+```
+
+`AdaptivePanel` 在桌面展示侧栏，宽度小于 1024 CSS 像素时复用 `DialogBox` 展示同一份工具内容；窄屏由按钮打开，桌面切换时会关闭对话框。桌面与窄屏切换会重新挂载内容，长时间编辑的值应由宿主保存在面板之外。宿主映射 shadcn Dialog 时沿用其焦点行为，否则使用原生模态对话框。
+
+```tsx
+import { useState } from "react";
+import { AdaptivePanel } from "sindrejs/utilsui/panel";
+
+function Tools() {
+  const [open, setOpen] = useState(false);
+  return <AdaptivePanel title="标注工具" open={open} onOpenChange={setOpen}>
+    <ToolOptions />
+  </AdaptivePanel>;
+}
+```
+
+两个入口只依赖 React 和现有可选 UI peer，Tailwind 必须扫描 `dist/utilsui`；断点用于显示方式，不用屏幕宽度推断设备类型。画布组件不自动解释图像缩放或 3D 射线，图像坐标继续用 `utils2d/get_image_point`，3D 点选继续用 `utils3d/get_picked_object`。
+
 ## 通用组件和加载
 
 ```tsx

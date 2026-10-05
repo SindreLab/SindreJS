@@ -12,6 +12,7 @@
 - `utils3d/react` 和 `utilsui/toast` 是独立 React 入口，分别按需加载 R3F/Drei 与 Sonner；通用 `general` 和普通 3D 工具不依赖 React。React App 可以同时消费它们。
 - `utilsui/video` 单独加载 Vidstack。播放器只负责浏览器播放和 UI；不支持的编码需由宿主转码后提供可播放的 URL。`general` 的 base64 工具只处理原始字节，不引入播放器。
 - `utilsui/dnd` 和 `utilsui/swiper` 是独立 React 入口；只有使用拖放或轮播的宿主才安装 `@dnd-kit/react` 或 `swiper`。轮播 CSS 由宿主引入。
+- `utilsui/canvas` 只管理容器尺寸和 CSS 像素坐标；`utilsui/panel` 使用现有 DialogBox 在窄屏展示工具栏。两者不绑定 Next.js、Canvas 渲染器或 Studio 状态。
 - AI 按引擎分别提供入口；浏览器 ONNX 为 `onnxruntime-web`，Node 原生 ONNX 为 `onnxruntime-node`。不要在浏览器代码中导入 Node 原生模块。
 - `sindrejs/ai` 提供各后端创建器的统一入口，内部惰性导入；仅调用 Node ONNX 创建器时才加载其原生绑定。`lazy_module()` 缓存并发导入，导入失败后可重试。
 - MediaPipe Vision、Audio、Text、GenAI 各有子路径，按需安装相应包；模型、WASM 资源由应用指定。
