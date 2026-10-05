@@ -2,6 +2,11 @@ export type LoadSource = string | URL | Blob | Response | FileSystemFileHandle;
 export type SaveDestination = string | FileSystemFileHandle;
 export interface LoadOptions { signal?: AbortSignal; as?: "auto" | "bytes"; resourcePath?: string }
 
+// Keep Node-only readers out of browser bundles generated from the general entry.
+const fsSpecifier: string = "node:fs/promises";
+const pathSpecifier: string = "node:path";
+const urlSpecifier: string = "node:url";
+
 const textExtensions = /\.(?:txt|md|csv|tsv|html?|xml|ya?ml|svg|css|[cm]?[jt]sx?)$/i;
 const isServer = () => typeof process !== "undefined" && !!process.versions?.node;
 const isWebURL = (value: string) => /^https?:\/\//i.test(value);
@@ -58,7 +63,7 @@ async function pathOf(value: string | URL): Promise<string> {
   if (value instanceof URL || value.startsWith("file://")) {
     const url = value instanceof URL ? value : new URL(value);
     if (url.protocol !== "file:") throw new TypeError("Only file: URLs are local paths");
-    const { fileURLToPath } = await import("node:url");
+    const { fileURLToPath } = await import(/* webpackIgnore: true */ urlSpecifier) as typeof import("node:url");
     return fileURLToPath(url);
   }
   return value;
@@ -87,7 +92,7 @@ export async function load<T = unknown>(source: LoadSource, options: LoadOptions
     }
     if (!isServer()) throw new TypeError("Browser local files require File or FileSystemFileHandle");
     name = address;
-    const { readFile } = await import("node:fs/promises");
+    const { readFile } = await import(/* webpackIgnore: true */ fsSpecifier) as typeof import("node:fs/promises");
     bytes = new Uint8Array(await readFile(await pathOf(source)));
   }
   options.signal?.throwIfAborted();
@@ -116,7 +121,7 @@ export async function load<T = unknown>(source: LoadSource, options: LoadOptions
   if (ext === "onnx") {
     if (isServer()) {
       const modulePath = "../ai/onnx/node.js";
-      const { get_node_onnx_runner } = await import(modulePath) as typeof import("../ai/onnx/node.js");
+      const { get_node_onnx_runner } = await import(/* webpackIgnore: true */ modulePath) as typeof import("../ai/onnx/node.js");
       return await get_node_onnx_runner(bytes) as T;
     }
     const { get_web_onnx_runner } = await import("../ai/onnx/web.js");
@@ -207,7 +212,8 @@ export async function save(value: unknown, destination: SaveDestination): Promis
   if (isWebURL(destination)) throw new TypeError("Remote writes require upload_file or an application API");
   if (!isServer()) throw new TypeError("Browser save requires a FileSystemFileHandle");
   const [{ mkdir, writeFile }, { dirname }] = await Promise.all([
-    import("node:fs/promises"), import("node:path"),
+    import(/* webpackIgnore: true */ fsSpecifier) as Promise<typeof import("node:fs/promises")>,
+    import(/* webpackIgnore: true */ pathSpecifier) as Promise<typeof import("node:path")>,
   ]);
   const path = await pathOf(destination);
   await mkdir(dirname(path), { recursive: true });

@@ -32,6 +32,8 @@
 
 先读 [docs/README.md](docs/README.md) 了解目录分工、运行环境和限制。安装并检查：
 
+可运行的 Next.js 前后端官网示例见 [examples/official-site](examples/official-site/README.md)。
+
 ```sh
 bun install
 bun run check

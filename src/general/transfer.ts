@@ -1,5 +1,8 @@
 import axios, { AxiosHeaders, type AxiosAdapter, type AxiosInstance } from "axios";
 
+const fsSpecifier: string = "node:fs/promises";
+const pathSpecifier: string = "node:path";
+
 export type FileInput = string | Iterable<File>;
 
 export interface TransferOptions {
@@ -60,7 +63,7 @@ export async function upload_file<T = unknown>(
     if (typeof process === "undefined" || !process.versions?.node) {
       throw new TypeError("Browser uploads require File, Blob or bytes");
     }
-    const { readFile } = await import("node:fs/promises");
+    const { readFile } = await import(/* webpackIgnore: true */ fsSpecifier) as typeof import("node:fs/promises");
     blob = new Blob([await readFile(file)]);
   } else blob = file instanceof Blob ? file : new Blob([file as Uint8Array<ArrayBuffer>]);
   const form = new FormData();
@@ -82,7 +85,7 @@ export async function upload_zip<T = unknown>(
   }
   if (typeof input === "string") {
     if (typeof process === "undefined" || !process.versions?.node) throw new TypeError("Browser folders require File objects");
-    const { lstat } = await import("node:fs/promises");
+    const { lstat } = await import(/* webpackIgnore: true */ fsSpecifier) as typeof import("node:fs/promises");
     if ((await lstat(input)).isFile()) {
       if (!/\.zip$/i.test(input)) throw new TypeError("Existing archive must end in .zip");
       return upload_file<T>(url, input, options);
@@ -108,7 +111,8 @@ export async function zip_folder(folder: FileInput): Promise<Uint8Array> {
   if (typeof folder === "string") {
     if (typeof process === "undefined" || !process.versions?.node) throw new TypeError("Browser folders require an iterable of File objects");
     const [{ readdir, readFile, lstat }, { join, relative, sep }] = await Promise.all([
-      import("node:fs/promises"), import("node:path"),
+      import(/* webpackIgnore: true */ fsSpecifier) as Promise<typeof import("node:fs/promises")>,
+      import(/* webpackIgnore: true */ pathSpecifier) as Promise<typeof import("node:path")>,
     ]);
     if (!(await lstat(folder)).isDirectory()) throw new TypeError("folder must be a directory");
     async function walk(current: string): Promise<void> {

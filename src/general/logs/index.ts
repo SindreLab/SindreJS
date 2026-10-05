@@ -48,6 +48,6 @@ export function get_logger(name = "SindreLogger", options: LoggerOptions = {}): 
 /** Explicit Node/Bun file logging; returns a close method for owned streams. */
 export async function get_file_logger(name: string, options: FileLoggerOptions = {}) {
   const path = "./node.js";
-  const { createFileLogger } = await import(path) as typeof import("./node.js");
+  const { createFileLogger } = await import(/* webpackIgnore: true */ path) as typeof import("./node.js");
   return createFileLogger(name, options);
 }
