@@ -2,7 +2,7 @@
 
 ## 首版
 
-通用、2D、3D、AI、UI 五个基础模块和惰性引擎入口、TypeScript 类型、运行时适配器、关键行为测试、Studio 使用示例。2D 先做纯几何与绘制；3D 支持 GLTF/GLB、PLY、STL、OBJ 加载与保存及场景工具；AI 先做加载、执行、释放的薄层；UI 先做小型可复用组件。独立 `utilsagent` 提供 LangChain Message、多模态输入、OpenAI 兼容模型调用与 SSE 输出。
+通用、2D、3D、AI、UI 五个基础模块和惰性引擎入口、TypeScript 类型、运行时适配器、关键行为测试、Studio 使用示例。2D 先做纯几何与绘制；3D 支持 GLTF/GLB、PLY、STL、OBJ 加载与保存及场景工具；AI 先做加载、执行、释放的薄层；UI 先做小型可复用组件。独立 `agent` 提供 LangChain Message、多模态输入、OpenAI 兼容模型调用与 SSE 输出。
 
 ## 下一阶段（以实际使用决定）
 

@@ -1,4 +1,4 @@
-import * as sindre from "sindre/utilsagent/sse";
+import * as sindre from "sindre/agent/sse";
 
 async function* fake_events(): AsyncGenerator<sindre.SseAgentEvent> {
   for (const text of ["你好，", "这是一个", "SindreJS SSE 示例。"]) {

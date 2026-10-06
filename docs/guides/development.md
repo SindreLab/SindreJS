@@ -21,7 +21,7 @@ bun run test:node
 ```
 
 - `check`：检查仓库源码的 TypeScript 类型。
-- `check:isolated`：编译一个只导入 `sindre/general` 和 `sindre/utilsagent/sse` 的最小消费者，确认通用入口不会把 3D、ONNX、LangChain 或其他可选依赖带进类型解析。
+- `check:isolated`：编译一个只导入 `sindre/general` 和 `sindre/agent/sse` 的最小消费者，确认通用入口不会把 3D、ONNX、LangChain 或其他可选依赖带进类型解析。
 - `test`：运行 Bun 下的模块和适配器行为测试。
 - `build`：生成 `dist/`，也是官网本地 workspace 依赖使用的构建产物。
 - `test:node`：先构建，再用 Node.js 加载 `dist/`，验证核心 API、3D 场景和 UI 服务端渲染。

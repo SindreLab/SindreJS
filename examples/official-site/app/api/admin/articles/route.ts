@@ -9,7 +9,7 @@ import { with_storage_lock } from "../../../lib/storage-lock";
 export const runtime = "nodejs";
 
 const storePath = storage_path("sindrejs-official-site-articles.json");
-const seed: Article[] = [{ id: "article-001", title: "用 SindreJS 构建可观测的后台", slug: "sindrejs-admin", excerpt: "从模块健康到运行记录，把库本身变成产品基础设施。", status: "published", updatedAt: new Date().toISOString(), content: "# 用 SindreJS 构建后台\n\n这个编辑器使用 `utilsui/markdown` 预览，保存时通过 `general` 写入本地数据。\n\n## 下一步\n\n接入真实数据库后，可以继续复用同一套 API。" }];
+const seed: Article[] = [{ id: "article-001", title: "用 SindreJS 构建可观测的后台", slug: "sindrejs-admin", excerpt: "从模块健康到运行记录，把库本身变成产品基础设施。", status: "published", updatedAt: new Date().toISOString(), content: "# 用 SindreJS 构建后台\n\n这个编辑器使用 `ui/markdown` 预览，保存时通过 `general` 写入本地数据。\n\n## 下一步\n\n接入真实数据库后，可以继续复用同一套 API。" }];
 const MAX_REQUEST_BYTES = 1_000_000;
 
 async function getArticles() {

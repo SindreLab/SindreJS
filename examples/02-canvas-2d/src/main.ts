@@ -1,4 +1,4 @@
-import * as sindre from "sindre/utils2d";
+import * as sindre from "sindre/2d";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#canvas")!;
 const status = document.querySelector<HTMLParagraphElement>("#status")!;

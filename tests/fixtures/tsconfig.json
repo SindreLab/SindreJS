@@ -1,0 +1,15 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "types": ["node"],
+    "skipLibCheck": true,
+    "baseUrl": "../..",
+    "paths": {
+      "sindre": ["dist/index.d.ts"],
+      "sindre/*": ["dist/*"]
+    }
+  },
+  "include": ["isolated-consumer.ts"]
+}

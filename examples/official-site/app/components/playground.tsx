@@ -15,7 +15,7 @@ const samples = {
   object:
     '{\n  "name": "SindreJS",\n  "runtime": ["Web", "Node.js", "Bun"],\n  "ready": true\n}',
   array:
-    '[\n  { "module": "general", "ready": true },\n  { "module": "utils3d", "ready": true }\n]',
+    '[\n  { "module": "general", "ready": true },\n  { "module": "3d", "ready": true }\n]',
   invalid: '{ "name": "SindreJS", "ready": }',
 } as const;
 

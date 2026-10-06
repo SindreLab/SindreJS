@@ -2,8 +2,8 @@
 
 import { useEffect, useMemo, useState, type KeyboardEvent } from "react";
 import { ArrowLeft, Download, Eye, ExternalLink, FileText, RefreshCw, Save, Search, Trash2, Upload } from "lucide-react";
-import { MarkdownView } from "sindre/utilsui/markdown/lite";
-import { use_unsaved_changes_guard } from "sindre/utilsui/react";
+import { MarkdownView } from "sindre/ui/markdown/lite";
+import { use_unsaved_changes_guard } from "sindre/ui/react";
 import { create_safe_storage, debounce, download_blob, HttpError, load, save_file_with_picker, to_slug } from "sindre/general";
 import { admin_api as api, admin_error_message } from "../../lib/admin-client";
 import { is_article_draft, MAX_ARTICLE_CONTENT, MAX_ARTICLE_EXCERPT, MAX_ARTICLE_SLUG, MAX_ARTICLE_TITLE, type Article } from "../../lib/article";

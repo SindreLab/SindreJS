@@ -5,7 +5,7 @@ const {
   SSEDecoder, read_sse_stream, get_stream_lifecycle, get_http_client, HttpError, lazy_keyed,
 } = await import(process.env.SINDREJS_TEST_BUILD ? "../dist/general/index.js" : "../src/general/index.ts");
 const { get_canvas_point, get_image_point, get_annotation_hit, show_annotation } = await import(
-  process.env.SINDREJS_TEST_BUILD ? "../dist/utils2d/index.js" : "../src/utils2d/index.ts"
+  process.env.SINDREJS_TEST_BUILD ? "../dist/2d/index.js" : "../src/2d/index.ts"
 );
 const { load: load3d, save: save3d, save_blob: save3d_blob } = await import(
   process.env.SINDREJS_TEST_BUILD ? "../dist/general/io3d.js" : "../src/general/io3d.ts"
@@ -25,7 +25,7 @@ test("general entry stays isolated from optional engines", async () => {
   const entry = process.env.SINDREJS_TEST_BUILD
     ? await readFile(join(cwd(), "dist/general/index.js"), "utf8")
     : await readFile(join(cwd(), "src/general/index.ts"), "utf8");
-  assert.doesNotMatch(entry, /utils3d|onnxruntime|@mediapipe|@tensorflow|three/);
+  assert.doesNotMatch(entry, /3d|onnxruntime|@mediapipe|@tensorflow|three/);
 });
 
 test("AI aggregate keeps native ONNX out of browser dependency traversal", async () => {
@@ -102,7 +102,7 @@ test("dialog module renders on the server and requires its provider for actions"
   const React = await import("react");
   const { renderToString } = await import("react-dom/server");
   const { DialogProvider, useDialog } = await import(process.env.SINDREJS_TEST_BUILD
-    ? "../dist/utilsui/dialog/index.js" : "../src/utilsui/dialog/index.tsx");
+    ? "../dist/ui/dialog/index.js" : "../src/ui/dialog/index.tsx");
   assert.match(renderToString(React.createElement(DialogProvider, null, React.createElement("span", null, "content"))), /content/);
   assert.throws(() => renderToString(React.createElement(() => { useDialog(); return null; })), /requires DialogProvider/);
 });
@@ -111,9 +111,9 @@ test("canvas viewport and adaptive panel render without browser globals", async 
   const React = await import("react");
   const { renderToString } = await import("react-dom/server");
   const { CanvasViewport } = await import(process.env.SINDREJS_TEST_BUILD
-    ? "../dist/utilsui/canvas/index.js" : "../src/utilsui/canvas/index.tsx");
+    ? "../dist/ui/canvas/index.js" : "../src/ui/canvas/index.tsx");
   const { AdaptivePanel } = await import(process.env.SINDREJS_TEST_BUILD
-    ? "../dist/utilsui/panel/index.js" : "../src/utilsui/panel/index.tsx");
+    ? "../dist/ui/panel/index.js" : "../src/ui/panel/index.tsx");
   const canvas = renderToString(React.createElement(CanvasViewport, { className: "h-40" },
     ({ size, get_point }) => React.createElement("canvas", { width: size.pixelWidth, height: size.pixelHeight,
       "data-point": get_point({ clientX: 1, clientY: 2 }) === null ? "unmounted" : "mounted" })));
@@ -131,7 +131,7 @@ test("canvas viewport and adaptive panel render without browser globals", async 
 
 test("agent SSE abort settles a read while the producer is idle", async () => {
   const { get_agent_sse } = await import(process.env.SINDREJS_TEST_BUILD
-    ? "../dist/utilsagent/sse.js" : "../src/utilsagent/sse.ts");
+    ? "../dist/agent/sse.js" : "../src/agent/sse.ts");
   const abort = new AbortController();
   async function* idle() { await new Promise(() => {}); yield { type: "text", text: "late" }; }
   const reader = get_agent_sse(idle(), abort.signal).body.getReader();
@@ -144,7 +144,7 @@ test("agent SSE abort settles a read while the producer is idle", async () => {
 
 test("agent SSE has a LangChain-free entry", async () => {
   const { get_agent_sse } = await import(process.env.SINDREJS_TEST_BUILD
-    ? "../dist/utilsagent/sse.js" : "../src/utilsagent/sse.ts");
+    ? "../dist/agent/sse.js" : "../src/agent/sse.ts");
   async function* events() { yield { type: "text", text: "ready" }; }
   const response = get_agent_sse(events());
   assert.equal(response.headers.get("content-type"), "text/event-stream; charset=utf-8");
@@ -156,9 +156,9 @@ test("lightweight Markdown entry stays free of optional Markdown runtime", async
   const { join } = await import("node:path");
   const { pathToFileURL } = await import("node:url");
   const root = process.cwd();
-  const source = await readFile(join(root, "dist/utilsui/markdown/lite.js"), "utf8");
+  const source = await readFile(join(root, "dist/ui/markdown/lite.js"), "utf8");
   assert.doesNotMatch(source, /react-markdown|remark-gfm|lucide-react/);
-  const module = await import(pathToFileURL(join(root, "dist/utilsui/markdown/lite.js")).href);
+  const module = await import(pathToFileURL(join(root, "dist/ui/markdown/lite.js")).href);
   assert.equal(typeof module.MarkdownView, "function");
 });
 
@@ -230,7 +230,7 @@ test("Canvas drawing restores caller state", () => {
 
 test("3D spline samples and screen insertion use stable control segments", async () => {
   const { get_catmull_rom_points, get_curve_insert_index, get_polyline_length } = await import(
-    process.env.SINDREJS_TEST_BUILD ? "../dist/utils3d/index.js" : "../src/utils3d/index.ts"
+    process.env.SINDREJS_TEST_BUILD ? "../dist/3d/index.js" : "../src/3d/index.ts"
   );
   const points = [[0, 0, 0], [10, 0, 0], [20, 0, 0]];
   const samples = get_catmull_rom_points(points, 20);
@@ -245,7 +245,7 @@ test("3D spline samples and screen insertion use stable control segments", async
 test("camera frames an elongated model from the side", async () => {
   const { BoxGeometry, Mesh, PerspectiveCamera, Vector3 } = await import("three");
   const { set_camera_to_object } = await import(process.env.SINDREJS_TEST_BUILD
-    ? "../dist/utils3d/index.js" : "../src/utils3d/index.ts");
+    ? "../dist/3d/index.js" : "../src/3d/index.ts");
   const box = new Mesh(new BoxGeometry(1, 1, 10));
   const camera = new PerspectiveCamera(50, 1, 0.1, 100);
   camera.position.set(10, 0, 0);
@@ -308,14 +308,14 @@ test("HTTP client has a final fallback for null-prototype response bodies", asyn
 
 test("model loader rejects unsupported names before parser imports", async () => {
   const { load_model } = await import(process.env.SINDREJS_TEST_BUILD
-    ? "../dist/utils3d/index.js" : "../src/utils3d/index.ts");
+    ? "../dist/3d/index.js" : "../src/3d/index.ts");
   await assert.rejects(load_model(new ArrayBuffer(0), "model.xyz"), /supported model formats/);
 });
 
 test("3D parser loaders stay lazy in the shared entry", async () => {
   const { readFile } = await import("node:fs/promises");
   const { join } = await import("node:path");
-  const path = process.env.SINDREJS_TEST_BUILD ? "dist/utils3d/algorithms.js" : "src/utils3d/algorithms.ts";
+  const path = process.env.SINDREJS_TEST_BUILD ? "dist/3d/algorithms.js" : "src/3d/algorithms.ts";
   const source = await readFile(join(process.cwd(), path), "utf8");
   assert.doesNotMatch(source, /import\s*\{\s*GLTFLoader/);
   assert.match(source, /import\(["']three\/addons\/loaders\/GLTFLoader\.js["']\)/);
@@ -332,7 +332,7 @@ test("3D exporters stay lazy in the general 3D entry", async () => {
 
 test("model loader returns shared mesh statistics", async () => {
   const { load_model, dispose_object } = await import(process.env.SINDREJS_TEST_BUILD
-    ? "../dist/utils3d/index.js" : "../src/utils3d/index.ts");
+    ? "../dist/3d/index.js" : "../src/3d/index.ts");
   const ply = `ply\nformat ascii 1.0\nelement vertex 3\nproperty float x\nproperty float y\nproperty float z\nelement face 1\nproperty list uchar int vertex_indices\nend_header\n0 0 0\n1 0 0\n0 1 0\n3 0 1 2\n`;
   const loaded = await load_model(new TextEncoder().encode(ply).buffer, "triangle.ply");
   assert.equal(loaded.format, "ply");
@@ -372,7 +372,7 @@ test("3D export can produce a browser download blob", async () => {
 
 test("surface path follows mesh edges and refreshes changed control points", async () => {
   const { get_path_cache, get_mesh_path_data, get_surface_path } = await import(
-    process.env.SINDREJS_TEST_BUILD ? "../dist/utils3d/index.js" : "../src/utils3d/index.ts"
+    process.env.SINDREJS_TEST_BUILD ? "../dist/3d/index.js" : "../src/3d/index.ts"
   );
   const mesh = { faces: Uint32Array.of(0, 1, 2, 0xffffffff),
     verts: Float32Array.of(0, 0, 0, 2, 0, 0, 2, 2, 0), nbFaces: 1, nbVerts: 3 };
@@ -392,7 +392,7 @@ test("surface path follows mesh edges and refreshes changed control points", asy
 
 test("mesh region follows one connected surface and pulling preserves faces", async () => {
   const { get_mesh_topology, get_mesh_region, change_mesh_by_brush } = await import(
-    process.env.SINDREJS_TEST_BUILD ? "../dist/utils3d/index.js" : "../src/utils3d/index.ts"
+    process.env.SINDREJS_TEST_BUILD ? "../dist/3d/index.js" : "../src/3d/index.ts"
   );
   const mesh = { vertices: Float32Array.of(0, 0, 0, 1, 0, 0, 0, 1, 0,
     0, 0, 0.01, 1, 0, 0.01, 0, 1, 0.01),
@@ -414,7 +414,7 @@ test("mesh region follows one connected surface and pulling preserves faces", as
 
 test("smoothing and flattening edit only selected vertices with stable boundaries", async () => {
   const { get_mesh_topology, smooth_mesh_region, flatten_mesh_region } = await import(
-    process.env.SINDREJS_TEST_BUILD ? "../dist/utils3d/index.js" : "../src/utils3d/index.ts"
+    process.env.SINDREJS_TEST_BUILD ? "../dist/3d/index.js" : "../src/3d/index.ts"
   );
   const mesh = { vertices: Float32Array.of(
     0,0,0, 1,0,0, 2,0,0, 0,1,0, 1,1,1, 2,1,0, 0,2,0, 1,2,0, 2,2,0),
@@ -436,7 +436,7 @@ test("smoothing and flattening edit only selected vertices with stable boundarie
 
 test("mesh topology reads mixed triangles and quads without adding a diagonal", async () => {
   const { get_mesh_topology, get_mesh_region } = await import(
-    process.env.SINDREJS_TEST_BUILD ? "../dist/utils3d/index.js" : "../src/utils3d/index.ts"
+    process.env.SINDREJS_TEST_BUILD ? "../dist/3d/index.js" : "../src/3d/index.ts"
   );
   const mesh = { vertices: Float32Array.of(0,0,0, 1,0,0, 1,1,0, 0,1,0, 2,0,0),
     faces: Uint32Array.of(0,1,2,3, 1,4,2,0xffffffff), face_stride: 4 };
@@ -503,7 +503,7 @@ test("Pino logger names components and redacts secrets in files", async () => {
 
 test("unified module loader and 3D formats", async () => {
   const { load_module } = await import(process.env.SINDREJS_TEST_BUILD ? "../dist/index.js" : "../src/index.ts");
-  const threeD = await load_module("utils3d");
+  const threeD = await load_module("3d");
   assert.equal(typeof threeD.get_ply, "function");
   assert.equal((await load_module("ai")).get_node_onnx_runner instanceof Function, true);
   const { mkdtemp, rm } = await import("node:fs/promises");

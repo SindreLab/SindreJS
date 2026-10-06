@@ -9,15 +9,15 @@ type ModuleProbe = { name: string; entry: string; specifier: string; runtime: st
 type ModuleInfo = Omit<ModuleProbe, "specifier"> & { status: "ready" | "optional"; detail?: string; install?: string };
 const moduleProbes: ModuleProbe[] = [
   { name: "general", entry: "sindre/general", specifier: "sindre/general", runtime: "Web / Node / Bun", usage: "HTTP、JSON、日志、文件" },
-  { name: "utils2d", entry: "sindre/utils2d", specifier: "sindre/utils2d", runtime: "Browser", usage: "Canvas 标注" },
-  { name: "utils3d", entry: "sindre/utils3d", specifier: "sindre/utils3d", runtime: "Browser / Node", usage: "模型、路径、网格" },
-  { name: "utilsui", entry: "sindre/utilsui/panel", specifier: "sindre/utilsui/panel", runtime: "React", usage: "后台交互组件" },
+  { name: "2d", entry: "sindre/2d", specifier: "sindre/2d", runtime: "Browser", usage: "Canvas 标注" },
+  { name: "3d", entry: "sindre/3d", specifier: "sindre/3d", runtime: "Browser / Node", usage: "模型、路径、网格" },
+  { name: "ui", entry: "sindre/ui/panel", specifier: "sindre/ui/panel", runtime: "React", usage: "后台交互组件" },
   { name: "ai", entry: "sindre/ai", specifier: "sindre/ai", runtime: "Browser / Node", usage: "按需加载路由" },
   { name: "ai-onnx-web", entry: "sindre/ai/onnx/web", specifier: "sindre/ai/onnx/web", runtime: "Browser", usage: "ONNX Web" },
   { name: "ai-mediapipe", entry: "sindre/ai/mediapipe", specifier: "sindre/ai/mediapipe", runtime: "Browser", usage: "MediaPipe Vision" },
   { name: "ai-tfjs", entry: "sindre/ai/tfjs", specifier: "sindre/ai/tfjs", runtime: "Browser", usage: "TensorFlow.js" },
-  { name: "utilsagent", entry: "sindre/utilsagent/sse", specifier: "sindre/utilsagent/sse", runtime: "Node / Edge", usage: "SSE 传输" },
-  { name: "utilsagent-agent", entry: "sindre/utilsagent", specifier: "sindre/utilsagent", runtime: "Node", usage: "LangChain Agent" },
+  { name: "agent", entry: "sindre/agent/sse", specifier: "sindre/agent/sse", runtime: "Node / Edge", usage: "SSE 传输" },
+  { name: "agent-runtime", entry: "sindre/agent", specifier: "sindre/agent", runtime: "Node", usage: "LangChain Agent" },
 ];
 const adminApiRoutes = ["login", "logout", "overview", "runs", "articles", "scenes", "settings"] as const;
 
@@ -25,7 +25,7 @@ const runtimeImport = new Function("specifier", "return import(specifier)") as (
 const installCommands: Record<string, string> = {
   "sindre/ai/mediapipe": "bun add @mediapipe/tasks-vision",
   "sindre/ai/tfjs": "bun add @tensorflow/tfjs",
-  "sindre/utilsagent": "bun add langchain @langchain/core @langchain/openai zod",
+  "sindre/agent": "bun add langchain @langchain/core @langchain/openai zod",
 };
 
 async function probeModule({ specifier, ...module }: ModuleProbe): Promise<ModuleInfo> {

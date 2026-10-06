@@ -7,9 +7,9 @@
 | `sindre` | `load_module()` 全局惰性加载器、`lazy_module()` 与 `lazy_keyed()` 包装器 |
 | `sindre/general` | 自动读写（含 `.env`）、Axios 请求与传输、Pino 日志、ZIP、加解密、SSE、流式任务生命周期与异步工具；不主动加载 3D/ONNX |
 | `sindre/general/3d` | 显式启用 Three.js 的 GLB/GLTF/PLY/STL/OBJ 读写，避免普通 Webpack 入口扫描 3D 依赖 |
-| `sindre/utils2d` | Canvas 2D 标注几何与绘制 |
-| `sindre/utils3d` | Three.js 模型/场景工具、样条、表面路径与局部塑形 |
-| `sindre/utils3d/react` | React Three Fiber 场景和 Drei 模型、控制器、辅助组件 |
+| `sindre/2d` | Canvas 2D 标注几何与绘制 |
+| `sindre/3d` | Three.js 模型/场景工具、样条、表面路径与局部塑形 |
+| `sindre/3d/react` | React Three Fiber 场景和 Drei 模型、控制器、辅助组件 |
 | `sindre/ai` | AI 聚合入口；前端按单一引擎使用时优先选择下面的明确子入口 |
 | `sindre/ai/mediapipe` | MediaPipe Tasks Vision |
 | `sindre/ai/mediapipe/audio` | MediaPipe Tasks Audio |
@@ -17,21 +17,21 @@
 | `sindre/ai/mediapipe/genai` | MediaPipe Tasks GenAI |
 | `sindre/ai/tfjs` | TensorFlow.js 推理 |
 | `sindre/ai/onnx/web`、`sindre/ai/onnx/node` | ONNX Runtime Web / Node |
-| `sindre/utilsui/react` | shadcn/ui Provider、React 通知与状态组件 |
-| `sindre/utilsui/toast` | Sonner 操作通知 |
-| `sindre/utilsui/progress` | NProgress 顶部进度条与异步任务跟踪 |
-| `sindre/utilsui/video` | Vidstack 统一视频播放器，字幕、封面和流媒体 |
-| `sindre/utilsui/widgets` | 对话框、圆形容错头像、复制按钮与状态 hooks |
-| `sindre/utilsui/dialog` | 复用对话框的确认与输入请求队列 |
-| `sindre/utilsui/canvas` | Canvas/WebGL 容器尺寸、像素比例和指针坐标 |
-| `sindre/utilsui/panel` | 桌面侧栏与窄屏对话框切换 |
-| `sindre/utilsui/list` | 分页请求、无限滚动与分页控件 |
-| `sindre/utilsui/markdown` | Tailwind Markdown、代码块与空状态组件 |
-| `sindre/utilsui/markdown/lite` | 不依赖 Markdown 生态的轻量预览，适合后台和日志 |
-| `sindre/utilsui/dnd` | dnd-kit 可排序列表和底层拖放 API |
-| `sindre/utilsui/swiper` | Swiper React 轮播、导航、分页与响应式布局 |
-| `sindre/utilsagent` | LangChain 消息、多模态 Agent、流式与 SSE |
-| `sindre/utilsagent/sse` | 不依赖 LangChain 的 SSE 响应封装 |
+| `sindre/ui/react` | shadcn/ui Provider、React 通知与状态组件 |
+| `sindre/ui/toast` | Sonner 操作通知 |
+| `sindre/ui/progress` | NProgress 顶部进度条与异步任务跟踪 |
+| `sindre/ui/video` | Vidstack 统一视频播放器，字幕、封面和流媒体 |
+| `sindre/ui/widgets` | 对话框、圆形容错头像、复制按钮与状态 hooks |
+| `sindre/ui/dialog` | 复用对话框的确认与输入请求队列 |
+| `sindre/ui/canvas` | Canvas/WebGL 容器尺寸、像素比例和指针坐标 |
+| `sindre/ui/panel` | 桌面侧栏与窄屏对话框切换 |
+| `sindre/ui/list` | 分页请求、无限滚动与分页控件 |
+| `sindre/ui/markdown` | Tailwind Markdown、代码块与空状态组件 |
+| `sindre/ui/markdown/lite` | 不依赖 Markdown 生态的轻量预览，适合后台和日志 |
+| `sindre/ui/dnd` | dnd-kit 可排序列表和底层拖放 API |
+| `sindre/ui/swiper` | Swiper React 轮播、导航、分页与响应式布局 |
+| `sindre/agent` | LangChain 消息、多模态 Agent、流式与 SSE |
+| `sindre/agent/sse` | 不依赖 LangChain 的 SSE 响应封装 |
 
 先读 [docs/README.md](docs/README.md) 了解目录分工、运行环境和限制。安装并检查：
 
@@ -47,7 +47,7 @@ bun run build
 
 当前最小安装有 6 个运行时直接依赖：`axios`、`clsx`、`fflate`、`pino`、`pino-roll`、`tailwind-merge`。React、Lucide、Three.js、Sonner、Vidstack、AI 引擎等是可选 peer dependency，只安装实际使用的入口。例如使用常规 React UI 组件安装 `lucide-react`，使用 3D 入口安装 `three`，浏览器 ONNX 安装 `onnxruntime-web`。
 
-前端项目请优先直接导入明确入口，例如 `sindre/general`、`sindre/general/3d`、`sindre/ai/onnx/web` 或 `sindre/utilsui/panel`；`sindre/ai` 是聚合 API，适合需要多个 AI 后端的应用，不应作为普通单引擎页面的默认入口。
+前端项目请优先直接导入明确入口，例如 `sindre/general`、`sindre/general/3d`、`sindre/ai/onnx/web` 或 `sindre/ui/panel`；`sindre/ai` 是聚合 API，适合需要多个 AI 后端的应用，不应作为普通单引擎页面的默认入口。
 
 安装：
 
@@ -57,6 +57,6 @@ npm install sindre
 
 ```ts
 import { load_module } from "sindre";
-const { get_canvas_point } = await load_module("utils2d");
+const { get_canvas_point } = await load_module("2d");
 const { get_face_detector } = await load_module("ai");
 ```

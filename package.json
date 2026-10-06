@@ -30,17 +30,17 @@
       "types": "./dist/general/io3d.d.ts",
       "default": "./dist/general/io3d.js"
     },
-    "./utils2d": {
-      "types": "./dist/utils2d/index.d.ts",
-      "default": "./dist/utils2d/index.js"
+    "./2d": {
+      "types": "./dist/2d/index.d.ts",
+      "default": "./dist/2d/index.js"
     },
-    "./utils3d": {
-      "types": "./dist/utils3d/index.d.ts",
-      "default": "./dist/utils3d/index.js"
+    "./3d": {
+      "types": "./dist/3d/index.d.ts",
+      "default": "./dist/3d/index.js"
     },
-    "./utils3d/react": {
-      "types": "./dist/utils3d/react.d.ts",
-      "default": "./dist/utils3d/react.js"
+    "./3d/react": {
+      "types": "./dist/3d/react.d.ts",
+      "default": "./dist/3d/react.js"
     },
     "./ai": {
       "types": "./dist/ai/index.d.ts",
@@ -74,71 +74,71 @@
       "types": "./dist/ai/onnx/node.d.ts",
       "default": "./dist/ai/onnx/node.js"
     },
-    "./utilsui/react": {
-      "types": "./dist/utilsui/react.d.ts",
-      "default": "./dist/utilsui/react.js"
+    "./ui/react": {
+      "types": "./dist/ui/react.d.ts",
+      "default": "./dist/ui/react.js"
     },
-    "./utilsui/toast": {
-      "types": "./dist/utilsui/toast/index.d.ts",
-      "default": "./dist/utilsui/toast/index.js"
+    "./ui/toast": {
+      "types": "./dist/ui/toast/index.d.ts",
+      "default": "./dist/ui/toast/index.js"
     },
-    "./utilsui/progress": {
-      "types": "./dist/utilsui/progress/index.d.ts",
-      "default": "./dist/utilsui/progress/index.js"
+    "./ui/progress": {
+      "types": "./dist/ui/progress/index.d.ts",
+      "default": "./dist/ui/progress/index.js"
     },
-    "./utilsui/video": {
-      "types": "./dist/utilsui/video/index.d.ts",
-      "default": "./dist/utilsui/video/index.js"
+    "./ui/video": {
+      "types": "./dist/ui/video/index.d.ts",
+      "default": "./dist/ui/video/index.js"
     },
-    "./utilsui/widgets": {
-      "types": "./dist/utilsui/widgets/index.d.ts",
-      "default": "./dist/utilsui/widgets/index.js"
+    "./ui/widgets": {
+      "types": "./dist/ui/widgets/index.d.ts",
+      "default": "./dist/ui/widgets/index.js"
     },
-    "./utilsui/dialog": {
-      "types": "./dist/utilsui/dialog/index.d.ts",
-      "default": "./dist/utilsui/dialog/index.js"
+    "./ui/dialog": {
+      "types": "./dist/ui/dialog/index.d.ts",
+      "default": "./dist/ui/dialog/index.js"
     },
-    "./utilsui/canvas": {
-      "types": "./dist/utilsui/canvas/index.d.ts",
-      "default": "./dist/utilsui/canvas/index.js"
+    "./ui/canvas": {
+      "types": "./dist/ui/canvas/index.d.ts",
+      "default": "./dist/ui/canvas/index.js"
     },
-    "./utilsui/panel": {
-      "types": "./dist/utilsui/panel/index.d.ts",
-      "default": "./dist/utilsui/panel/index.js"
+    "./ui/panel": {
+      "types": "./dist/ui/panel/index.d.ts",
+      "default": "./dist/ui/panel/index.js"
     },
-    "./utilsui/list": {
-      "types": "./dist/utilsui/list/index.d.ts",
-      "default": "./dist/utilsui/list/index.js"
+    "./ui/list": {
+      "types": "./dist/ui/list/index.d.ts",
+      "default": "./dist/ui/list/index.js"
     },
-    "./utilsui/markdown": {
-      "types": "./dist/utilsui/markdown.d.ts",
-      "default": "./dist/utilsui/markdown.js"
+    "./ui/markdown": {
+      "types": "./dist/ui/markdown.d.ts",
+      "default": "./dist/ui/markdown.js"
     },
-    "./utilsui/markdown/lite": {
-      "types": "./dist/utilsui/markdown/lite.d.ts",
-      "default": "./dist/utilsui/markdown/lite.js"
+    "./ui/markdown/lite": {
+      "types": "./dist/ui/markdown/lite.d.ts",
+      "default": "./dist/ui/markdown/lite.js"
     },
-    "./utilsui/dnd": {
-      "types": "./dist/utilsui/dnd/index.d.ts",
-      "default": "./dist/utilsui/dnd/index.js"
+    "./ui/dnd": {
+      "types": "./dist/ui/dnd/index.d.ts",
+      "default": "./dist/ui/dnd/index.js"
     },
-    "./utilsui/swiper": {
-      "types": "./dist/utilsui/swiper/index.d.ts",
-      "default": "./dist/utilsui/swiper/index.js"
+    "./ui/swiper": {
+      "types": "./dist/ui/swiper/index.d.ts",
+      "default": "./dist/ui/swiper/index.js"
     },
-    "./utilsagent": {
-      "types": "./dist/utilsagent/index.d.ts",
-      "default": "./dist/utilsagent/index.js"
+    "./agent": {
+      "types": "./dist/agent/index.d.ts",
+      "default": "./dist/agent/index.js"
     },
-    "./utilsagent/sse": {
-      "types": "./dist/utilsagent/sse.d.ts",
-      "default": "./dist/utilsagent/sse.js"
+    "./agent/sse": {
+      "types": "./dist/agent/sse.d.ts",
+      "default": "./dist/agent/sse.js"
     }
   },
   "scripts": {
     "build": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && bunx tsc -p tsconfig.build.json",
     "check": "bunx tsc --noEmit",
-    "check:isolated": "bunx tsc --noEmit --target ES2022 --module NodeNext --moduleResolution NodeNext --types node --skipLibCheck tests/fixtures/isolated-consumer.ts",
+    "check:isolated": "bunx tsc --noEmit -p tests/fixtures/tsconfig.json",
     "test": "bun test",
     "test:node": "bun run build && node -e \"process.env.SINDREJS_TEST_BUILD='1'; Promise.all([import('./tests/core.test.mjs'), import('./tests/adapters.test.mjs')])\""
   },

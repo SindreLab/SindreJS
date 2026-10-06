@@ -2,7 +2,7 @@ import { afterAll, expect, test } from "bun:test";
 import { AIMessage, HumanMessage } from "@langchain/core/messages";
 import {
   get_agent_sse, get_openai_compatible_agent, get_image_block, get_text_block, get_user_message,
-} from "../src/utilsagent/index.ts";
+} from "../src/agent/index.ts";
 import { read_sse_stream } from "../src/general/index.ts";
 
 let request: Record<string, unknown> | undefined;

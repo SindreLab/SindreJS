@@ -2,9 +2,9 @@
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Activity, ArrowRight, CheckCircle2, CircleDot, Database, Gauge, Layers3, RefreshCw, Server, Terminal, XCircle } from "lucide-react";
-import { AdaptivePanel } from "sindre/utilsui/panel";
-import { AsyncStatus, PageHeader } from "sindre/utilsui/react";
-import { PaginationControls, usePageLoader, type PageResult } from "sindre/utilsui/list";
+import { AdaptivePanel } from "sindre/ui/panel";
+import { AsyncStatus, PageHeader } from "sindre/ui/react";
+import { PaginationControls, usePageLoader, type PageResult } from "sindre/ui/list";
 import { AdminTopbar } from "./admin-topbar";
 import { admin_api as api, admin_error_message } from "../lib/admin-client";
 
@@ -18,9 +18,9 @@ export function AdminDashboard() {
   const [overview, setOverview] = useState<Overview | null>(null);
   const [overviewError, setOverviewError] = useState<string | null>(null);
   const [panelOpen, setPanelOpen] = useState(false);
-  const [notice, setNotice] = useState("后台使用 SindreJS general + utilsui 驱动");
+  const [notice, setNotice] = useState("后台使用 SindreJS general + ui 驱动");
   const [checking, setChecking] = useState(false);
-  const [source, setSource] = useState('{"module":"utils3d","ready":true}');
+  const [source, setSource] = useState('{"module":"3d","ready":true}');
   const runs = usePageLoader<Run>({
     pageSize: 5,
     loadPage: (page, pageSize, signal) => api.get<RunPage>("/api/admin/runs", { params: { page, pageSize }, signal }),

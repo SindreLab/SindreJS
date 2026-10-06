@@ -22,18 +22,18 @@ const modules = [
     href: "general",
   },
   {
-    name: "utils2d",
+    name: "2d",
     label: "图像与画布",
     detail: "Canvas 绘制、标注与图像几何。",
     icon: ImageIcon,
-    href: "utils2d",
+    href: "2d",
   },
   {
-    name: "utils3d",
+    name: "3d",
     label: "三维场景",
     detail: "模型、样条、路径与局部塑形。",
     icon: Layers3,
-    href: "utils3d",
+    href: "3d",
   },
   {
     name: "ai",
@@ -43,18 +43,18 @@ const modules = [
     href: "https://github.com/SindreYang/SindreJS/blob/main/docs/ai.md",
   },
   {
-    name: "utilsui",
+    name: "ui",
     label: "React 组件",
     detail: "交互、状态、媒体与内容组件。",
     icon: LayoutGrid,
-    href: "utilsui",
+    href: "ui",
   },
   {
-    name: "utilsagent",
+    name: "agent",
     label: "智能体",
     detail: "消息、多模态与流式输出。",
     icon: Workflow,
-    href: "utilsagent",
+    href: "agent",
   },
 ] as const;
 

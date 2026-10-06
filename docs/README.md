@@ -5,11 +5,11 @@
 | 目录 | 职责 | 详细文档 |
 | --- | --- | --- |
 | `src/general` | 跨运行时读写、Axios HTTP、Pino 日志与文件适配器 | [general.md](modules/general.md) |
-| `src/utils2d` | 原生 Canvas 2D 几何、标注绘制 | [utils2d.md](modules/utils2d.md) |
-| `src/utils3d` | Three.js 加载、场景操作、局部网格编辑、清理 | [utils3d.md](modules/utils3d.md) |
+| `src/2d` | 原生 Canvas 2D 几何、标注绘制 | [2d.md](modules/2d.md) |
+| `src/3d` | Three.js 加载、场景操作、局部网格编辑、清理 | [3d.md](modules/3d.md) |
 | `src/ai` | MediaPipe、TF.js、ONNX 统一惰性入口及独立后端 | [ai.md](ai.md) |
-| `src/utilsagent` | LangChain 消息、多模态 Agent 与 SSE 输出 | [utilsagent.md](modules/utilsagent.md) |
-| `src/utilsui` | shadcn/ui + Tailwind 宿主组件适配与 Markdown | [utilsui.md](modules/utilsui.md) |
+| `src/agent` | LangChain 消息、多模态 Agent 与 SSE 输出 | [agent.md](modules/agent.md) |
+| `src/ui` | shadcn/ui + Tailwind 宿主组件适配与 Markdown | [ui.md](modules/ui.md) |
 
 [architecture.md](architecture.md) 说明依赖与调用方式；[development.md](guides/development.md) 说明验证和发布门槛；[roadmap.md](guides/roadmap.md) 列出首版与后续范围。
 常见调用参见 [examples.md](guides/examples.md)。每个目录最多 5 个直接文件；模块文档置于 `modules`，开发指南置于 `guides`。

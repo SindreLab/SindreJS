@@ -8,9 +8,9 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 const built = !!process.env.SINDREJS_TEST_BUILD;
 const { load, save } = await import(built ? "../dist/general/index.js" : "../src/general/index.ts");
-const { set_camera_to_object, dispose_object } = await import(built ? "../dist/utils3d/index.js" : "../src/utils3d/index.ts");
-const { AsyncStatus } = await import(built ? "../dist/utilsui/react.js" : "../src/utilsui/react.tsx");
-const { ToastHost } = await import(built ? "../dist/utilsui/toast/index.js" : "../src/utilsui/toast/index.tsx");
+const { set_camera_to_object, dispose_object } = await import(built ? "../dist/3d/index.js" : "../src/3d/index.ts");
+const { AsyncStatus } = await import(built ? "../dist/ui/react.js" : "../src/ui/react.tsx");
+const { ToastHost } = await import(built ? "../dist/ui/toast/index.js" : "../src/ui/toast/index.tsx");
 
 test("unified local file API preserves JSON and text", async () => {
   const dir = await mkdtemp(join(tmpdir(), "sindrejs-"));

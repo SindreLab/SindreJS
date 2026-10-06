@@ -2,7 +2,7 @@
 
 这个示例不需要 LangChain 或模型服务，使用一个假的 Agent 事件流展示完整链路：
 
-- 服务端用 `sindre/utilsagent/sse` 把异步事件转换成标准 SSE `Response`。
+- 服务端用 `sindre/agent/sse` 把异步事件转换成标准 SSE `Response`。
 - 浏览器端用 `sindre/general` 的 `read_sse_stream` 逐条读取事件。
 - `AbortController` 可以随时取消读取。
 

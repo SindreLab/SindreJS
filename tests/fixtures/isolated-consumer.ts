@@ -1,5 +1,5 @@
 import { create_keyed_queue, get_http_client, load } from "sindre/general";
-import { get_agent_sse } from "sindre/utilsagent/sse";
+import { get_agent_sse } from "sindre/agent/sse";
 import { to_slug } from "sindre/general";
 
 export async function isolatedConsumerSmoke(path: string) {

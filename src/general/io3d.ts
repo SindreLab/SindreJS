@@ -1,5 +1,5 @@
 import { Object3D, BufferGeometry, Mesh } from "three";
-import { get_gltf, get_obj, get_ply, get_stl } from "../utils3d/algorithms.js";
+import { get_gltf, get_obj, get_ply, get_stl } from "../3d/algorithms.js";
 import { load as load_bytes, save as save_bytes, type LoadOptions, type LoadSource, type SaveDestination } from "./io.js";
 
 function extension(name: string): string {

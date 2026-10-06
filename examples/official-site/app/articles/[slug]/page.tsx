@@ -1,4 +1,4 @@
-import { MarkdownView } from "sindre/utilsui/markdown/lite";
+import { MarkdownView } from "sindre/ui/markdown/lite";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { load_optional } from "../../lib/storage-errors";
