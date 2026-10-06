@@ -1,6 +1,6 @@
 # SindreJS 官网示例
 
-一个可本地运行的 Next.js 全栈示例。页面介绍 SindreJS 模块，在线演示通过 `get_http_client` 请求 `/api/inspect`；Route Handler 使用 `safe_parse_json` 解析 JSON，并由 `get_logger` 记录非敏感元数据。演示无需 API 密钥或外部服务。
+一个可本地运行的 Bun + React + Next.js 全栈示例。页面介绍 SindreJS 模块，在线演示通过 `get_http_client` 请求 `/api/inspect`；后台工作台通过 `general`、`utilsui` 的真实 API 和组件管理模块状态、JSON 校验、运行记录、文章与 3D 路径。后台使用签名 Cookie 登录，文章、运行记录和 3D 场景使用 `general.load/save` 写入 `SINDREJS_DATA_DIR` 指定的目录，未配置时使用系统临时目录。演示无需 API 密钥或外部服务。
 
 ## 运行
 
@@ -10,11 +10,17 @@
 bun install
 bun run build
 cd examples/official-site
-npm install
-npm run dev
+bun install
+bun run dev -- --port 5000
 ```
 
-打开 <http://localhost:3000>。也可以在仓库根目录用 `npx tsc -p tsconfig.build.json` 构建库，然后运行示例。由于 `sindrejs` 使用本地 `file:../..` 依赖，每次改动库源码后都需要重新构建库并重启开发服务器。
+打开 <http://localhost:5000>，后台地址为 <http://localhost:5000/admin>，开发环境默认账号为 `admin / sindrejs-dev`。生产环境不会接受默认配置，必须同时设置 `SINDREJS_ADMIN_PASSWORD` 和独立的 `SINDREJS_ADMIN_SECRET`；登录失败过多时会按来源临时限流。也可以在仓库根目录用 `bun run build` 构建库，然后运行示例。由于 `sindrejs` 使用本地 `file:../..` 依赖，每次改动库源码后都需要重新构建库并重启开发服务器。
+
+生产部署建议设置 `SINDREJS_DATA_DIR` 为持久化目录，例如 `./.data` 或独立数据卷；后台设置页会显示当前实际目录。若部署在可信反向代理后并希望按真实来源地址限流，再设置 `SINDREJS_TRUST_PROXY=1`；默认不信任客户端提交的转发请求头。
+
+设置页的备份包含文章、运行记录和 3D 场景，不包含认证配置；导入前会完整校验格式，导入会覆盖备份中提供的数据集合，不做增量合并。
+
+后台 API 会在解析前限制请求体：文章最多 1 MB、3D 场景最多 64 KB；文章总数最多 1,000 篇，场景 ID 由服务端保留，客户端不能修改。
 
 ## 目录
 
@@ -23,6 +29,14 @@ npm run dev
 | `app/page.tsx` | 官网首屏、模块列表、页脚 |
 | `app/components/playground.tsx` | 可交互的 API 演示 |
 | `app/api/inspect/route.ts` | 服务端 JSON 解析接口 |
+| `app/admin/page.tsx` | 后台工作台页面 |
+| `app/admin/login/page.tsx` | 后台登录 |
+| `app/admin/articles/page.tsx` | Markdown 文章编辑与预览 |
+| `app/admin/3d/page.tsx` | utils3d 曲线、表面路径、控制点编辑与模型导入工作台 |
+| `app/admin/settings/page.tsx` | 登录配置、本地持久化状态与数据备份 |
+| `app/api/admin/` | 登录、概览、运行记录、文章、3D 场景、设置与备份 API |
+| `app/articles/` | 已发布文章列表与详情 |
+| `app/components/admin-dashboard.tsx` | 复用 SindreJS UI、请求、分页组件的后台界面 |
 | `app/globals.css` | 布局、颜色与响应式样式 |
 
 `POST /api/inspect` 接受 `{ "source": "{\"name\":\"SindreJS\"}" }`，成功返回 `success: true`、`data`、`meta`；输入不合法时返回 `success: false`、`error` 与 400/422 状态。输入限制为 20,000 个字符。示例接口不提供认证或持久化；如用于公开服务，请按实际部署环境配置访问控制和限流。

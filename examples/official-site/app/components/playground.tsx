@@ -128,6 +128,7 @@ export function Playground() {
             <textarea
               id="json-source"
               value={source}
+              maxLength={20000}
               onChange={(event) => setSource(event.target.value)}
               spellCheck={false}
               aria-describedby="sample-help"

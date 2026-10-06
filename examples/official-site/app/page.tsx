@@ -40,7 +40,7 @@ const modules = [
     label: "模型接入",
     detail: "MediaPipe、TensorFlow.js 与 ONNX。",
     icon: Sparkles,
-    href: "../ai",
+    href: "https://github.com/SindreYang/SindreJS/blob/main/docs/ai.md",
   },
   {
     name: "utilsui",
@@ -74,6 +74,8 @@ export default function Home() {
           <div className="nav-links">
             <a href="#modules">模块</a>
             <a href="#playground">在线演示</a>
+            <a href="/admin">后台工作台</a>
+            <a href="/articles">文章</a>
             <a
               href="https://github.com/SindreYang/SindreJS/tree/main/docs"
               target="_blank"
@@ -217,7 +219,7 @@ export default function Home() {
                   <a
                     className="module-item"
                     key={module.name}
-                    href={`https://github.com/SindreYang/SindreJS/blob/main/docs/modules/${module.href}.md`}
+                    href={module.href.startsWith("https://") ? module.href : `https://github.com/SindreYang/SindreJS/blob/main/docs/modules/${module.href}.md`}
                     target="_blank"
                     rel="noreferrer"
                   >

@@ -2,7 +2,7 @@ import {
   Box3, PerspectiveCamera, Raycaster, Vector2, Vector3,
   type BufferGeometry, type Material, type Mesh, type Object3D, type Texture,
 } from "three";
-import { GLTFLoader, type GLTF } from "three/addons/loaders/GLTFLoader.js";
+import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 
 export async function get_ply(data: ArrayBuffer): Promise<BufferGeometry> {
   const { PLYLoader } = await import("three/addons/loaders/PLYLoader.js");
@@ -21,6 +21,7 @@ export async function get_obj(text: string): Promise<Object3D> {
 
 /** Preserve the full glTF result, including animation, material, and scene hierarchy. */
 export async function get_gltf(source: string | ArrayBuffer, resourcePath = ""): Promise<GLTF> {
+  const { GLTFLoader } = await import("three/addons/loaders/GLTFLoader.js");
   const loader = new GLTFLoader();
   return withProgressEvent(() => typeof source === "string" ? loader.loadAsync(source)
     : loader.parseAsync(source, resourcePath));
@@ -118,23 +119,28 @@ export function dispose_object(object: Object3D, { textures = false } = {}): voi
   const geometries = new Set<BufferGeometry>();
   const materials = new Set<Material>();
   const maps = new Set<Texture>();
+  const visited = new Set<object>();
   object.traverse((item) => {
     const mesh = item as Mesh;
     if (mesh.geometry) geometries.add(mesh.geometry);
     if (mesh.material) {
       for (const material of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
         materials.add(material);
-        if (textures) {
-          for (const value of Object.values(material)) {
-            if (value && typeof value === "object" && (value as Texture).isTexture) maps.add(value as Texture);
-          }
-        }
+        if (textures) collect_textures(material, maps, visited);
       }
     }
   });
   for (const geometry of geometries) geometry.dispose();
   for (const material of materials) material.dispose();
   for (const map of maps) map.dispose();
+}
+
+function collect_textures(value: unknown, maps: Set<Texture>, visited: Set<object>): void {
+  if (!value || typeof value !== "object") return;
+  if ((value as Texture).isTexture) { maps.add(value as Texture); return; }
+  if (visited.has(value)) return;
+  visited.add(value);
+  for (const nested of Array.isArray(value) ? value : Object.values(value)) collect_textures(nested, maps, visited);
 }
 
 /** Local-space positions and indexed triangles, or SculptGL-style padded quads. */

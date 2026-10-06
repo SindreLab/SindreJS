@@ -4,7 +4,8 @@
 import { load, get_http_client, read_sse_stream } from "sindrejs/general";
 import { get_image_point, show_annotation } from "sindrejs/utils2d";
 import { set_camera_to_object } from "sindrejs/utils3d";
-import { get_face_landmarker, get_web_onnx_runner } from "sindrejs/ai";
+import { get_face_landmarker } from "sindrejs/ai/mediapipe";
+import { get_web_onnx_runner } from "sindrejs/ai/onnx/web";
 
 const settings = await load<Settings>("settings.json");
 const http = get_http_client({ baseURL: "https://example.com/api/" });
@@ -13,7 +14,8 @@ const result = await http.get<Result>("items");
 const point = get_image_point({ x: 80, y: 50 }, { scale: 2, offsetX: 10, offsetY: 10 });
 show_annotation(ctx, { kind: "keypoint", ...point }, { scale: 2, offsetX: 10, offsetY: 10 });
 
-const gltf = await load("/model.glb");
+import { load as load3d } from "sindrejs/general/3d";
+const gltf = await load3d("/model.glb");
 scene.add(gltf.scene);
 set_camera_to_object(camera, gltf.scene);
 

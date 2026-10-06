@@ -1,20 +1,15 @@
-import { get_logger, safe_parse_json } from "sindrejs/general";
+import { get_logger, read_json_request, safe_parse_json } from "sindrejs/general";
 
 export const runtime = "nodejs";
 
 const logger = get_logger("official-site-api", { level: "info" });
 const MAX_INPUT = 20_000;
+const MAX_REQUEST_BYTES = 100_000;
 
 export async function POST(request: Request) {
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return Response.json(
-      { success: false, error: "请求体必须是 JSON。" },
-      { status: 400 },
-    );
-  }
+  const parsedRequest = await read_json_request<unknown>(request, { maxBytes: MAX_REQUEST_BYTES });
+  if (!parsedRequest.ok) return Response.json({ success: false, error: parsedRequest.error }, { status: parsedRequest.status });
+  const body = parsedRequest.value;
 
   const source =
     typeof body === "object" && body !== null && "source" in body

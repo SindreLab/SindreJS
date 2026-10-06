@@ -6,9 +6,9 @@ const language = lazy_module(() => import("./mediapipe_text.js"));
 const genai = lazy_module(() => import("./mediapipe_genai.js"));
 const tfjs = lazy_module(() => import("./tfjs/index.js"));
 const onnx_web = lazy_module(() => import("./onnx/web.js"));
-// Keep native bindings outside browser bundler traversal; Node resolves this URL at call time.
-const nodeOnnxPath = "./onnx/node.js";
-const onnx_node = lazy_module(() => import(nodeOnnxPath) as Promise<typeof import("./onnx/node.js")>);
+// Keep native bindings outside browser bundler traversal. Node resolves this
+// package-relative module only when the Node-specific helper is called.
+const onnx_node = lazy_module(() => import(/* webpackIgnore: true */ "./onnx/node.js") as Promise<typeof import("./onnx/node.js")>);
 export const get_face_detector: typeof import("./mediapipe.js").get_face_detector = async (...args) => (await vision()).get_face_detector(...args);
 export const get_face_landmarker: typeof import("./mediapipe.js").get_face_landmarker = async (...args) => (await vision()).get_face_landmarker(...args);
 export const get_gesture_recognizer: typeof import("./mediapipe.js").get_gesture_recognizer = async (...args) => (await vision()).get_gesture_recognizer(...args);

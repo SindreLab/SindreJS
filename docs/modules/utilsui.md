@@ -2,7 +2,9 @@
 
 `dialog/index.tsx` 提供按顺序处理确认和输入请求的 `DialogProvider/useDialog`，复用 `widgets` 中的 `DialogBox`。
 
-React UI 以宿主应用安装的 **shadcn/ui + Tailwind CSS 4** 为核心：`react.tsx` 导出异步状态、`PageHeader` 与 `SindreUIProvider`；`toast/index.tsx` 导出 Sonner toast；`progress/index.tsx` 导出 NProgress 顶部进度条；`video/index.tsx` 导出 Vidstack 视频播放器；`widgets/index.tsx` 导出通用对话框、头像、复制按钮、状态 hooks；`list/index.tsx` 导出分页请求和无限滚动；`markdown.tsx` 导出 Markdown、代码块、空状态。`page_header.tsx` 是标题布局，`shadcn.tsx` 提供组件映射，`styles.ts` 提供 `cn()`。按钮图标从 `lucide-react` 按需导入。项目不复制宿主的 shadcn 源码或全局主题。
+React UI 以宿主应用安装的 **shadcn/ui + Tailwind CSS 4** 为核心：`react.tsx` 导出异步状态、`PageHeader`、`SindreUIProvider`、`use_beforeunload`、`use_navigation_guard` 与组合用的 `use_unsaved_changes_guard`；`toast/index.tsx` 导出 Sonner toast；`progress/index.tsx` 导出 NProgress 顶部进度条；`video/index.tsx` 导出 Vidstack 视频播放器；`widgets/index.tsx` 导出通用对话框、头像、复制按钮、状态 hooks；`list/index.tsx` 导出分页请求和无限滚动；`markdown.tsx` 导出 Markdown、代码块、空状态。`page_header.tsx` 是标题布局，`shadcn.tsx` 提供组件映射，`styles.ts` 提供 `cn()`。按钮图标从 `lucide-react` 按需导入。项目不复制宿主的 shadcn 源码或全局主题。
+
+后台和轻量编辑器可以使用 `sindrejs/utilsui/markdown/lite`。它不解析 `react-markdown`、GFM 或原始 HTML，只提供标题、段落、列表、行内代码、加粗和 fenced code block，因此不会把完整 Markdown 生态带进只需要简单预览的应用。
 
 ```tsx
 import { MarkdownView } from "sindrejs/utilsui/markdown";
@@ -142,7 +144,7 @@ function Tools() {
 }
 ```
 
-两个入口只依赖 React 和现有可选 UI peer，Tailwind 必须扫描 `dist/utilsui`；断点用于显示方式，不用屏幕宽度推断设备类型。画布组件不自动解释图像缩放或 3D 射线，图像坐标继续用 `utils2d/get_image_point`，3D 点选继续用 `utils3d/get_picked_object`。
+两个入口只依赖 React 和现有可选 UI peer。组件的显示/隐藏由自身状态直接保证；如果希望获得默认间距、边框和颜色，还应让 Tailwind 扫描 `dist/utilsui`。断点用于显示方式，不用屏幕宽度推断设备类型。画布组件不自动解释图像缩放或 3D 射线，图像坐标继续用 `utils2d/get_image_point`，3D 点选继续用 `utils3d/get_picked_object`。
 
 ## 通用组件和加载
 

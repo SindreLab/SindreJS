@@ -2,3 +2,5 @@ export { debounce, throttle, copy_text, get_network_status, subscribe_network_st
 export type { TimedFunction, NetworkStatus, SystemStatus } from "./algorithms.js";
 export { get_stream_lifecycle } from "./stream.js";
 export type { StreamPhase, StreamLifecycleOptions } from "./stream.js";
+export { create_safe_storage } from "./storage.js";
+export type { SafeStorage, StorageArea } from "./storage.js";
