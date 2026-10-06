@@ -14,7 +14,7 @@ bun install
 bun run dev -- --port 5000
 ```
 
-打开 <http://localhost:5000>，后台地址为 <http://localhost:5000/admin>，开发环境默认账号为 `admin / sindrejs-dev`。生产环境不会接受默认配置，必须同时设置 `SINDREJS_ADMIN_PASSWORD` 和独立的 `SINDREJS_ADMIN_SECRET`；登录失败过多时会按来源临时限流。也可以在仓库根目录用 `bun run build` 构建库，然后运行示例。由于 `sindrejs` 使用本地 `file:../..` 依赖，每次改动库源码后都需要重新构建库并重启开发服务器。
+打开 <http://localhost:5000>，后台地址为 <http://localhost:5000/admin>，开发环境默认账号为 `admin / sindrejs-dev`。生产环境不会接受默认配置，必须同时设置 `SINDREJS_ADMIN_PASSWORD` 和独立的 `SINDREJS_ADMIN_SECRET`；登录失败过多时会按来源临时限流。也可以在仓库根目录用 `bun run build` 构建库，然后运行示例。由于 `sindre` 使用本地 `file:../..` 依赖，每次改动库源码后都需要重新构建库并重启开发服务器。
 
 生产部署建议设置 `SINDREJS_DATA_DIR` 为持久化目录，例如 `./.data` 或独立数据卷；后台设置页会显示当前实际目录。若部署在可信反向代理后并希望按真实来源地址限流，再设置 `SINDREJS_TRUST_PROXY=1`；默认不信任客户端提交的转发请求头。
 

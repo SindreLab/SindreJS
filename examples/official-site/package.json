@@ -19,7 +19,7 @@
     "pino-roll": "^4.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "sindrejs": "file:../..",
+    "sindre": "file:../..",
     "tailwind-merge": "^3.7.0",
     "three": "^0.180.0"
   },

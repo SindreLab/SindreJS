@@ -2,9 +2,9 @@
 
 基于 Three.js 封装常用流程：GLB/GLTF、PLY、STL、OBJ 加载、自动居中及相机适配、屏幕射线拾取、对象与材质/贴图资源释放。实现放在 `algorithms.ts` 与 `model.ts`，`index.ts` 统一导出。公开命名：`load_model`、`get_gltf/get_ply/get_stl/get_obj`、`set_camera_to_object`、`get_picked_object`、`dispose_object`。依赖 `three` 由使用者安装。
 
-浏览器文件导入时可直接调用 `load_model(await file.arrayBuffer(), file.name)`；它统一识别扩展名，返回 `{ object, format, meshes, vertices }`，返回的对象可交给 `dispose_object`。底层 `get_*` 入口仍保留，适合需要原始 `GLTF` 或 `BufferGeometry` 的场景。解析器只在显式使用时加载，不应从 `sindrejs/general` 普通入口间接引入。
+浏览器文件导入时可直接调用 `load_model(await file.arrayBuffer(), file.name)`；它统一识别扩展名，返回 `{ object, format, meshes, vertices }`，返回的对象可交给 `dispose_object`。底层 `get_*` 入口仍保留，适合需要原始 `GLTF` 或 `BufferGeometry` 的场景。解析器只在显式使用时加载，不应从 `sindre/general` 普通入口间接引入。
 
-React 应用可以按需安装 `react@19`、`three`、`@react-three/fiber@9`、`@react-three/drei@10`，从 `sindrejs/utils3d/react` 导入 `Scene3D`、`Model3D` 和 `preload_model`。该入口还导出 Canvas、OrbitControls、Grid、Center、Bounds、Environment、Html、相机 Gizmo 和 R3F hooks，便于组合自定义场景；hooks 只能在 Canvas 内调用。模型组件支持 `.glb/.gltf`，PLY/STL/OBJ 继续由 `sindrejs/utils3d` 或通用 `load` 处理。
+React 应用可以按需安装 `react@19`、`three`、`@react-three/fiber@9`、`@react-three/drei@10`，从 `sindre/utils3d/react` 导入 `Scene3D`、`Model3D` 和 `preload_model`。该入口还导出 Canvas、OrbitControls、Grid、Center、Bounds、Environment、Html、相机 Gizmo 和 R3F hooks，便于组合自定义场景；hooks 只能在 Canvas 内调用。模型组件支持 `.glb/.gltf`，PLY/STL/OBJ 继续由 `sindre/utils3d` 或通用 `load` 处理。
 
 ## 样条与网格表面路径
 
@@ -12,7 +12,7 @@ React 应用可以按需安装 `react@19`、`three`、`@react-three/fiber@9`、`
 
 ```ts
 import { get_catmull_rom_points, get_curve_insert_index,
-  get_path_cache, get_surface_path } from "sindrejs/utils3d";
+  get_path_cache, get_surface_path } from "sindre/utils3d";
 
 const controls: [number, number, number][] = [[0, 0, 0], [1, 0, 0], [1, 1, 0]];
 const samples = get_catmull_rom_points(controls, 128, false);
@@ -37,7 +37,7 @@ const path = get_surface_path(controls, false, cache, () => mesh);
 
 ```ts
 import { get_mesh_topology, get_mesh_region, change_mesh_by_brush,
-  smooth_mesh_region, flatten_mesh_region } from "sindrejs/utils3d";
+  smooth_mesh_region, flatten_mesh_region } from "sindre/utils3d";
 
 const mesh = {
   vertices: new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0]),
@@ -63,7 +63,7 @@ const flattened = flatten_mesh_region(mesh, region, {
 Studio 接入时，在笔划开始前记录原顶点与撤销状态；拾取命中面后提供 `seed_index`，将返回数组写回现有网格，调用引擎的 `updateGeometry` 和缓冲区刷新。拖动预览每帧从同一份原顶点计算，避免累计重复位移。拓扑在面索引或顶点数量改变后需重建；表面距离每次按**当前顶点位置**计算。若模型具有 UV 接缝、重复顶点或多个材质，接入层应按模型原始索引保持这些属性的一致性。
 
 ```tsx
-import { Scene3D, Model3D, preload_model } from "sindrejs/utils3d/react";
+import { Scene3D, Model3D, preload_model } from "sindre/utils3d/react";
 
 function Viewer() {
   return <>

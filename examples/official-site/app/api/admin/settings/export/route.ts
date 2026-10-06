@@ -1,4 +1,4 @@
-import { save } from "sindrejs/general";
+import { save } from "sindre/general";
 import { admin_json, require_admin } from "../../../../lib/admin-auth";
 import { load_optional } from "../../../../lib/storage-errors";
 import { storage_path } from "../../../../lib/storage-path";

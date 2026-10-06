@@ -1,4 +1,4 @@
-import { create_keyed_queue } from "sindrejs/general";
+import { create_keyed_queue } from "sindre/general";
 
 const queue = create_keyed_queue<string>();
 const STORAGE_KEY = "official-site-storage";

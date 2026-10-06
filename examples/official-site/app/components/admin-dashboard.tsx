@@ -2,9 +2,9 @@
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Activity, ArrowRight, CheckCircle2, CircleDot, Database, Gauge, Layers3, RefreshCw, Server, Terminal, XCircle } from "lucide-react";
-import { AdaptivePanel } from "sindrejs/utilsui/panel";
-import { AsyncStatus, PageHeader } from "sindrejs/utilsui/react";
-import { PaginationControls, usePageLoader, type PageResult } from "sindrejs/utilsui/list";
+import { AdaptivePanel } from "sindre/utilsui/panel";
+import { AsyncStatus, PageHeader } from "sindre/utilsui/react";
+import { PaginationControls, usePageLoader, type PageResult } from "sindre/utilsui/list";
 import { AdminTopbar } from "./admin-topbar";
 import { admin_api as api, admin_error_message } from "../lib/admin-client";
 

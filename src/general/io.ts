@@ -164,7 +164,7 @@ export async function save(value: unknown, destination: SaveDestination): Promis
     bytes = new TextEncoder().encode(json);
   } else if (typeof value === "string" && (format === "text" || isEnvFile(name))) bytes = new TextEncoder().encode(value);
   else if (["glb", "gltf", "ply", "stl", "obj"].includes(ext)) {
-    throw new TypeError("3D formats require importing from sindrejs/general/3d");
+    throw new TypeError("3D formats require importing from sindre/general/3d");
   } else throw new TypeError("Text files require a string; binary files require bytes or Blob");
 
   if (typeof destination !== "string") {

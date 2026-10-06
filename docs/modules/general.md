@@ -1,11 +1,11 @@
-# `sindrejs/general`
+# `sindre/general`
 
 只用一个入口导入，不再有 `/node` 或 `/bun` 子入口。Node/Bun 的本地路径在调用时动态使用文件系统；浏览器使用 `File`、`Blob`、`Response`、HTTP(S) URL 或 File System Access 文件句柄。
 
 ## 历史与版本化存储
 
 ```ts
-import { create_history, create_versioned_store } from "sindrejs/general";
+import { create_history, create_versioned_store } from "sindre/general";
 
 const history = create_history(initialValue, { limit: 100 });
 history.commit(nextValue);
@@ -22,7 +22,7 @@ const result = await store.update(current.version, (value) => update(value));
 多个资源共享一套写入边界时，可用 `create_keyed_queue()` 按 key 串行化任务；相同 key 按提交顺序执行，不同 key 仍可并行。它是进程内协调工具，不替代多实例部署所需的数据库或分布式锁。
 
 ```ts
-import { create_keyed_queue } from "sindrejs/general";
+import { create_keyed_queue } from "sindre/general";
 const writes = create_keyed_queue<string>();
 await writes.run("settings", () => saveSettings(next));
 ```
@@ -32,14 +32,14 @@ await writes.run("settings", () => saveSettings(next));
 `to_slug(text, fallback)` 将标题转换为不依赖第三方库的 URL slug，保留中文等 Unicode 字母和数字，连续标点会合并为一个连字符。
 
 ```ts
-import { to_slug } from "sindrejs/general";
+import { to_slug } from "sindre/general";
 to_slug("SindreJS：后台 3D 编辑器"); // sindrejs-后台-3d-编辑器
 ```
 
 浏览器草稿或偏好设置可用 `create_safe_storage()`：服务端渲染、隐私模式或配额不足时，`get()` 返回 `null`，`set/remove()` 返回 `false`，不会让页面崩溃。
 
 ```ts
-import { create_safe_storage } from "sindrejs/general";
+import { create_safe_storage } from "sindre/general";
 const storage = create_safe_storage();
 storage.set("draft", "...");
 const draft = storage.get("draft");
@@ -49,8 +49,8 @@ storage.remove("draft");
 浏览器导出普通文件可使用 `save_file_with_picker(value, { suggestedName, types })`；它复用 `save()` 的格式处理和文件句柄写入。不支持 File System Access 的浏览器会明确抛错。需要专用格式适配器时可传入第三个参数，例如 3D 模块的 `save`：
 
 ```ts
-import { save_file_with_picker } from "sindrejs/general";
-import { save as save3d } from "sindrejs/general/3d";
+import { save_file_with_picker } from "sindre/general";
+import { save as save3d } from "sindre/general/3d";
 
 await save_file_with_picker(object3d, {
   suggestedName: "model.glb",
@@ -63,7 +63,7 @@ await save_file_with_picker(object3d, {
 ## 自动读写
 
 ```ts
-import { load, save, success, error } from "sindrejs/general";
+import { load, save, success, error } from "sindre/general";
 
 const settings = await load<{ theme: string }>("settings.json");
 await save({ theme: "dark" }, "settings.json");
@@ -80,27 +80,27 @@ const failed = error(new Error("failed")); // { success: false, error }
 | 扩展名 | `load` 默认返回 | `save` 对象输入 |
 | --- | --- | --- |
 | `.png/.jpg/.jpeg/.webp` | 支持 `createImageBitmap` 时为 `ImageBitmap`；Node 等环境为 `Uint8Array` | `ImageBitmap`、`HTMLCanvasElement`、`OffscreenCanvas` 或原始字节 |
-| `.glb/.gltf` | 通过 `sindrejs/general/3d` 返回 Three.js `GLTF` 结果 | 通过 `sindrejs/general/3d` 保存 `Object3D`、`GLTF` 结果 |
-| `.ply/.stl` | 通过 `sindrejs/general/3d` 返回 Three.js `BufferGeometry` | 通过 `sindrejs/general/3d` 保存 `Object3D`、`BufferGeometry` |
-| `.obj` | 通过 `sindrejs/general/3d` 返回 Three.js `Object3D` | 通过 `sindrejs/general/3d` 保存 `Object3D`、`BufferGeometry` |
-| `.onnx` | 原始 `Uint8Array`；推理请使用 `sindrejs/ai/onnx/node` 或 `sindrejs/ai/onnx/web` | 模型原始字节或 `Blob` |
+| `.glb/.gltf` | 通过 `sindre/general/3d` 返回 Three.js `GLTF` 结果 | 通过 `sindre/general/3d` 保存 `Object3D`、`GLTF` 结果 |
+| `.ply/.stl` | 通过 `sindre/general/3d` 返回 Three.js `BufferGeometry` | 通过 `sindre/general/3d` 保存 `Object3D`、`BufferGeometry` |
+| `.obj` | 通过 `sindre/general/3d` 返回 Three.js `Object3D` | 通过 `sindre/general/3d` 保存 `Object3D`、`BufferGeometry` |
+| `.onnx` | 原始 `Uint8Array`；推理请使用 `sindre/ai/onnx/node` 或 `sindre/ai/onnx/web` | 模型原始字节或 `Blob` |
 | `.env`、`.env.local` 等 | `Record<string,string>` | 字符串/数字/布尔值组成的对象或原始文本 |
 | 其他二进制 | `Uint8Array` | 原始字节或 `Blob` |
 
 ```ts
-import { load as load3d, save as save3d } from "sindrejs/general/3d";
+import { load as load3d, save as save3d } from "sindre/general/3d";
 const model = await load3d("model.glb"); // GLTF，使用后释放场景资源
 await save3d(model, "copy.glb");
 const geometry = await load3d("shape.ply"); // BufferGeometry
 await save3d(geometry, "shape.stl");
 const original = await load<Uint8Array>("model.onnx");
-// 将 original 传给 sindrejs/ai/onnx/web 或 sindrejs/ai/onnx/node 的 runner
+// 将 original 传给 sindre/ai/onnx/web 或 sindre/ai/onnx/node 的 runner
 await save(original, "model-copy.onnx");
 const config = await load<Record<string, string>>(".env.local");
 await save({ API_URL: "https://example.com", DEBUG: false }, ".env.generated");
 ```
 
-`sindrejs/general/3d` 会按实际扩展名惰性加载解析器和导出器：只读取 PLY 不会提前加载 GLTF、STL 或 OBJ 的适配器。普通页面若只使用文件、请求或 JSON，请继续使用 `sindrejs/general`，不要为了类型方便引入 3D 入口。
+`sindre/general/3d` 会按实际扩展名惰性加载解析器和导出器：只读取 PLY 不会提前加载 GLTF、STL 或 OBJ 的适配器。普通页面若只使用文件、请求或 JSON，请继续使用 `sindre/general`，不要为了类型方便引入 3D 入口。
 
 `.env` 解析支持 `KEY=value`、`export KEY=value`、注释和引号中的空格或换行；返回的值都是字符串。`load()` **不会**修改 `process.env`。浏览器可读取用户提供的 `File`；应用不应把服务端密钥文件发布到静态资源目录。
 
@@ -115,7 +115,7 @@ await save({ API_URL: "https://example.com", DEBUG: false }, ".env.generated");
 ## 下载与上传
 
 ```ts
-import { download_file, download_files, upload_file, zip_folder, upload_zip, save } from "sindrejs/general";
+import { download_file, download_files, upload_file, zip_folder, upload_zip, save } from "sindre/general";
 
 const file = await download_file("https://example.com/report.pdf");
 await save(file.data, `/tmp/${file.name}`); // Node/Bun
@@ -130,7 +130,7 @@ await upload_zip("https://example.com/upload", "./assets", { filename: "assets.z
 ## 加解密
 
 ```ts
-import { encrypt, decrypt, save, load } from "sindrejs/general";
+import { encrypt, decrypt, save, load } from "sindre/general";
 
 await save(await encrypt("秘密", password), "secret.enc");
 const plain = new TextDecoder().decode(await decrypt(await load<Uint8Array>("secret.enc"), password));
@@ -141,7 +141,7 @@ const plain = new TextDecoder().decode(await decrypt(await load<Uint8Array>("sec
 ## 日志
 
 ```ts
-import { get_logger, get_file_logger } from "sindrejs/general";
+import { get_logger, get_file_logger } from "sindre/general";
 
 const app = get_logger("Studio", { level: "debug" });
 const component = get_logger("ImageCanvas", { parent: app });
@@ -159,7 +159,7 @@ Pino 提供结构化日志和组件子 logger；默认级别 `debug`，`success`
 ## Axios 请求
 
 ```ts
-import { get_http_client, get_logger } from "sindrejs/general";
+import { get_http_client, get_logger } from "sindre/general";
 
 const http = get_http_client({
   baseURL: "https://example.com/api/",
@@ -183,7 +183,7 @@ http.instance.interceptors.request.use((config) => config);
 流式任务的超时与状态可独立于 SSE 格式管理：
 
 ```ts
-import { get_stream_lifecycle, read_sse_stream } from "sindrejs/general";
+import { get_stream_lifecycle, read_sse_stream } from "sindre/general";
 
 const controller = new AbortController();
 const lifecycle = get_stream_lifecycle({
@@ -209,10 +209,10 @@ try {
 
 状态为 `idle/connecting/active/waiting/success/error/timeout/cancelled`；`start()` 可启动新一轮，`done/fail/cancel` 结束当前轮。超时先进入 `timeout` 再调用 `on_timeout`，此时后续 `fail()` 不会覆盖超时状态。`dispose()` 清理计时器；由调用方中止网络请求。
 
-`runtime/algorithms.ts` 集中放置不依赖 UI 的通用算法，`runtime/index.ts` 导出，并由 `sindrejs/general` 统一公开：
+`runtime/algorithms.ts` 集中放置不依赖 UI 的通用算法，`runtime/index.ts` 导出，并由 `sindre/general` 统一公开：
 
 ```ts
-import { debounce, throttle, copy_text, get_network_status, subscribe_network_status, get_system_status, get_battery_status, subscribe_system_status } from "sindrejs/general";
+import { debounce, throttle, copy_text, get_network_status, subscribe_network_status, get_system_status, get_battery_status, subscribe_system_status } from "sindre/general";
 
 const search = debounce((query: string) => requestSearch(query), 250);
 const scroll = throttle(() => updatePosition(), 100);
@@ -229,7 +229,7 @@ const battery = await get_battery_status(); // 不支持或被禁止时为 null
 ## 任意文件与 base64
 
 ```ts
-import { file_to_base64, base64_to_file, base64_to_blob, base64_to_bytes, bytes_to_base64, save } from "sindrejs/general";
+import { file_to_base64, base64_to_file, base64_to_blob, base64_to_bytes, bytes_to_base64, save } from "sindre/general";
 
 const encoded = await file_to_base64(file); // File、Blob、Response、文件句柄、字节、路径或 HTTP URL
 const dataUrl = await file_to_base64(file, { dataUrl: true });

@@ -1,6 +1,6 @@
 "use client";
 
-import { get_http_client, HttpError } from "sindrejs/general";
+import { get_http_client, HttpError } from "sindre/general";
 
 export const admin_api = get_http_client({
   baseURL: "/",

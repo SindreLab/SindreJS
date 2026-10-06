@@ -1,4 +1,4 @@
-import { create_versioned_store, save } from "sindrejs/general";
+import { create_versioned_store, save } from "sindre/general";
 import { admin_json, require_admin } from "../../../lib/admin-auth";
 import { load_or_seed } from "../../../lib/storage-errors";
 import { storage_path } from "../../../lib/storage-path";

@@ -1,6 +1,6 @@
-import { create_keyed_queue, get_http_client, load } from "sindrejs/general";
-import { get_agent_sse } from "sindrejs/utilsagent/sse";
-import { to_slug } from "sindrejs/general";
+import { create_keyed_queue, get_http_client, load } from "sindre/general";
+import { get_agent_sse } from "sindre/utilsagent/sse";
+import { to_slug } from "sindre/general";
 
 export async function isolatedConsumerSmoke(path: string) {
   const queue = create_keyed_queue<string>();

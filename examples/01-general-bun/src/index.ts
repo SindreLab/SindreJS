@@ -1,4 +1,4 @@
-import * as sindre from "sindrejs/general";
+import * as sindre from "sindre/general";
 
 const file = `${import.meta.dir}/../.tmp/settings.json`;
 const initial = { title: "我的 SindreJS 笔记", theme: "light" };

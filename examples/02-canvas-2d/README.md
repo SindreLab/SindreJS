@@ -1,6 +1,6 @@
 # 02 · Canvas 2D 标注
 
-这个示例使用 `sindrejs/utils2d` 完成：
+这个示例使用 `sindre/utils2d` 完成：
 
 - 图片坐标到 Canvas 坐标的转换。
 - 矩形标注绘制。

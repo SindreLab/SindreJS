@@ -143,7 +143,7 @@ export default function Home() {
                 </span>
                 <span className="line-no">02</span>
                 <span>
-                  <b>from</b> <i>&quot;sindrejs/general&quot;</i>;
+                  <b>from</b> <i>&quot;sindre/general&quot;</i>;
                 </span>
                 <span className="line-no">03</span>
                 <span>&nbsp;</span>

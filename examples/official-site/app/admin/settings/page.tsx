@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, Database, KeyRound, RefreshCw, ShieldCheck } from "lucide-react";
-import { download_blob, load, save_file_with_picker } from "sindrejs/general";
+import { download_blob, load, save_file_with_picker } from "sindre/general";
 import { AdminTopbar } from "../../components/admin-topbar";
 import { admin_api as api, admin_error_message } from "../../lib/admin-client";
 

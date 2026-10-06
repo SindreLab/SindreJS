@@ -1,4 +1,4 @@
-import { get_logger } from "sindrejs/general";
+import { get_logger } from "sindre/general";
 import { stat } from "node:fs/promises";
 import { admin_json, require_admin } from "../../../lib/admin-auth";
 import { storage_directory, storage_path } from "../../../lib/storage-path";

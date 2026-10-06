@@ -1,4 +1,4 @@
-import { get_logger, read_json_request, safe_parse_json } from "sindrejs/general";
+import { get_logger, read_json_request, safe_parse_json } from "sindre/general";
 
 export const runtime = "nodejs";
 

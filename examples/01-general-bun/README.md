@@ -1,6 +1,6 @@
 # 01 · 文件、JSON 与撤销历史
 
-这个示例只使用 `sindrejs/general`，演示一段常见的本地配置流程：
+这个示例只使用 `sindre/general`，演示一段常见的本地配置流程：
 
 1. 用 `save` 写入 JSON。
 2. 用 `load` 自动解析 JSON。

@@ -7,6 +7,6 @@
     "start": "bun run build && bun run src/server.ts"
   },
   "dependencies": {
-    "sindrejs": "^0.1.1"
+    "sindre": "^0.1.1"
   }
 }

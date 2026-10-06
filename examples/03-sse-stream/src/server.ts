@@ -1,4 +1,4 @@
-import * as sindre from "sindrejs/utilsagent/sse";
+import * as sindre from "sindre/utilsagent/sse";
 
 async function* fake_events(): AsyncGenerator<sindre.SseAgentEvent> {
   for (const text of ["你好，", "这是一个", "SindreJS SSE 示例。"]) {
@@ -14,7 +14,7 @@ const html = `<!doctype html>
 <h1>SSE 流式响应</h1><button id="start">开始流式响应</button><button id="stop" disabled>停止</button>
 <pre id="output" style="white-space:pre-wrap;background:#f3f5f8;padding:20px;border-radius:10px"></pre>
 <script type="module">
-  import { read_sse_stream } from "https://esm.sh/sindrejs@0.1.1/general";
+  import { read_sse_stream } from "https://esm.sh/sindre@0.1.1/general";
   let controller;
   const output = document.querySelector("#output");
   document.querySelector("#start").onclick = async () => {

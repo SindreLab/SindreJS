@@ -3,6 +3,7 @@ node_modules-incomplete-backup/
 dist/
 .next/
 .next-before-storage-check/
+.next-sindre-check/
 **/.tmp/
 *.tsbuildinfo
 .DS_Store

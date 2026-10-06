@@ -2,12 +2,12 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Download, Plus, Redo2, RefreshCw, RotateCcw, Save, Trash2, Undo2, Upload, X } from "lucide-react";
-import { create_history, create_safe_storage, debounce, download_blob, HttpError, load, save_file_with_picker, to_slug } from "sindrejs/general";
-import { save as save3d, save_blob as save3d_blob } from "sindrejs/general/3d";
+import { create_history, create_safe_storage, debounce, download_blob, HttpError, load, save_file_with_picker, to_slug } from "sindre/general";
+import { save as save3d, save_blob as save3d_blob } from "sindre/general/3d";
 import { admin_api as api, admin_error_message } from "../../lib/admin-client";
 import { is_scene_document, MAX_SCENE_COORDINATE, MAX_SCENE_POINTS, type Scene, type ScenePoint } from "../../lib/scene";
-import { dispose_object, get_catmull_rom_points, get_path_cache, get_polyline_length, get_surface_path, load_model, set_camera_to_object } from "sindrejs/utils3d";
-import { use_unsaved_changes_guard } from "sindrejs/utilsui/react";
+import { dispose_object, get_catmull_rom_points, get_path_cache, get_polyline_length, get_surface_path, load_model, set_camera_to_object } from "sindre/utils3d";
+import { use_unsaved_changes_guard } from "sindre/utilsui/react";
 // The example installs three at runtime; SindreJS keeps it an optional peer.
 import * as THREE from "three";
 import type { Object3D } from "three";
@@ -125,7 +125,7 @@ export default function ThreeWorkspacePage() {
     if (!modelRef.current) return;
     try {
       await save_file_with_picker(modelRef.current, { suggestedName: `${modelFile.split(".")[0] || "sindrejs-model"}.glb`, types: [{ description: "GLB model", accept: { "model/gltf-binary": [".glb"] } }] }, save3d);
-      setNotice("已通过 sindrejs/general/3d 导出 GLB 模型");
+      setNotice("已通过 sindre/general/3d 导出 GLB 模型");
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") { setNotice("已取消模型导出"); return; }
       if (error instanceof Error && error.message.includes("File System Access")) { try { const filename = `${modelFile.split(".")[0] || "sindrejs-model"}.glb`; download_blob(await save3d_blob(modelRef.current, filename), filename); setNotice("当前浏览器不支持文件选择器，已改用下载方式导出模型"); } catch (fallbackError) { setNotice(`模型导出失败：${fallbackError instanceof Error ? fallbackError.message : "无法下载模型"}`); } return; }

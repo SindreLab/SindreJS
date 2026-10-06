@@ -513,7 +513,7 @@ test("unified module loader and 3D formats", async () => {
   const dir = await mkdtemp(join(tmpdir(), "sindrejs-mesh-"));
   try {
     const mesh = new Mesh(new BoxGeometry(1, 2, 3));
-    await assert.rejects(() => save(mesh, join(dir, "shape.glb")), /sindrejs\/general\/3d/);
+    await assert.rejects(() => save(mesh, join(dir, "shape.glb")), /sindre\/general\/3d/);
     for (const ext of ["ply", "stl", "obj", "glb", "gltf"]) {
       const file = join(dir, `shape.${ext}`);
       await save3d(mesh, file);

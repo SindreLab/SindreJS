@@ -1,6 +1,6 @@
 # `src/ai`
 
-统一入口 `sindrejs/ai`，也提供各后端独立入口。统一入口内创建器惰性导入对应后端；命名采用 `get_face_detector`、`get_web_onnx_runner` 等下划线形式。直接使用任务类（如 `FaceDetector`）时从对应的 MediaPipe 子路径导入。首版只封装加载、推理和释放的稳定流程，不承诺模型结构、输入尺寸、颜色顺序和输出标签一致。
+统一入口 `sindre/ai`，也提供各后端独立入口。统一入口内创建器惰性导入对应后端；命名采用 `get_face_detector`、`get_web_onnx_runner` 等下划线形式。直接使用任务类（如 `FaceDetector`）时从对应的 MediaPipe 子路径导入。首版只封装加载、推理和释放的稳定流程，不承诺模型结构、输入尺寸、颜色顺序和输出标签一致。
 
 | 文件 | 后端 | 首版能力 |
 | --- | --- | --- |
@@ -20,7 +20,7 @@ MediaPipe Vision 的创建器覆盖 `FaceDetector`、`FaceLandmarker`、`Gesture
 四类任务分别按 WASM 路径共享 fileset 初始化；相同路径的并发调用共用一个 Promise，加载失败后下次调用可以重试。模型任务实例仍由每次创建器调用独立创建和关闭。
 
 ```ts
-import { get_gesture_recognizer } from "sindrejs/ai";
+import { get_gesture_recognizer } from "sindre/ai";
 const task = await get_gesture_recognizer("/wasm/vision", {
   baseOptions: { modelAssetPath: "/models/gesture.task" },
   runningMode: "VIDEO",
@@ -29,7 +29,7 @@ try { console.log(task.recognizeForVideo(video, performance.now())); }
 finally { task.close(); }
 ```
 
-Audio、Text 与 GenAI 分别从 `sindrejs/ai/mediapipe/audio`、`.../text`、`.../genai` 导入。`InteractiveSegmenter` 的新接口需先 `setImage()` 再 `segment(strokes)`；旧版 `InteractiveSegmenterLegacy` 使用 ROI。部分任务只适用于图片，具体可用方法以实例类型为准，不把所有任务强行统一为 `detect()`。
+Audio、Text 与 GenAI 分别从 `sindre/ai/mediapipe/audio`、`.../text`、`.../genai` 导入。`InteractiveSegmenter` 的新接口需先 `setImage()` 再 `segment(strokes)`；旧版 `InteractiveSegmenterLegacy` 使用 ROI。部分任务只适用于图片，具体可用方法以实例类型为准，不把所有任务强行统一为 `detect()`。
 
 - 模型路径、WASM 文件地址与 WebGPU 等执行配置由调用者提供；不从第三方 CDN 隐式下载模型。
 - MediaPipe 视频任务的帧时间戳必须单调；实时识别需要在 UI 性能允许时使用 Worker。不能假设其同步推理不会阻塞主线程。

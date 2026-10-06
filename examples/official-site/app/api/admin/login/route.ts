@@ -1,4 +1,4 @@
-import { create_fixed_window_limiter, read_json_request } from "sindrejs/general";
+import { create_fixed_window_limiter, read_json_request } from "sindre/general";
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { ADMIN_COOKIE, admin_session_max_age, create_admin_session } from "../../../lib/admin-auth";

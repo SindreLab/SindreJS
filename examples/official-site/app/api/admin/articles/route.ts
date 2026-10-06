@@ -1,4 +1,4 @@
-import { save } from "sindrejs/general";
+import { save } from "sindre/general";
 import { randomUUID } from "node:crypto";
 import { admin_json, require_admin } from "../../../lib/admin-auth";
 import { load_or_seed } from "../../../lib/storage-errors";

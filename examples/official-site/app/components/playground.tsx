@@ -9,7 +9,7 @@ import {
   Terminal,
   Zap,
 } from "lucide-react";
-import { get_http_client, HttpError } from "sindrejs/general";
+import { get_http_client, HttpError } from "sindre/general";
 
 const samples = {
   object:

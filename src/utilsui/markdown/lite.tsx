@@ -16,7 +16,7 @@ function inline(source: string): ReactNode[] {
 
 function safeHref(value: string): boolean {
   try {
-    const protocol = new URL(value, "https://sindrejs.local").protocol;
+    const protocol = new URL(value, "https://sindre.local").protocol;
     return protocol === "http:" || protocol === "https:" || protocol === "mailto:";
   } catch {
     return false;
