@@ -1,6 +1,6 @@
-import { get_agent_sse, type SseAgentEvent } from "sindrejs/utilsagent/sse";
+import * as sindre from "sindrejs/utilsagent/sse";
 
-async function* fake_events(): AsyncGenerator<SseAgentEvent> {
+async function* fake_events(): AsyncGenerator<sindre.SseAgentEvent> {
   for (const text of ["你好，", "这是一个", "SindreJS SSE 示例。"]) {
     await Bun.sleep(250);
     yield { type: "text", text };
@@ -37,7 +37,7 @@ Bun.serve({
   fetch(request) {
     const path = new URL(request.url).pathname;
     if (path === "/") return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8" } });
-    if (path === "/api/stream") return get_agent_sse(fake_events(), request.signal);
+    if (path === "/api/stream") return sindre.get_agent_sse(fake_events(), request.signal);
     return new Response("Not found", { status: 404 });
   },
 });

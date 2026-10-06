@@ -2,6 +2,8 @@
 
 这里的每个子目录都是一个独立的小项目，目标是用最少代码掌握一个实际用法。
 
+命名约定：项目和 npm 包名使用 `sindrejs`；示例内部统一使用 `sindre` 作为模块命名空间。
+
 | 示例 | 运行环境 | 重点 API |
 | --- | --- | --- |
 | [01-general-bun](01-general-bun) | Bun / Node.js | `load`、`save`、`to_slug`、`create_history` |
