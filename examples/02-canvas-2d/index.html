@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SindreJS Canvas 2D</title>
+    <style>
+      body { margin: 0; padding: 32px; font: 16px system-ui, sans-serif; background: #f5f7fb; color: #14213d; }
+      main { max-width: 760px; margin: auto; }
+      canvas { display: block; width: 100%; max-width: 720px; border: 1px solid #ccd5e3; border-radius: 12px; background: white; cursor: crosshair; }
+      #status { min-height: 1.5em; color: #52627a; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Canvas 2D 标注</h1>
+      <p>点击矩形，观察 <code>get_annotation_hit</code> 的命中结果。</p>
+      <canvas id="canvas" width="720" height="420"></canvas>
+      <p id="status">等待点击。</p>
+    </main>
+    <script type="module" src="/bundle.js"></script>
+  </body>
+</html>

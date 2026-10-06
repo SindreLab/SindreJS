@@ -35,7 +35,7 @@
 
 先读 [docs/README.md](docs/README.md) 了解目录分工、运行环境和限制。安装并检查：
 
-可运行的 Next.js 前后端官网示例见 [examples/official-site](examples/official-site/README.md)。
+可运行的快速上手项目见 [examples](examples/README.md)，其中包含 Bun、Canvas 2D 和 SSE 三个独立示例；完整的 Next.js 前后端官网示例见 [examples/official-site](examples/official-site/README.md)。
 
 ```sh
 bun install

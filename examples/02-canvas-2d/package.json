@@ -1,0 +1,12 @@
+{
+  "name": "sindrejs-example-canvas-2d",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "bun build src/main.ts --outdir dist --target browser",
+    "start": "bun run build && bun run src/server.ts"
+  },
+  "dependencies": {
+    "sindrejs": "^0.1.1"
+  }
+}
