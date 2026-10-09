@@ -5,11 +5,12 @@
 | 入口 | 用途 |
 | --- | --- |
 | `sindrejs` | `load_module()` 全局惰性加载器、`lazy_module()` 与 `lazy_keyed()` 包装器 |
-| `sindrejs/general` | 自动读写（含 `.env`）、Axios 请求与传输、Pino 日志、ZIP、加解密、SSE、流式任务生命周期与异步工具 |
+| `sindrejs/general` | 自动读写（含 `.env`）、Axios 请求与传输、Pino 日志、ZIP、加解密、SSE、流式任务生命周期与异步工具；不主动加载 3D/ONNX |
+| `sindrejs/general/3d` | 显式启用 Three.js 的 GLB/GLTF/PLY/STL/OBJ 读写，避免普通 Webpack 入口扫描 3D 依赖 |
 | `sindrejs/utils2d` | Canvas 2D 标注几何与绘制 |
 | `sindrejs/utils3d` | Three.js 模型/场景工具、样条、表面路径与局部塑形 |
 | `sindrejs/utils3d/react` | React Three Fiber 场景和 Drei 模型、控制器、辅助组件 |
-| `sindrejs/ai` | AI 后端统一入口，调用创建器时才加载后端 |
+| `sindrejs/ai` | AI 聚合入口；前端按单一引擎使用时优先选择下面的明确子入口 |
 | `sindrejs/ai/mediapipe` | MediaPipe Tasks Vision |
 | `sindrejs/ai/mediapipe/audio` | MediaPipe Tasks Audio |
 | `sindrejs/ai/mediapipe/text` | MediaPipe Tasks Text |
@@ -26,9 +27,11 @@
 | `sindrejs/utilsui/panel` | 桌面侧栏与窄屏对话框切换 |
 | `sindrejs/utilsui/list` | 分页请求、无限滚动与分页控件 |
 | `sindrejs/utilsui/markdown` | Tailwind Markdown、代码块与空状态组件 |
+| `sindrejs/utilsui/markdown/lite` | 不依赖 Markdown 生态的轻量预览，适合后台和日志 |
 | `sindrejs/utilsui/dnd` | dnd-kit 可排序列表和底层拖放 API |
 | `sindrejs/utilsui/swiper` | Swiper React 轮播、导航、分页与响应式布局 |
 | `sindrejs/utilsagent` | LangChain 消息、多模态 Agent、流式与 SSE |
+| `sindrejs/utilsagent/sse` | 不依赖 LangChain 的 SSE 响应封装 |
 
 先读 [docs/README.md](docs/README.md) 了解目录分工、运行环境和限制。安装并检查：
 
@@ -37,11 +40,14 @@
 ```sh
 bun install
 bun run check
+bun run check:isolated
 bun test
 bun run build
 ```
 
 当前最小安装有 6 个运行时直接依赖：`axios`、`clsx`、`fflate`、`pino`、`pino-roll`、`tailwind-merge`。React、Lucide、Three.js、Sonner、Vidstack、AI 引擎等是可选 peer dependency，只安装实际使用的入口。例如使用常规 React UI 组件安装 `lucide-react`，使用 3D 入口安装 `three`，浏览器 ONNX 安装 `onnxruntime-web`。
+
+前端项目请优先直接导入明确入口，例如 `sindrejs/general`、`sindrejs/general/3d`、`sindrejs/ai/onnx/web` 或 `sindrejs/utilsui/panel`；`sindrejs/ai` 是聚合 API，适合需要多个 AI 后端的应用，不应作为普通单引擎页面的默认入口。
 
 安装：
 

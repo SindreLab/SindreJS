@@ -26,6 +26,7 @@ function extension(name: string): string {
 
 const imageTypes: Record<string, string> = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp" };
 const isEnvFile = (name: string) => /(?:^|[/\\])\.env(?:\.[\w-]+)?(?:[?#]|$)/i.test(name);
+const localSaveQueues = new Map<string, Promise<void>>();
 
 function closingQuote(value: string, quote: string): number {
   for (let index = 0; index < value.length; index++) {
@@ -104,29 +105,6 @@ export async function load<T = unknown>(source: LoadSource, options: LoadOptions
   if (ext in imageTypes && typeof globalThis.createImageBitmap === "function") {
     return await createImageBitmap(new Blob([new Uint8Array(bytes)], { type: mime || imageTypes[ext] })) as T;
   }
-  if (ext === "glb" || ext === "gltf") {
-    const { get_gltf } = await import("../utils3d/algorithms.js");
-    const resourcePath = options.resourcePath ?? (isWebURL(name) ? new URL(".", name).href : "");
-    return await get_gltf(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer, resourcePath) as T;
-  }
-  if (ext === "ply" || ext === "stl") {
-    const { get_ply, get_stl } = await import("../utils3d/algorithms.js");
-    const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
-    return await (ext === "ply" ? get_ply(buffer) : get_stl(buffer)) as T;
-  }
-  if (ext === "obj") {
-    const { get_obj } = await import("../utils3d/algorithms.js");
-    return await get_obj(new TextDecoder().decode(bytes)) as T;
-  }
-  if (ext === "onnx") {
-    if (isServer()) {
-      const modulePath = "../ai/onnx/node.js";
-      const { get_node_onnx_runner } = await import(/* webpackIgnore: true */ modulePath) as typeof import("../ai/onnx/node.js");
-      return await get_node_onnx_runner(bytes) as T;
-    }
-    const { get_web_onnx_runner } = await import("../ai/onnx/web.js");
-    return await get_web_onnx_runner(bytes) as T;
-  }
   switch (kind(name, mime)) {
     case "json": return JSON.parse(new TextDecoder().decode(bytes)) as T;
     case "text": return new TextDecoder().decode(bytes) as T;
@@ -166,42 +144,15 @@ export async function save(value: unknown, destination: SaveDestination): Promis
     const mime = imageTypes[ext];
     const blob = await canvasBlob(value, mime);
     bytes = new Uint8Array(await blob.arrayBuffer());
-  } else if (["glb", "gltf", "ply", "stl", "obj"].includes(ext)) {
-    const { Object3D, BufferGeometry, Mesh } = await import("three");
-    const candidate = value instanceof Object3D || value instanceof BufferGeometry ? value : typeof value === "object" && value !== null && "scene" in value ? value.scene : undefined;
-    const object = candidate instanceof BufferGeometry ? new Mesh(candidate) : candidate;
-    if (!(object instanceof Object3D)) throw new TypeError("3D save requires a Three.js Object3D, BufferGeometry or GLTF result");
-    let output: ArrayBuffer | string | object;
-    if (ext === "glb" || ext === "gltf") {
-      const { GLTFExporter } = await import("three/addons/exporters/GLTFExporter.js");
-      const animations = typeof value === "object" && value !== null && "animations" in value ? value.animations : undefined;
-      output = await withFileReader(() => new GLTFExporter().parseAsync(object, {
-        binary: ext === "glb", embedImages: true,
-        ...(Array.isArray(animations) ? { animations } : {}),
-      }));
-    } else if (ext === "ply") {
-      const { PLYExporter } = await import("three/addons/exporters/PLYExporter.js");
-      // Runtime callback is optional; omitting it avoids requestAnimationFrame in Node.
-      const ply = new PLYExporter().parse(object, undefined!, { binary: true });
-      if (ply === null) throw new TypeError("PLY export requires a mesh or point cloud");
-      output = ply;
-    } else if (ext === "stl") {
-      const { STLExporter } = await import("three/addons/exporters/STLExporter.js");
-      output = new STLExporter().parse(object, { binary: true });
-    } else {
-      const { OBJExporter } = await import("three/addons/exporters/OBJExporter.js");
-      output = new OBJExporter().parse(object);
-    }
-    bytes = output instanceof ArrayBuffer ? new Uint8Array(output) : ArrayBuffer.isView(output) ?
-      new Uint8Array(output.buffer, output.byteOffset, output.byteLength) :
-      new TextEncoder().encode(typeof output === "string" ? output : JSON.stringify(output));
   }
   else if (format === "json") {
     const json = JSON.stringify(value);
     if (json === undefined) throw new TypeError("value cannot be serialized as JSON");
     bytes = new TextEncoder().encode(json);
   } else if (typeof value === "string" && (format === "text" || isEnvFile(name))) bytes = new TextEncoder().encode(value);
-  else throw new TypeError("Text files require a string; binary files require bytes or Blob");
+  else if (["glb", "gltf", "ply", "stl", "obj"].includes(ext)) {
+    throw new TypeError("3D formats require importing from sindrejs/general/3d");
+  } else throw new TypeError("Text files require a string; binary files require bytes or Blob");
 
   if (typeof destination !== "string") {
     const writer = await destination.createWritable();
@@ -211,13 +162,31 @@ export async function save(value: unknown, destination: SaveDestination): Promis
   }
   if (isWebURL(destination)) throw new TypeError("Remote writes require upload_file or an application API");
   if (!isServer()) throw new TypeError("Browser save requires a FileSystemFileHandle");
-  const [{ mkdir, writeFile }, { dirname }] = await Promise.all([
+  const [{ mkdir, rename, unlink, writeFile }, { dirname }] = await Promise.all([
     import(/* webpackIgnore: true */ fsSpecifier) as Promise<typeof import("node:fs/promises")>,
     import(/* webpackIgnore: true */ pathSpecifier) as Promise<typeof import("node:path")>,
   ]);
   const path = await pathOf(destination);
   await mkdir(dirname(path), { recursive: true });
-  await writeFile(path, bytes);
+  // Replace regular files atomically so a process interruption cannot leave a
+  // partially-written JSON/configuration file for the next reader.
+  const previous = localSaveQueues.get(path) ?? Promise.resolve();
+  const current = previous.catch(() => undefined).then(async () => {
+    const temporary = `${path}.sindrejs-${Date.now()}-${Math.random().toString(36).slice(2)}.tmp`;
+    try {
+      await writeFile(temporary, bytes);
+      await rename(temporary, path);
+    } catch (reason) {
+      await unlink(temporary).catch(() => undefined);
+      throw reason;
+    }
+  });
+  localSaveQueues.set(path, current);
+  try {
+    await current;
+  } finally {
+    if (localSaveQueues.get(path) === current) localSaveQueues.delete(path);
+  }
 }
 
 function isCanvasImage(value: unknown): value is HTMLCanvasElement | OffscreenCanvas {
@@ -233,40 +202,4 @@ function isBitmap(value: unknown): value is ImageBitmap {
 function canvasBlob(canvas: HTMLCanvasElement | OffscreenCanvas, mime: string): Promise<Blob> {
   return "convertToBlob" in canvas ? canvas.convertToBlob({ type: mime }) :
     new Promise((resolve, reject) => canvas.toBlob((result) => result ? resolve(result) : reject(new Error("Image encoding failed")), mime));
-}
-
-let fileReaderUsers = 0;
-let installedFileReader: typeof FileReader | undefined;
-
-/** Three.js GLTFExporter uses FileReader even for a texture-free Node mesh. */
-async function withFileReader<T>(operation: () => Promise<T>): Promise<T> {
-  if (typeof FileReader !== "undefined" && FileReader !== installedFileReader) return operation();
-  class NodeFileReader {
-    result: ArrayBuffer | string | null = null;
-    onloadend: ((event: Event) => void) | null = null;
-    onerror: ((event: Event) => void) | null = null;
-    readAsArrayBuffer(blob: Blob) { void this.read(blob, false); }
-    readAsDataURL(blob: Blob) { void this.read(blob, true); }
-    private async read(blob: Blob, dataURL: boolean) {
-      try {
-        const buffer = await blob.arrayBuffer();
-        this.result = dataURL ? `data:${blob.type || "application/octet-stream"};base64,${Buffer.from(buffer).toString("base64")}` : buffer;
-        this.onloadend?.(new Event("loadend"));
-      } catch {
-        this.onerror?.(new Event("error"));
-        this.onloadend?.(new Event("loadend"));
-      }
-    }
-  }
-  if (!fileReaderUsers++) {
-    installedFileReader = NodeFileReader as unknown as typeof FileReader;
-    Object.defineProperty(globalThis, "FileReader", { value: installedFileReader, configurable: true });
-  }
-  try { return await operation(); }
-  finally {
-    if (!--fileReaderUsers) {
-      if (globalThis.FileReader === installedFileReader) Reflect.deleteProperty(globalThis, "FileReader");
-      installedFileReader = undefined;
-    }
-  }
 }

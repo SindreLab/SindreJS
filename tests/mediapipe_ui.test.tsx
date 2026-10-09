@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MarkdownView, EmptyState } from "../src/utilsui/markdown.tsx";
+import { MarkdownView as LiteMarkdownView } from "../src/utilsui/markdown/lite.tsx";
 import { AsyncStatus, PageHeader, SindreUIProvider } from "../src/utilsui/react.tsx";
 import { ToastHost, show_toast, dismiss_toast } from "../src/utilsui/toast/index.tsx";
 import { Scene3D, Model3D, preload_model } from "../src/utils3d/react.tsx";
@@ -22,6 +23,14 @@ test("Markdown renders GFM and code while escaping raw HTML", () => {
   expect(html).toContain("复制代码");
   expect(html).not.toContain("<script>");
   expect(renderToStaticMarkup(<EmptyState title="暂无数据" />)).toContain("暂无数据");
+});
+
+test("lightweight Markdown renders safe links without optional Markdown dependencies", () => {
+  const html = renderToStaticMarkup(<LiteMarkdownView source="[内部](/articles/demo) [外部](https://example.com) [危险](javascript:alert(1))" />);
+  expect(html).toContain('href="/articles/demo"');
+  expect(html).toContain('target="_blank"');
+  expect(html).toContain("javascript:alert(1)");
+  expect(html).not.toContain('href="javascript:alert(1)"');
 });
 
 test("UI uses host-provided shadcn components", () => {

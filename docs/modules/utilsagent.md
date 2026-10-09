@@ -1,6 +1,6 @@
 # utilsagent：多模态 Agent
 
-`src/utilsagent/index.ts` 是独立的服务端入口。使用 LangChain.js `createAgent`、`@langchain/core` Message 和 `@langchain/openai` `ChatOpenAI`。模型服务可配置 OpenAI 兼容的 `baseURL`（通常包含 `/v1`），需要支持 Chat Completions。Bun 与 Node.js 可调用，浏览器只消费服务端输出；不要把 API 密钥放进前端。
+`src/utilsagent/index.ts` 是独立的服务端 Agent 入口。使用 LangChain.js `createAgent`、`@langchain/core` Message 和 `@langchain/openai` `ChatOpenAI`。模型服务可配置 OpenAI 兼容的 `baseURL`（通常包含 `/v1`），需要支持 Chat Completions。Bun 与 Node.js 可调用，浏览器只消费服务端输出；不要把 API 密钥放进前端。只需要 SSE 响应时使用不加载 LangChain 的 `sindrejs/utilsagent/sse`。
 
 ## 调用
 
@@ -37,4 +37,4 @@ return get_agent_sse(agent.stream([input], { signal: request.signal }), request.
 - 默认走 Chat Completions，不自动启用 OpenAI Responses API 特性。并非所有兼容服务支持流式 usage，因此关闭 `streamUsage`。
 - 工具通过 LangChain tool 对象传给 `tools`。工具执行可能产生外部影响，调用方负责权限、超时和工具输入校验；不要把服务端密钥或内部工具直接暴露到浏览器。
 - SSE 事件按帧发送 JSON；网络断开后重连不会自动恢复 Agent 上下文。持久化会话、人工审批后续跑和复杂工作流属于未来的 LangGraph 专用入口。
-- 本模块的 SSE 使用 Web `ReadableStream` 和 `Response`。安装此入口所需依赖：`langchain`、`@langchain/core`、`@langchain/openai` 和 `zod`；其他入口无需加载它们。
+- Agent 入口的 SSE 使用 Web `ReadableStream` 和 `Response`，安装 Agent 所需依赖：`langchain`、`@langchain/core`、`@langchain/openai` 和 `zod`。纯 SSE Route Handler 可改为 `import { get_agent_sse } from "sindrejs/utilsagent/sse"`，无需安装 LangChain。

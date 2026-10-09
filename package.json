@@ -26,6 +26,10 @@
       "types": "./dist/general/index.d.ts",
       "default": "./dist/general/index.js"
     },
+    "./general/3d": {
+      "types": "./dist/general/io3d.d.ts",
+      "default": "./dist/general/io3d.js"
+    },
     "./utils2d": {
       "types": "./dist/utils2d/index.d.ts",
       "default": "./dist/utils2d/index.js"
@@ -110,6 +114,10 @@
       "types": "./dist/utilsui/markdown.d.ts",
       "default": "./dist/utilsui/markdown.js"
     },
+    "./utilsui/markdown/lite": {
+      "types": "./dist/utilsui/markdown/lite.d.ts",
+      "default": "./dist/utilsui/markdown/lite.js"
+    },
     "./utilsui/dnd": {
       "types": "./dist/utilsui/dnd/index.d.ts",
       "default": "./dist/utilsui/dnd/index.js"
@@ -121,11 +129,16 @@
     "./utilsagent": {
       "types": "./dist/utilsagent/index.d.ts",
       "default": "./dist/utilsagent/index.js"
+    },
+    "./utilsagent/sse": {
+      "types": "./dist/utilsagent/sse.d.ts",
+      "default": "./dist/utilsagent/sse.js"
     }
   },
   "scripts": {
     "build": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && bunx tsc -p tsconfig.build.json",
     "check": "bunx tsc --noEmit",
+    "check:isolated": "bunx tsc --noEmit --target ES2022 --module NodeNext --moduleResolution NodeNext --types node --skipLibCheck tests/fixtures/isolated-consumer.ts",
     "test": "bun test",
     "test:node": "bun run build && node -e \"process.env.SINDREJS_TEST_BUILD='1'; Promise.all([import('./tests/core.test.mjs'), import('./tests/adapters.test.mjs')])\""
   },

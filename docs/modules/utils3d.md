@@ -1,6 +1,8 @@
 # `src/utils3d`
 
-基于 Three.js 封装常用流程：GLB/GLTF、PLY、STL、OBJ 加载、自动居中及相机适配、屏幕射线拾取、对象与材质/贴图资源释放。实现放在 `algorithms.ts`，`index.ts` 统一导出。公开命名：`get_gltf/get_ply/get_stl/get_obj`、`set_camera_to_object`、`get_picked_object`、`dispose_object`。依赖 `three` 由使用者安装。
+基于 Three.js 封装常用流程：GLB/GLTF、PLY、STL、OBJ 加载、自动居中及相机适配、屏幕射线拾取、对象与材质/贴图资源释放。实现放在 `algorithms.ts` 与 `model.ts`，`index.ts` 统一导出。公开命名：`load_model`、`get_gltf/get_ply/get_stl/get_obj`、`set_camera_to_object`、`get_picked_object`、`dispose_object`。依赖 `three` 由使用者安装。
+
+浏览器文件导入时可直接调用 `load_model(await file.arrayBuffer(), file.name)`；它统一识别扩展名，返回 `{ object, format, meshes, vertices }`，返回的对象可交给 `dispose_object`。底层 `get_*` 入口仍保留，适合需要原始 `GLTF` 或 `BufferGeometry` 的场景。解析器只在显式使用时加载，不应从 `sindrejs/general` 普通入口间接引入。
 
 React 应用可以按需安装 `react@19`、`three`、`@react-three/fiber@9`、`@react-three/drei@10`，从 `sindrejs/utils3d/react` 导入 `Scene3D`、`Model3D` 和 `preload_model`。该入口还导出 Canvas、OrbitControls、Grid、Center、Bounds、Environment、Html、相机 Gizmo 和 R3F hooks，便于组合自定义场景；hooks 只能在 Canvas 内调用。模型组件支持 `.glb/.gltf`，PLY/STL/OBJ 继续由 `sindrejs/utils3d` 或通用 `load` 处理。
 

@@ -7,12 +7,33 @@ const {
 const { get_canvas_point, get_image_point, get_annotation_hit, show_annotation } = await import(
   process.env.SINDREJS_TEST_BUILD ? "../dist/utils2d/index.js" : "../src/utils2d/index.ts"
 );
+const { load: load3d, save: save3d } = await import(
+  process.env.SINDREJS_TEST_BUILD ? "../dist/general/io3d.js" : "../src/general/io3d.ts"
+);
 
 test("Result names and automatic JSON loading", async () => {
   assert.deepEqual(success(4), { success: true, value: 4 });
   assert.deepEqual(error("bad"), { success: false, error: "bad" });
   assert.equal(safe_parse_json("not-json").success, false);
   assert.deepEqual(await load(new File(['{"a":1}'], "a.json")), { a: 1 });
+});
+
+test("general entry stays isolated from optional engines", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { join } = await import("node:path");
+  const { cwd } = await import("node:process");
+  const entry = process.env.SINDREJS_TEST_BUILD
+    ? await readFile(join(cwd(), "dist/general/index.js"), "utf8")
+    : await readFile(join(cwd(), "src/general/index.ts"), "utf8");
+  assert.doesNotMatch(entry, /utils3d|onnxruntime|@mediapipe|@tensorflow|three/);
+});
+
+test("AI aggregate keeps native ONNX out of browser dependency traversal", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { join } = await import("node:path");
+  const entry = await readFile(join(process.cwd(), "dist/ai/index.js"), "utf8");
+  assert.doesNotMatch(entry, /nodeOnnxPath/);
+  assert.match(entry, /webpackIgnore/);
 });
 
 test("binary save rejects text while text save still works", async () => {
@@ -101,13 +122,16 @@ test("canvas viewport and adaptive panel render without browser globals", async 
   const panel = renderToString(React.createElement(AdaptivePanel,
     { title: "工具", open: false, onOpenChange() {} }, React.createElement("span", null, "选项")));
   assert.match(panel, /aria-haspopup="dialog"/);
+  assert.match(panel, /data-adaptive-panel-trigger="true"/);
+  assert.match(panel, /style="display:none"/);
   assert.match(panel, /<aside/);
+  assert.match(panel, /data-adaptive-panel="desktop"/);
   assert.match(panel, /选项/);
 });
 
 test("agent SSE abort settles a read while the producer is idle", async () => {
   const { get_agent_sse } = await import(process.env.SINDREJS_TEST_BUILD
-    ? "../dist/utilsagent/index.js" : "../src/utilsagent/index.ts");
+    ? "../dist/utilsagent/sse.js" : "../src/utilsagent/sse.ts");
   const abort = new AbortController();
   async function* idle() { await new Promise(() => {}); yield { type: "text", text: "late" }; }
   const reader = get_agent_sse(idle(), abort.signal).body.getReader();
@@ -116,6 +140,26 @@ test("agent SSE abort settles a read while the producer is idle", async () => {
   const result = await Promise.race([read, sleep(100).then(() => "timed out")]);
   assert.deepEqual(result, { done: true, value: undefined });
   reader.releaseLock();
+});
+
+test("agent SSE has a LangChain-free entry", async () => {
+  const { get_agent_sse } = await import(process.env.SINDREJS_TEST_BUILD
+    ? "../dist/utilsagent/sse.js" : "../src/utilsagent/sse.ts");
+  async function* events() { yield { type: "text", text: "ready" }; }
+  const response = get_agent_sse(events());
+  assert.equal(response.headers.get("content-type"), "text/event-stream; charset=utf-8");
+  assert.match(await response.text(), /event: text/);
+});
+
+test("lightweight Markdown entry stays free of optional Markdown runtime", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { join } = await import("node:path");
+  const { pathToFileURL } = await import("node:url");
+  const root = process.cwd();
+  const source = await readFile(join(root, "dist/utilsui/markdown/lite.js"), "utf8");
+  assert.doesNotMatch(source, /react-markdown|remark-gfm|lucide-react/);
+  const module = await import(pathToFileURL(join(root, "dist/utilsui/markdown/lite.js")).href);
+  assert.equal(typeof module.MarkdownView, "function");
 });
 
 test("read_sse_stream cancels reader when consumer stops", async () => {
@@ -142,11 +186,14 @@ test("HTTP client merges headers and does not retry failed writes", async () => 
     },
   });
   assert.deepEqual(await client.post("items", { x: 1 }), { ok: true });
+  assert.deepEqual(await client.post("logout"), { ok: true });
+  assert.deepEqual(await client.delete("items/1"), { ok: true });
   assert.equal(calls[0].baseURL, "https://example.org/api/");
   assert.equal(calls[0].url, "items");
   assert.equal(calls[0].headers.get("x-base"), "yes");
   assert.equal(calls[0].headers.get("content-type"), "application/json");
-  assert.equal(calls.length, 1);
+  assert.equal(calls.length, 3);
+  assert.equal(calls[2].method, "delete");
   const { AxiosError } = await import("axios");
   const bad = get_http_client({ baseURL: "https://example.org/", adapter: async (config) => {
     const response = { data: "oops", status: 500, statusText: "Bad", headers: {}, config };
@@ -199,6 +246,47 @@ test("camera frames an elongated model from the side", async () => {
     const projected = new Vector3(x, y, z).project(camera);
     assert.ok(Math.abs(projected.x) <= 1 && Math.abs(projected.y) <= 1 && projected.z >= -1 && projected.z <= 1);
   }
+});
+
+test("HTTP client can observe response errors without changing default throwing", async () => {
+  const { AxiosError } = await import("axios");
+  let observed;
+  const client = get_http_client({
+    baseURL: "https://example.org",
+    adapter: async (config) => {
+      throw new AxiosError("Unauthorized", "ERR_BAD_REQUEST", config, undefined, { data: { error: "expired" }, status: 401, statusText: "Unauthorized", headers: {}, config });
+    },
+    onError: (error) => { observed = error; },
+  });
+  await assert.rejects(() => client.get("session"), /HTTP 401/);
+  assert.equal(observed?.status, 401);
+});
+
+test("HTTP error callback failures do not replace the original error", async () => {
+  const { AxiosError } = await import("axios");
+  const client = get_http_client({
+    baseURL: "https://example.org",
+    adapter: async (config) => { throw new AxiosError("Bad", "ERR_BAD_RESPONSE", config, undefined, { data: "bad", status: 500, statusText: "Bad", headers: {}, config }); },
+    onError: () => { throw new Error("observer failed"); },
+  });
+  await assert.rejects(() => client.get("broken"), (error) => error instanceof HttpError && error.status === 500);
+});
+
+test("model loader rejects unsupported names before parser imports", async () => {
+  const { load_model } = await import(process.env.SINDREJS_TEST_BUILD
+    ? "../dist/utils3d/index.js" : "../src/utils3d/index.ts");
+  await assert.rejects(load_model(new ArrayBuffer(0), "model.xyz"), /supported model formats/);
+});
+
+test("model loader returns shared mesh statistics", async () => {
+  const { load_model, dispose_object } = await import(process.env.SINDREJS_TEST_BUILD
+    ? "../dist/utils3d/index.js" : "../src/utils3d/index.ts");
+  const ply = `ply\nformat ascii 1.0\nelement vertex 3\nproperty float x\nproperty float y\nproperty float z\nelement face 1\nproperty list uchar int vertex_indices\nend_header\n0 0 0\n1 0 0\n0 1 0\n3 0 1 2\n`;
+  const loaded = await load_model(new TextEncoder().encode(ply).buffer, "triangle.ply");
+  assert.equal(loaded.format, "ply");
+  assert.equal(loaded.meshes, 1);
+  assert.equal(loaded.vertices, 3);
+  dispose_object(loaded.object);
 });
 
 test("surface path follows mesh edges and refreshes changed control points", async () => {
@@ -344,10 +432,11 @@ test("unified module loader and 3D formats", async () => {
   const dir = await mkdtemp(join(tmpdir(), "sindrejs-mesh-"));
   try {
     const mesh = new Mesh(new BoxGeometry(1, 2, 3));
+    await assert.rejects(() => save(mesh, join(dir, "shape.glb")), /sindrejs\/general\/3d/);
     for (const ext of ["ply", "stl", "obj", "glb", "gltf"]) {
       const file = join(dir, `shape.${ext}`);
-      await save(mesh, file);
-      const parsed = await load(file);
+      await save3d(mesh, file);
+      const parsed = await load3d(file);
       assert.ok(ext === "ply" || ext === "stl" ? parsed.isBufferGeometry : ext === "obj" ? parsed.isObject3D : parsed.scene?.isObject3D, ext);
       assert.ok((await load(file, { as: "bytes" })).byteLength > 0, ext);
     }

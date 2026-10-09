@@ -1,9 +1,84 @@
 import { expect, test } from "bun:test";
-import { mkdtemp, mkdir, rm, symlink, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, readdir, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { unzipSync } from "fflate";
-import { base64_to_blob, base64_to_bytes, base64_to_file, bytes_to_base64, copy_text, debounce, decrypt, download_file, download_files, encrypt, file_to_base64, get_battery_status, get_network_status, get_system_status, load, save, throttle, upload_file, upload_zip, zip_folder } from "../src/general/index.ts";
+import { base64_to_blob, base64_to_bytes, base64_to_file, bytes_to_base64, copy_text, create_fixed_window_limiter, create_history, create_versioned_store, debounce, decrypt, download_file, download_files, encrypt, file_to_base64, get_battery_status, get_network_status, get_system_status, load, save, save_file_with_picker, throttle, to_slug, upload_file, upload_zip, zip_folder } from "../src/general/index.ts";
+
+test("history supports bounded undo/redo and transient replacement", () => {
+  const history = create_history(0, { limit: 3 });
+  history.commit(1); history.commit(2); history.commit(3); history.commit(4);
+  expect(history.size()).toBe(3);
+  expect(history.get()).toBe(4);
+  expect(history.undo()).toBe(3);
+  history.replace(3.5);
+  expect(history.get()).toBe(3.5);
+  expect(history.undo()).toBe(2);
+  expect(history.can_undo()).toBe(false);
+  expect(history.redo()).toBe(3.5);
+  history.commit(9);
+  expect(history.can_redo()).toBe(false);
+  expect(history.reset()).toBe(0);
+});
+
+test("versioned store serializes updates and rejects stale writes", async () => {
+  let current = { value: { count: 0 }, version: 0 };
+  const store = create_versioned_store({
+    read: () => current,
+    write: (value: { count: number }) => (current = { value, version: current.version + 1 }),
+  });
+  const first = await store.read();
+  expect(await store.update(first.version, (value) => ({ count: value.count + 1 }))).toEqual({ ok: true, value: { count: 1 }, version: 1 });
+  expect(await store.update(first.version, (value) => ({ count: value.count + 1 }))).toMatchObject({ ok: false, reason: "conflict" });
+  const results = await Promise.all([
+    store.update(1, async (value) => ({ count: value.count + 1 })),
+    store.update(1, async (value) => ({ count: value.count + 1 })),
+  ]);
+  expect(results.filter((result) => result.ok)).toHaveLength(1);
+  expect(current.value.count).toBe(2);
+});
+
+test("fixed window limiter reports remaining attempts and expiry", () => {
+  let time = 100;
+  const limiter = create_fixed_window_limiter({ max: 2, window_ms: 1000, now: () => time });
+  expect(limiter.check("ip").remaining).toBe(2);
+  limiter.record("ip");
+  expect(limiter.record("ip")).toMatchObject({ limited: true, remaining: 0 });
+  expect(limiter.check("ip").retry_after_ms).toBe(1000);
+  time += 1000;
+  expect(limiter.check("ip")).toMatchObject({ limited: false, remaining: 2 });
+  limiter.record("ip");
+  limiter.reset("ip");
+  expect(limiter.check("ip").remaining).toBe(2);
+});
+
+test("fixed window limiter bounds unique keys", () => {
+  const limiter = create_fixed_window_limiter({ max: 1, window_ms: 1000, max_entries: 2, now: () => 10 });
+  limiter.record("a"); limiter.record("b"); limiter.record("c");
+  expect(limiter.check("c").limited).toBe(true);
+});
+
+test("to_slug normalizes Unicode text without dependencies", () => {
+  expect(to_slug("  SindreJS：后台 3D 编辑器  ")).toBe("sindrejs-后台-3d-编辑器");
+  expect(to_slug("!!!", "new-article")).toBe("new-article");
+});
+
+test("file picker helper fails clearly outside browser support", async () => {
+  await expect(save_file_with_picker("text", { suggestedName: "note.txt" })).rejects.toThrow("File System Access");
+});
+
+test("file picker helper delegates format-specific writers", async () => {
+  const previous = globalThis.showSaveFilePicker;
+  let written: unknown;
+  globalThis.showSaveFilePicker = async () => ({ name: "model.glb" }) as never;
+  try {
+    await save_file_with_picker({ scene: true }, { suggestedName: "model.glb" }, async (value) => { written = value; });
+    expect(written).toEqual({ scene: true });
+  } finally {
+    if (previous) globalThis.showSaveFilePicker = previous;
+    else Reflect.deleteProperty(globalThis, "showSaveFilePicker");
+  }
+});
 
 test("arbitrary file bytes round trip through base64 and data URLs", async () => {
   const raw = Uint8Array.of(0, 1, 128, 255);
@@ -63,6 +138,18 @@ test("load/save chooses JSON, text and binary and supports browser handles", asy
     const handle = { name: "note.txt", getFile: async () => new File([written], "note.txt"), createWritable: async () => ({ write: async (b: Uint8Array) => { written = new TextDecoder().decode(b); }, close: async () => {}, abort: async () => {} }) };
     await save("browser", handle);
     expect(await load(handle)).toBe("browser");
+  } finally { await rm(dir, { recursive: true, force: true }); }
+});
+
+test("save replaces local files atomically during concurrent writes", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "sindrejs-atomic-save-"));
+  try {
+    const path = join(dir, "state.json");
+    await Promise.all(Array.from({ length: 20 }, (_, index) => save({ index, valid: true }, path)));
+    const result = await load<{ index: number; valid: boolean }>(path);
+    expect(result.valid).toBe(true);
+    expect(result.index).toBeGreaterThanOrEqual(0);
+    expect(await readdir(dir)).toEqual(["state.json"]);
   } finally { await rm(dir, { recursive: true, force: true }); }
 });
 

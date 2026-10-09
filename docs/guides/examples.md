@@ -13,7 +13,8 @@ const result = await http.get<Result>("items");
 const point = get_image_point({ x: 80, y: 50 }, { scale: 2, offsetX: 10, offsetY: 10 });
 show_annotation(ctx, { kind: "keypoint", ...point }, { scale: 2, offsetX: 10, offsetY: 10 });
 
-const gltf = await load("/model.glb");
+import { load as load3d } from "sindrejs/general/3d";
+const gltf = await load3d("/model.glb");
 scene.add(gltf.scene);
 set_camera_to_object(camera, gltf.scene);
 

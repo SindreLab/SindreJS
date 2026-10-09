@@ -12,6 +12,15 @@ export { debounce, throttle, copy_text, get_network_status, subscribe_network_st
 export type { TimedFunction, NetworkStatus, SystemStatus } from "./runtime/index.js";
 export { get_stream_lifecycle } from "./runtime/index.js";
 export type { StreamPhase, StreamLifecycleOptions } from "./runtime/index.js";
+export { create_history } from "./history.js";
+export type { History, HistoryOptions } from "./history.js";
+export { create_versioned_store } from "./store.js";
+export type { StoreUpdate, VersionedStore, VersionedStoreOptions, VersionedValue } from "./store.js";
+export { create_fixed_window_limiter } from "./limiter.js";
+export { to_slug } from "./text.js";
+export type { FixedWindowLimit, FixedWindowLimiter, FixedWindowLimiterOptions } from "./limiter.js";
+export { save_file_with_picker } from "./picker.js";
+export type { FilePickerType, SaveFileWriter, SavePickerOptions } from "./picker.js";
 export type { LoadOptions } from "./io.js";
 export { get_logger, get_file_logger } from "./logs/index.js";
 export type { LoggerOptions, FileLoggerOptions, SindreLogger } from "./logs/index.js";

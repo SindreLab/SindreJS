@@ -6,8 +6,10 @@
 
 - `general` 不导入 React、Three.js 或 AI 引擎；Axios 与 Pino 是通用基础依赖，`load/save` 位于 `io.ts`，压缩和传输位于 `transfer.ts`，在需要时才动态加载 Node/Bun 文件系统。公开入口只有 `sindrejs/general`。
 - 浏览器的本地文件读取传入 `File/Blob`，本地保存传入 File System Access 句柄；URL 用 `fetch`。Node/Bun 的字符串路径代表本地文件，HTTP(S) 字符串代表远程资源。
-- 2D 使用浏览器 Canvas 2D API。Three.js、React、AI 引擎是可选 peer dependency，使用对应入口才安装。
+- 2D 使用浏览器 Canvas 2D API。Three.js、React、AI 引擎是可选 peer dependency，使用对应入口才安装；前端单引擎场景应直接使用 `ai/onnx/web`、`ai/mediapipe` 等明确入口，避免使用聚合 `ai` 入口。
+- Agent 的 SSE 传输层与 LangChain 运行时分离，纯 SSE Route Handler 使用 `utilsagent/sse`，只有需要 Agent 编排时才安装并导入 `utilsagent`。
 - `utilsui` 通过宿主安装的 shadcn/ui 组件和 Tailwind 主题工作；Provider 注入宿主组件，不固定 Studio 的路径别名和全局 CSS。宿主应让 Tailwind 扫描本包的 UI 构建产物。
+- `utilsui/markdown/lite` 是后台编辑器的无生态预览入口；需要 GFM、代码块复制和宿主 shadcn 映射时才使用完整的 `utilsui/markdown`，避免轻量页面被 Markdown 依赖树污染。
 - 常规 React UI 按需导入 Lucide 图标。该包是可选 peer，只在 `react`、`widgets`、`list`、`markdown` 子入口使用；`general` 和播放器入口保持独立。
 - `utils3d/react` 和 `utilsui/toast` 是独立 React 入口，分别按需加载 R3F/Drei 与 Sonner；通用 `general` 和普通 3D 工具不依赖 React。React App 可以同时消费它们。
 - `utilsui/video` 单独加载 Vidstack。播放器只负责浏览器播放和 UI；不支持的编码需由宿主转码后提供可播放的 URL。`general` 的 base64 工具只处理原始字节，不引入播放器。
