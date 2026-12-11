@@ -9,10 +9,13 @@ export interface DialogOptions {
   description?: string;
   confirm_label?: string;
   cancel_label?: string;
+  tone?: "default" | "danger";
 }
 export interface PromptOptions extends DialogOptions {
   default_value?: string;
   placeholder?: string;
+  input_type?: "text" | "password";
+  input_label?: string;
 }
 export interface DialogActions {
   confirm(options: DialogOptions): Promise<boolean>;
@@ -69,7 +72,7 @@ export function DialogProvider({ children }: { children: ReactNode }) {
   return <Context.Provider value={actions}>
     {children}
     <DialogBox open={active !== null} onOpenChange={(open) => { if (!open) settle(active?.kind === "confirm" ? false : null); }}
-      title={active?.options.title ?? ""} description={active?.options.description}
+      title={active?.options.title ?? ""} description={active?.options.description} tone={active?.options.tone}
       footer={active && <>
         <Button type="button" {...(ui?.Button ? { variant: "outline" } : { className: "rounded-md border border-input px-3 py-2" })}
           onClick={() => settle(active.kind === "confirm" ? false : null)}>{active.options.cancel_label ?? "取消"}</Button>
@@ -77,8 +80,8 @@ export function DialogProvider({ children }: { children: ReactNode }) {
           onClick={() => settle(active.kind === "confirm" ? true : value)}>{active.options.confirm_label ?? "确定"}</Button>
       </>}>
       {active?.kind === "prompt" && <form onSubmit={(event) => { event.preventDefault(); settle(value); }}>
-        <input ref={input} type="text" value={value} onChange={(event) => setValue(event.target.value)}
-          placeholder={active.options.placeholder} aria-label={active.options.title}
+        <input ref={input} type={active.options.input_type ?? "text"} value={value} onChange={(event) => setValue(event.target.value)}
+          placeholder={active.options.placeholder} aria-label={active.options.input_label ?? active.options.title}
           className="w-full rounded-md border border-input bg-background px-3 py-2 text-foreground focus-visible:outline-2 focus-visible:outline-ring" />
       </form>}
     </DialogBox>
