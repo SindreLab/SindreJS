@@ -130,3 +130,17 @@ test("all JS MediaPipe task classes have creators", () => {
   }
   expect(typeof genai.get_llm_inference).toBe("function");
 });
+
+
+test("DialogBox exposes explicit tone and disables the close control while submitting", () => {
+  const locked = renderToStaticMarkup(
+    <DialogBox open dismissible={false} tone="danger" title="确认操作" onOpenChange={() => {}}>正文</DialogBox>
+  );
+  expect(locked).toContain('data-sindre-dialog-tone="danger"');
+  expect(locked).toMatch(/<button[^>]*disabled=""[^>]*aria-label="关闭"/);
+  const normal = renderToStaticMarkup(
+    <DialogBox open title="删除" onOpenChange={() => {}}>正文</DialogBox>
+  );
+  expect(normal).toContain('data-sindre-dialog-tone="default"');
+  expect(normal).not.toMatch(/<button[^>]*disabled=/);
+});
