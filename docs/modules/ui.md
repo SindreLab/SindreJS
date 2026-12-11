@@ -258,3 +258,6 @@ import { Carousel } from "sindre/ui/swiper";
 - Lucide 仅由常规 React UI 组件按图标具名导入；`general`、AI 和独立的视频入口不加载 Lucide。图标与文字一起显示时将 SVG 标记为装饰；只有图标的关闭按钮提供 `aria-label`。
 - Sonner 只由 `sindre/ui/toast` 引入；在应用根部挂载一次 `ToastHost`，服务端渲染时不调用 `show_toast`。
 - NProgress 只由 `sindre/ui/progress` 引入；全局仅挂载一个 `ProgressHost`，卸载时会还原它设置的 CSS 变量。
+
+
+订单提交等异步业务使用受控 `DialogBox`，提交期间传入 `dismissible={false}` 并禁用业务提交/取消按钮；由业务状态决定何时关闭。原生 Escape 交给受控状态处理，shadcn 映射须转发 `onEscapeKeyDown`、`onInteractOutside` 和 `showCloseButton`。通过 `tone="danger"` 声明危险操作，宿主可使用 `data-sindre-dialog-tone` 设置颜色，不从标题文字猜测。`DialogProvider` 的 confirm/prompt 支持 `tone`，prompt 支持 `input_type` (`text` / `password`) 和 `input_label`。上述参数均可选，默认保持现有调用行为。
