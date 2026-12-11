@@ -15,10 +15,14 @@ export interface DialogBoxProps {
   footer?: ReactNode;
   closeLabel?: string;
   className?: string;
+  /** 是否允许用户关闭；异步提交期间设为 false。 */
+  dismissible?: boolean;
+  /** 明确的操作语义，不根据标题文字推断。 */
+  tone?: "default" | "danger";
 }
 
 /** Controlled dialog using the host shadcn primitives, or a native modal fallback. */
-export function DialogBox({ open, onOpenChange, title, description, children, footer, closeLabel = "关闭", className }: DialogBoxProps) {
+export function DialogBox({ open, onOpenChange, title, description, children, footer, closeLabel = "关闭", className, dismissible = true, tone = "default" }: DialogBoxProps) {
   const ui = useShadcnComponents();
   const dialog = useRef<HTMLDialogElement>(null);
   const onOpenChangeRef = useRef(onOpenChange);
@@ -34,8 +38,11 @@ export function DialogBox({ open, onOpenChange, title, description, children, fo
   }, [open, ui]);
 
   if (ui?.Dialog && ui.DialogContent && ui.DialogHeader && ui.DialogTitle) {
-    return <ui.Dialog open={open} onOpenChange={onOpenChange}>
-      <ui.DialogContent className={className}>
+    return <ui.Dialog open={open} onOpenChange={(next: boolean) => { if (next || dismissible) onOpenChange(next); }}>
+      <ui.DialogContent className={className} data-sindre-dialog-tone={tone}
+        showCloseButton={dismissible}
+        onEscapeKeyDown={(event: Event) => { if (!dismissible) event.preventDefault(); }}
+        onInteractOutside={(event: Event) => { if (!dismissible) event.preventDefault(); }}>
         <ui.DialogHeader>
           <ui.DialogTitle>{title}</ui.DialogTitle>
           {description && (ui.DialogDescription ? <ui.DialogDescription>{description}</ui.DialogDescription> : <p>{description}</p>)}
@@ -45,10 +52,16 @@ export function DialogBox({ open, onOpenChange, title, description, children, fo
       </ui.DialogContent>
     </ui.Dialog>;
   }
-  return <dialog ref={dialog} onClose={() => { if (openRef.current) onOpenChangeRef.current(false); }} className={cn("w-[min(32rem,calc(100vw-2rem))] rounded-xl border border-border bg-background p-6 text-foreground shadow-xl backdrop:bg-black/50", className)} aria-label={title}>
+  return <dialog ref={dialog} data-sindre-dialog-tone={tone}
+    onCancel={(event) => {
+      // 原生 Escape 默认会先关闭元素；交由受控状态决定是否关闭。
+      event.preventDefault();
+      if (dismissible) onOpenChange(false);
+    }}
+    onClose={() => { if (openRef.current) onOpenChangeRef.current(false); }} className={cn("w-[min(32rem,calc(100vw-2rem))] rounded-xl border border-border bg-background p-6 text-foreground shadow-xl backdrop:bg-black/50", className)} aria-label={title}>
     <div className="mb-4 flex items-start justify-between gap-4">
       <div><h2 className="text-lg font-semibold">{title}</h2>{description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}</div>
-      <button type="button" onClick={() => onOpenChange(false)} aria-label={closeLabel} className="rounded-md px-2 py-1 text-muted-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"><X size={18} aria-hidden="true" /></button>
+      <button type="button" disabled={!dismissible} onClick={() => { if (dismissible) onOpenChange(false); }} aria-label={closeLabel} className="rounded-md px-2 py-1 text-muted-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"><X size={18} aria-hidden="true" /></button>
     </div>
     {children}
     {footer && <div className="mt-6 flex justify-end gap-2">{footer}</div>}
