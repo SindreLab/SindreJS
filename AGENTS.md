@@ -1,6 +1,12 @@
 # SindreJS 工作约定
 
-SindreJS 是共享 TypeScript 库，不是 OralCloud 或 Studio 的业务应用。先读 [模块入口](docs/README.md) 和 [UI 验收指南](docs/guides/ui-acceptance.md)，再改代码。Bun、TypeScript 和现有命名约定沿用；不把可选图形、AI、UI 引擎拉入根入口。
+SindreJS 是以 Web 为主的共享 TypeScript 库，不是 OralCloud 或 Studio 的业务应用。验收桌面和移动浏览器，不新增原生 App 框架；保留既有 Node.js / Bun 工具入口。先读 [模块入口](docs/README.md) 和 [UI 验收指南](docs/guides/ui-acceptance.md)，再改代码。
+
+## 依赖边界
+
+- 每种职责默认只用一套库。先查项目已有实现、浏览器原生能力与下游宿主。已有 shadcn/Radix 就通过宿主接口复用，不额外带一套组件框架；原生按钮、表单等能满足时直接用，但不要手写一套替代成熟的可访问组件、渲染或媒体底层。
+- 交付运行依赖只放共享接口必需的部分；React、3D、媒体、推理等按入口作可选宿主依赖。重功能从明确的子入口按需加载；不将它们或 Node 专用模块拉入浏览器默认入口。Storybook、Playwright、构建插件仅限开发和验收，发行 tarball 不收录预览、测试与依赖目录。
+- 增删、合并依赖时在 PR 写明已有调用、职责与不能替换的原因；比较依赖树、浏览器压缩产物及支持的运行环境。不能为了少一个包名导致首包变重、丢语义或收窄兼容。验证实际发行 tarball 能在独立项目使用，检查改动前的公共入口与宿主覆盖方式。
 
 ## UI 改动要用哪些能力
 

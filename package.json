@@ -274,7 +274,6 @@
     "@types/react": "^19.0.0",
     "@types/three": "^0.180.0",
     "@vidstack/react": "^1.15.6",
-    "@vitejs/plugin-react": "6.3.1",
     "langchain": "^1.5.15",
     "lucide-react": "^1.52.0",
     "nprogress": "^0.2.0",
