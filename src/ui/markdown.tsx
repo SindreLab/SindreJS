@@ -1,9 +1,9 @@
 "use client";
 
-import { isValidElement, useState, type ReactNode } from "react";
+import { isValidElement, type ReactNode } from "react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { Check, Copy } from "lucide-react";
+import { CopyButton } from "./widgets/index.js";
 import { useShadcnComponents } from "./shadcn.js";
 import { cn } from "./styles.js";
 
@@ -23,16 +23,9 @@ export function MarkdownView({ source, className }: { source: string; className?
 export function CodeBlock({ code, language, className, copyLabel = "复制代码" }: {
   code: string; language?: string; className?: string; copyLabel?: string;
 }) {
-  const [copied, setCopied] = useState(false);
-  const ui = useShadcnComponents();
-  async function copy() {
-    await navigator.clipboard.writeText(code);
-    setCopied(true);
-  }
   return <div className={cn("min-w-0 rounded-md border border-border bg-muted text-foreground", className)}>
     <div className="flex items-center justify-between gap-2 border-b border-border p-2">{language && <span>{language}</span>}
-      {ui ? <ui.Button type="button" variant="ghost" size="sm" onClick={copy} aria-label={copyLabel}>{copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}{copied ? "已复制" : copyLabel}</ui.Button> :
-        <button type="button" onClick={copy} aria-label={copyLabel} className="inline-flex items-center gap-2">{copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}{copied ? "已复制" : copyLabel}</button>}
+      <CopyButton value={code} label={copyLabel} aria-label={copyLabel} />
     </div>
     <pre className="overflow-x-auto p-3"><code>{code}</code></pre>
   </div>;
