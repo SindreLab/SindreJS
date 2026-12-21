@@ -1,0 +1,197 @@
+/* Only opt-in scopes. No :root, no body class or runtime theme mutation. */
+@import "./controls.css";
+
+@layer sindre-theme {
+  :where([data-sindre-theme]) {
+    color-scheme: light dark;
+    --_canvas-light: #eef0f2;
+    --_canvas-dark: #171c22;
+    --_panel-light: #f7f8fa;
+    --_panel-dark: #232b34;
+    --_surface-dark: #2b3641;
+    --_ink-dark: #f0f4fa;
+    --_edge-light: #c3cbd4;
+    --_edge-dark: #566578;
+    --_hover-light: #e8eef5;
+    --_hover-dark: #394857;
+    --_accent-light: #2c5286;
+    --_accent-dark: #a6c9f5;
+    --sindre-feature-background: none;
+    --sindre-canvas: var(--_canvas-light);
+    --sindre-panel: var(--_panel-light);
+    --_sindre-base-surface: #fff;
+    --sindre-surface: var(--_sindre-base-surface);
+    --sindre-ink: #202834;
+    --sindre-edge: var(--_edge-light);
+    --sindre-hover: var(--_hover-light);
+    --sindre-accent: var(--_accent-light);
+    --sindre-on-accent: #fff;
+    --sindre-danger: #a43845;
+    --sindre-on-danger: #fff;
+    --sindre-muted-ink: #556275;
+    --sindre-focus: var(--sindre-accent);
+    --sindre-selected: color-mix(in srgb, var(--sindre-surface) 82%, var(--sindre-accent));
+    --sindre-selected-ink: var(--sindre-ink);
+    --sindre-font-family: var(--font-sans, system-ui, -apple-system, "Segoe UI", sans-serif);
+    --_sindre-control-min: 34px;
+    --sindre-control-height: var(--_sindre-control-min);
+    background: var(--sindre-canvas);
+    color: var(--sindre-ink);
+    font-family: var(--sindre-font-family);
+  }
+  /* Switch palette colors together instead of briefly crossing low-contrast colors. */
+  :where([data-sindre-theme]) :where([data-sindre-action]:not([data-sindre-part="icon-button"])) {
+    transition-property: box-shadow, transform;
+  }
+  :where([data-sindre-theme="premium"]) {
+    --_canvas-light: #efece8;
+    --_canvas-dark: #221e24;
+    --_panel-light: #faf7f4;
+    --_panel-dark: #2d2733;
+    --_surface-dark: #37303f;
+    --_edge-light: #cfc2c8;
+    --_edge-dark: #6a5975;
+    --_hover-light: #eee7ef;
+    --_hover-dark: #4b4054;
+    --_accent-light: #573d70;
+    --_accent-dark: #d9c1f5;
+  }
+  :where([data-sindre-theme="studio"]) {
+    --_canvas-light: #e8edf0;
+    --_canvas-dark: #151d22;
+    --_panel-light: #f2f5f6;
+    --_panel-dark: #1f2a31;
+    --_surface-dark: #26353e;
+    --_edge-light: #b4c2cb;
+    --_edge-dark: #4f6674;
+    --_hover-light: #e0ecf1;
+    --_hover-dark: #344b58;
+    --_accent-light: #245b79;
+    --_accent-dark: #98d4ef;
+  }
+  :where([data-sindre-theme="minimal"]) {
+    --_canvas-light: #f2f2f2;
+    --_canvas-dark: #191919;
+    --_panel-light: #f8f8f8;
+    --_panel-dark: #212121;
+    --_surface-dark: #242424;
+    --_edge-light: #c8c8c8;
+    --_edge-dark: #606060;
+    --_hover-light: #ececec;
+    --_hover-dark: #393939;
+    --_accent-light: #232323;
+    --_accent-dark: #eaeaea;
+  }
+  :where([data-sindre-theme="enterprise"]) {
+    --_canvas-light: #eef0f7;
+    --_canvas-dark: #1c2133;
+    --_panel-light: #f5f7fb;
+    --_panel-dark: #252d45;
+    --_surface-dark: #2b3651;
+    --_edge-light: #bac4da;
+    --_edge-dark: #687a9b;
+    --_hover-light: #e7ebf6;
+    --_hover-dark: #405172;
+    --_accent-light: #414f98;
+    --_accent-dark: #b8c6f9;
+  }
+  :where([data-sindre-theme="creative"]) {
+    --_canvas-light: #f0e8f3;
+    --_canvas-dark: #231c36;
+    --_panel-light: #faf3fa;
+    --_panel-dark: #302346;
+    --_surface-dark: #463159;
+    --_edge-light: #c7adc9;
+    --_edge-dark: #806792;
+    --_hover-light: #f0e3f6;
+    --_hover-dark: #57416c;
+    --_accent-light: #872b72;
+    --_accent-dark: #f4a7dc;
+    /* A featured accent surface is optional; it is not painted on the app shell. */
+    --sindre-feature-background: linear-gradient(
+      112deg, light-dark(#f5edf9, #302046) 5%, light-dark(#e4eaf8, #242e50) 96%
+    );
+  }
+  :where([data-sindre-mode="light"]) { color-scheme: light; }
+  :where([data-sindre-mode="dark"]) { color-scheme: dark; }
+  @supports (color: light-dark(black, white)) {
+    :where([data-sindre-theme]) {
+      --sindre-canvas: light-dark(var(--_canvas-light), var(--_canvas-dark));
+      --sindre-panel: light-dark(var(--_panel-light), var(--_panel-dark));
+      --_sindre-base-surface: light-dark(#fff, var(--_surface-dark));
+      --sindre-ink: light-dark(#202834, var(--_ink-dark));
+      --sindre-edge: light-dark(var(--_edge-light), var(--_edge-dark));
+      --sindre-hover: light-dark(var(--_hover-light), var(--_hover-dark));
+      --sindre-accent: light-dark(var(--_accent-light), var(--_accent-dark));
+      --sindre-on-accent: light-dark(#fff, #171b22);
+      --sindre-danger: light-dark(#a43845, #f4aab1);
+      --sindre-on-danger: light-dark(#fff, #371b20);
+      --sindre-muted-ink: light-dark(#556275, #b3bfd0);
+    }
+  }
+  :where([data-sindre-density="compact"]) {
+    --_sindre-control-min: 30px;
+    --sindre-control-padding: 9px;
+    --sindre-control-gap: 5px;
+    --sindre-space: 8px;
+  }
+  :where([data-sindre-density="normal"]) {
+    --_sindre-control-min: 34px;
+    --sindre-control-padding: 11px;
+    --sindre-control-gap: 6px;
+    --sindre-space: 12px;
+  }
+  :where([data-sindre-density="comfortable"]) {
+    --_sindre-control-min: 40px;
+    --sindre-control-padding: 15px;
+    --sindre-control-gap: 7px;
+    --sindre-space: 16px;
+  }
+  @media (pointer: coarse) {
+    :where([data-sindre-theme]) { --sindre-control-height: max(44px, var(--_sindre-control-min)); }
+  }
+  :where([data-sindre-radius="sharp"]) { --sindre-control-radius: 3px; }
+  :where([data-sindre-radius="rounded"]) { --sindre-control-radius: 7px; }
+  :where([data-sindre-radius="soft"]) { --sindre-control-radius: 12px; }
+
+  :where([data-sindre-material="flat"]) { --sindre-rest-shadow: none; }
+  :where([data-sindre-material="elevated"]) {
+    --sindre-rest-shadow: inset 0 1px 0 #ffffff30, 0 1px 0 #14253c38, 0 3px 7px #14253c28;
+  }
+  :where([data-sindre-material="glass"]) {
+    --sindre-surface: color-mix(in srgb, var(--_sindre-base-surface) 72%, transparent);
+    --sindre-rest-shadow: inset 0 1px 0 #ffffff44, 0 1px 3px #14253c24;
+  }
+  :where([data-sindre-material="solid"]) {
+    --sindre-rest-shadow: inset 0 1px 0 #ffffff2c, 0 1px 0 #14253c63, 0 2px 2px #14253c20;
+  }
+  :where([data-sindre-motion-profile]) {
+    --sindre-motion-distance: 4px;
+    --sindre-transition: 180ms;
+    --sindre-press: 100ms;
+    --sindre-motion-ease: cubic-bezier(0.2, 0.65, 0.2, 1);
+    --sindre-press-ease: var(--sindre-motion-ease);
+    --sindre-active-transform: translateY(1px);
+    --sindre-primary-signal: none;
+    --sindre-progress-animation: sindre-control-progress 800ms ease-in-out infinite alternate;
+  }
+  :where([data-sindre-motion-profile="spring"]) {
+    --sindre-transition: 220ms;
+    --sindre-motion-ease: cubic-bezier(0.3, 1.23, 0.57, 1);
+    --sindre-press-ease: cubic-bezier(0.25, 0.65, 0.3, 1);
+    --sindre-active-transform: translateY(1px) scale(0.985);
+  }
+  :where([data-sindre-motion-profile="mechanical"]) {
+    --sindre-transition: 150ms;
+    --sindre-press: 90ms;
+    --sindre-motion-ease: cubic-bezier(0.2, 0.75, 0.16, 1);
+    --sindre-primary-signal: sindre-primary-actuation;
+  }
+  :where([data-sindre-motion-profile="none"]) {
+    --sindre-motion-distance: 0px;
+    --sindre-transition: 0ms;
+    --sindre-press: 0ms;
+    --sindre-active-transform: none;
+    --sindre-progress-animation: none;
+  }
+}
