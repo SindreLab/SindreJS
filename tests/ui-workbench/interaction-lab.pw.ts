@@ -93,8 +93,12 @@ test("collapsed panel really removes descendants from focus and phone controls f
     await expect(page.getByRole("button",{name:"展开图层栏"})).toHaveAttribute("aria-expanded","false");
     await expect(page.getByRole("complementary",{name:"图层栏"})).toHaveCount(0);
     await expect(page.getByRole("button",{name:/外轮廓/})).toHaveCount(0);
+    expect(await page.locator(".il-layers").evaluate(el => el.inert)).toBe(true);
+    await page.getByRole("button",{name:"导出快照"}).focus(); await page.keyboard.press("Tab");
+    await expect(page.getByRole("tab",{name:"导出设置"})).toBeFocused();
     await page.getByRole("button",{name:"展开图层栏"}).press("Enter");
     await expect(page.getByRole("button",{name:/外轮廓/})).toBeVisible();
+    expect(await page.locator(".il-layers").evaluate(el => el.inert)).toBe(false);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth+1)).toBe(true);
     if(width===390) await snap(page,"mobile-390x844.png");
   }
@@ -117,6 +121,31 @@ test("press feedback really deactivates on touch cancellation before any command
     await primary.tap(); await expect(page.getByRole("dialog",{name:"导出快照"})).toBeVisible();
     await page.getByRole("button",{name:"取消"}).tap();await expect(page.getByRole("dialog")).toBeHidden();
   }finally{await ctx.close();}
+});
+
+test("explicit none starts no surface or skeleton keyframes in its own host scope",async({page})=>{
+  await go(page);
+  // Exercise the public CSS composition contract on a local subtree, independent of the ambient story preset.
+  await page.locator(".il").evaluate(el=>{
+    el.setAttribute("data-sindre-motion-profile","none");
+    (el as HTMLElement).style.setProperty("--sindre-primary-signal","none");
+  });
+  const primary=page.getByRole("button",{name:"导出快照"});
+  await primary.focus(); await page.keyboard.down("Space");
+  try {
+    expect(await primary.locator("[data-sindre-action-label]").evaluate(el=>getComputedStyle(el,"::after").animationName)).toBe("none");
+  } finally { await page.keyboard.up("Space"); }
+  await page.keyboard.press("Escape"); await expect(primary).toBeFocused();
+  const trigger=page.getByRole("button",{name:"更多图层操作"});
+  await trigger.press("ArrowDown"); const menu=page.getByRole("menu");
+  await expect(menu).toBeVisible(); await expect(menu).toHaveCSS("animation-name","none");
+  await page.keyboard.press("Escape"); await expect(menu).toBeHidden(); await expect(trigger).toBeFocused();
+  await page.getByRole("tab",{name:"显示设置"}).press("Space");
+  await page.getByRole("switch",{name:"预览加载态"}).check();
+  const skeleton=page.locator('[data-sindre-part="skeleton"]');
+  expect(await skeleton.evaluate(el=>getComputedStyle(el,"::after").animationName)).toBe("none");
+  const card=page.locator("figure.il-figure"); await card.hover();
+  await expect(card).toHaveCSS("translate","none");
 });
 
 for(const policy of ["reduced","forced"] as const) test(policy+" motion keeps selected positions and stops decorative animations",async({page})=>{

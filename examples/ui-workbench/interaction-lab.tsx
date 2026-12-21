@@ -1,4 +1,4 @@
-import { useId, useState, type CSSProperties, type HTMLAttributes } from "react";
+import { useCallback, useId, useState, type CSSProperties, type HTMLAttributes } from "react";
 import { Download, Ellipsis, Eye, Layers3, PanelLeftClose, PanelLeftOpen, RotateCcw } from "lucide-react";
 import { DropdownMenu, Tabs, Tooltip } from "radix-ui";
 import { ActionButton, IconButton } from "sindre/ui/actions";
@@ -28,6 +28,8 @@ export function InteractionLab() {
   const uid = useId();
   const [portal, setPortal] = useState<HTMLDivElement | null>(null);
   const [side, setSide] = useState(true), [tab, setTab] = useState("export");
+  // React 18 does not serialize the boolean inert attribute. Set the DOM property for both 18 and 19.
+  const syncPanel = useCallback((node: HTMLElement | null) => { if (node) node.inert = !side; }, [side]);
   const [selection, setSelection] = useState([...full]);
   const [file, setFile] = useState("section-01"), [width, setWidth] = useState(2);
   const [labels, setLabels] = useState(true), [busySpecimen, setBusySpecimen] = useState(false);
@@ -79,7 +81,7 @@ export function InteractionLab() {
           <ActionButton className="il-primary" tone="primary" disabled={!ready} onClick={() => setConfirm(true)}><Download size={14}/>导出快照</ActionButton>
         </div>
         <div className="il-body">
-          <aside id={panelId} aria-label="图层栏" aria-hidden={!side} inert={!side} data-sindre-part="sidebar" className="il-layers">
+          <aside id={panelId} aria-label="图层栏" aria-hidden={!side} ref={syncPanel} data-sindre-part="sidebar" className="il-layers">
             <div className="il-layer-inner"><h2>图层 <span>{layers.length}</span></h2>
               {layers.map((layer, i) => <button className="il-layer" data-sindre-part="card" key={layer.id} type="button"
                 aria-pressed={selection.includes(layer.id)} onClick={() => toggleLayer(layer.id)}>

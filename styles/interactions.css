@@ -5,10 +5,14 @@
   :where([data-sindre-motion-profile]) {
     --_sindre-lift: -1px;
     --_sindre-play-skeleton: sindre-skeleton-sheen;
+    --_sindre-surface-in: sindre-surface-in;
+    --_sindre-surface-out: sindre-surface-out;
   }
   :where([data-sindre-motion-profile="none"]) {
     --_sindre-lift: 0px;
     --_sindre-play-skeleton: none;
+    --_sindre-surface-in: none;
+    --_sindre-surface-out: none;
   }
 
   :where([data-sindre-part="icon-button"]) {
@@ -99,10 +103,12 @@
   }
   :where([data-sindre-part="dialog"]:not(dialog), [data-sindre-part="menu"], [data-sindre-part="tooltip"]):where([data-state="open"], [data-state="instant-open"], [data-state="delayed-open"]) {
     animation: sindre-surface-in var(--sindre-transition, 180ms) var(--sindre-motion-ease, ease) both;
+    animation-name: var(--_sindre-surface-in, sindre-surface-in);
   }
   :where([data-sindre-part="dialog"]:not(dialog), [data-sindre-part="menu"], [data-sindre-part="tooltip"]):where([data-state="closed"]) {
     pointer-events: none;
     animation: sindre-surface-out var(--sindre-press, 100ms) ease-in both;
+    animation-name: var(--_sindre-surface-out, sindre-surface-out);
   }
   @keyframes sindre-surface-in { from { opacity: 0; scale: .985; } to { opacity: 1; scale: 1; } }
   @keyframes sindre-surface-out { from { opacity: 1; scale: 1; } to { opacity: 0; scale: .985; } }
@@ -128,7 +134,8 @@
   :where([data-sindre-part="skeleton"])::after {
     content: ""; position: absolute; inset: 0; pointer-events: none;
     background: linear-gradient(105deg, transparent 24%, #ffffff55 50%, transparent 76%);
-    animation: var(--_sindre-play-skeleton, sindre-skeleton-sheen) 1.75s ease-in-out infinite;
+    animation: sindre-skeleton-sheen 1.75s ease-in-out infinite;
+    animation-name: var(--_sindre-play-skeleton, sindre-skeleton-sheen);
   }
   @keyframes sindre-skeleton-sheen { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
 }

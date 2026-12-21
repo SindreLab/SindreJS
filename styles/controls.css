@@ -121,7 +121,8 @@
     background: currentColor;
     opacity: 0.85;
     border-radius: 2px;
-    animation: var(--sindre-progress-animation, sindre-control-progress) 0.8s ease-in-out infinite alternate;
+    animation: sindre-control-progress 0.8s ease-in-out infinite alternate;
+    animation-name: var(--sindre-progress-animation, sindre-control-progress);
   }
   :where([data-sindre-action-group]) {
     display: inline-flex;
@@ -151,7 +152,8 @@
     :where(
       [data-sindre-action][data-tone="primary"]:enabled:is(:active:not([data-sindre-contact]), [data-sindre-contact="held"]):not([aria-disabled="true"]):not([aria-busy="true"]):not([aria-pressed])
     ) > :where([data-sindre-action-label])::after {
-      animation: var(--sindre-primary-signal, sindre-primary-actuation) 120ms linear 1 forwards;
+      animation: sindre-primary-actuation 120ms linear 1 forwards;
+      animation-name: var(--sindre-primary-signal, sindre-primary-actuation);
     }
     @keyframes sindre-primary-actuation {
       0% {
