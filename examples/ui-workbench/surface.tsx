@@ -128,7 +128,7 @@ function ReviewModel({ section, lines, base, grid, mode, reset }: SurfaceProps) 
   return (
     <>
       <ReviewCamera reset={reset} />
-      <directionalLight position={[-6, 5, -2]} intensity={0.85} color="#eef3fa" />
+      <directionalLight position={[-4, 9, -6]} intensity={1.08} color="#f7f7f6" />
       {grid && (
         <Grid args={[13, 13]} position={[0, BASE - 0.014, 0]}
           cellSize={1} cellThickness={0.45} cellColor="#bac2cc"
