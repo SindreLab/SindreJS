@@ -95,6 +95,16 @@
       "default": "./dist/ui/actions/index.js"
     },
     "./ui/controls.css": "./styles/controls.css",
+    "./ui/theme": {
+      "types": "./dist/ui/theme/index.d.ts",
+      "default": "./dist/ui/theme/index.js"
+    },
+    "./ui/theme/tokens": {
+      "types": "./dist/ui/theme/tokens.d.ts",
+      "default": "./dist/ui/theme/tokens.js"
+    },
+    "./ui/theme.css": "./styles/theme.css",
+    "./ui/interactions.css": "./styles/interactions.css",
     "./ui/widgets": {
       "types": "./dist/ui/widgets/index.d.ts",
       "default": "./dist/ui/widgets/index.js"
@@ -262,7 +272,7 @@
     "@mediapipe/tasks-text": "^1.0.1",
     "@mediapipe/tasks-vision": "*",
     "@playwright/test": "1.66.1",
-    "@radix-ui/react-dialog": "1.3.6",
+    "radix-ui": "1.9.1",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.1",
     "@storybook/react-vite": "11.0.7",

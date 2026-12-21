@@ -46,7 +46,7 @@ export function DialogBox({ open, onOpenChange, title, description, children, fo
 
   if (ui?.Dialog && ui.DialogContent && ui.DialogHeader && ui.DialogTitle) {
     return <ui.Dialog open={open} onOpenChange={(next: boolean) => { if (next || dismissible) onOpenChange(next); }}>
-      <ui.DialogContent className={className}
+      <ui.DialogContent data-sindre-part="dialog" className={className}
         onOpenAutoFocus={() => { origin.current = document.activeElement instanceof HTMLElement ? document.activeElement : null; }}
         onCloseAutoFocus={(event: Event) => { if (origin.current?.isConnected) { event.preventDefault(); origin.current.focus(); } origin.current = null; }} {...(!dismissible ? { showCloseButton: false, onEscapeKeyDown: (e: Event) => e.preventDefault(), onInteractOutside: (e: Event) => e.preventDefault() } : {})}>
         <ui.DialogHeader>
@@ -58,7 +58,7 @@ export function DialogBox({ open, onOpenChange, title, description, children, fo
       </ui.DialogContent>
     </ui.Dialog>;
   }
-  return <dialog ref={dialog} aria-describedby={description ? descriptionId : undefined} onCancel={(event) => { event.preventDefault(); if (dismissible) onOpenChangeRef.current(false); }}
+  return <dialog data-sindre-part="dialog" ref={dialog} aria-describedby={description ? descriptionId : undefined} onCancel={(event) => { event.preventDefault(); if (dismissible) onOpenChangeRef.current(false); }}
     onClose={(event) => {
       const element = event.currentTarget;
       const ownEvents = nativeCloses.current.get(element) ?? 0;

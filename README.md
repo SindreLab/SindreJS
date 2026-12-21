@@ -18,6 +18,7 @@
 | `sindre/ai/tfjs` | TensorFlow.js 推理 |
 | `sindre/ai/onnx/web`、`sindre/ai/onnx/node` | ONNX Runtime Web / Node |
 | `sindre/ui/actions`、`sindre/ui/controls.css` | [可复用操作按钮、分组与 Storybook 视觉验收](docs/guides/ui-acceptance.md) |
+| `sindre/ui/theme`、`sindre/ui/theme.css` | [六套可组合的 Web 主题、独立模式与品牌覆盖](docs/guides/theme-workbench.md) |
 | `sindre/ui/react` | shadcn/ui Provider、React 通知与状态组件 |
 | `sindre/ui/toast` | Sonner 操作通知 |
 | `sindre/ui/progress` | NProgress 顶部进度条与异步任务跟踪 |

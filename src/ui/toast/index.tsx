@@ -28,7 +28,7 @@ export function ToastHost({ position = "bottom-right", toastOptions, ...props }:
       ...toastOptions,
       classNames: {
         ...toastOptions?.classNames,
-        toast: cn("rounded-xl border border-border bg-background text-foreground shadow-md", toastOptions?.classNames?.toast),
+        toast: cn("sindre-interaction-toast rounded-xl border border-border bg-background text-foreground shadow-md", toastOptions?.classNames?.toast),
         title: cn("font-medium text-foreground", toastOptions?.classNames?.title),
         description: cn("text-muted-foreground", toastOptions?.classNames?.description),
         actionButton: cn("rounded-md bg-primary px-3 py-1.5 font-medium text-primary-foreground hover:opacity-90", toastOptions?.classNames?.actionButton),

@@ -1,0 +1,169 @@
+/* Explicit opt-in for real native/host semantics. Mark the element, not its page.
+   This stylesheet supplies presentation; keyboard, labels, values and portal ownership
+   stay with the native control or the host's existing primitive. */
+@layer sindre-interactions {
+  :where([data-sindre-motion-profile]) {
+    --_sindre-lift: -1px;
+    --_sindre-play-skeleton: sindre-skeleton-sheen;
+    --_sindre-surface-in: sindre-surface-in;
+    --_sindre-surface-out: sindre-surface-out;
+  }
+  :where([data-sindre-motion-profile="none"]) {
+    --_sindre-lift: 0px;
+    --_sindre-play-skeleton: none;
+    --_sindre-surface-in: none;
+    --_sindre-surface-out: none;
+  }
+
+  :where([data-sindre-part="icon-button"]) {
+    inline-size: var(--sindre-control-height, 32px);
+    min-inline-size: var(--sindre-control-height, 32px);
+    padding-inline: 0;
+    transition-property: background-color, color, box-shadow, border-color, transform, scale;
+  }
+  :where([data-sindre-part="icon-button"]:enabled:is(:active:not([data-sindre-contact]), [data-sindre-contact="held"])) {
+    scale: var(--sindre-icon-pressed-scale, .96);
+  }
+
+  :where([data-sindre-part="card"]:is(button, a[href])) {
+    transition: translate var(--sindre-transition, 180ms) var(--sindre-motion-ease, ease),
+      border-color var(--sindre-transition, 180ms), background-color var(--sindre-transition, 180ms);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :where([data-sindre-part="card"]:is(button:enabled, a[href]):not([aria-disabled="true"]):hover) {
+      translate: 0 var(--_sindre-lift, -1px);
+    }
+  }
+  :where([data-sindre-part="card"]:is(button, a[href]):focus-visible, [data-sindre-part="field"]:focus-visible,
+    [data-sindre-part="switch"]:focus-visible, [data-sindre-part="slider"]:focus-visible) {
+    outline: 2px solid var(--sindre-focus, var(--ring, #285fa8));
+    outline-offset: 2px;
+  }
+  :where([data-sindre-part="field"]) {
+    border: 1px solid var(--sindre-edge, var(--input, #aab3bf));
+    border-radius: var(--sindre-control-radius, 6px);
+    background: var(--sindre-surface, var(--background, white));
+    color: var(--sindre-ink, var(--foreground, #282d35));
+    padding: .35em .65em;
+    transition: border-color var(--sindre-transition, 180ms) var(--sindre-motion-ease, ease);
+  }
+  :where([data-sindre-part="field"]:focus) { border-color: var(--sindre-focus, var(--ring, #285fa8)); }
+  :where([data-sindre-part="field"][aria-invalid="true"]) { border-color: var(--sindre-danger, #a73f42); }
+
+  /* Native checkbox retains Space, label activation and form submission. */
+  :where(input[type="checkbox"][data-sindre-part="switch"]) {
+    appearance: none; cursor: pointer; position: relative; flex: none;
+    inline-size: 36px; block-size: 22px; box-sizing: border-box;
+    margin: 0; border: 1px solid var(--sindre-edge, #aab3bf); border-radius: 100vmax;
+    background: var(--sindre-hover, #d8dde4);
+    transition: background-color var(--sindre-transition, 180ms), border-color var(--sindre-transition, 180ms);
+  }
+  :where(input[type="checkbox"][data-sindre-part="switch"])::before {
+    content: ""; position: absolute; inset-inline-start: 2px; inset-block-start: 2px;
+    inline-size: 16px; block-size: 16px; border-radius: 50%;
+    background: color-mix(in srgb, var(--sindre-ink, #28323e) 68%, var(--sindre-surface, #fff));
+    box-shadow: 0 1px 2px #18273865;
+    transition: translate var(--sindre-transition, 180ms) var(--sindre-motion-ease, cubic-bezier(.2,.78,.25,1));
+  }
+  :where(input[type="checkbox"][data-sindre-part="switch"]:checked) {
+    background: var(--sindre-accent, #2c5286); border-color: var(--sindre-accent, #2c5286);
+  }
+  :where(input[type="checkbox"][data-sindre-part="switch"]:checked)::before {
+    background: var(--sindre-on-accent, #fff); translate: 14px 0;
+  }
+  :where(input[type="checkbox"][data-sindre-part="switch"]:checked:dir(rtl))::before { translate: -14px 0; }
+  :where(input[type="checkbox"][data-sindre-part="switch"]:disabled) { opacity: .55; cursor: default; }
+  :where(input[type="range"][data-sindre-part="slider"]) {
+    accent-color: var(--sindre-accent, #2c5286); cursor: pointer; min-block-size: 24px;
+  }
+  :where(input[type="range"][data-sindre-part="slider"]:active) { cursor: ew-resize; outline: 2px solid var(--sindre-focus, #285fa8); outline-offset: 2px; }
+  :where(input[type="range"][data-sindre-part="slider"]:disabled) { cursor: default; }
+
+  /* Equal-width host Tabs. For arbitrary widths keep the host's own indicator. */
+  :where([data-sindre-part="tab-list"]) { display: flex; position: relative; isolation: isolate; }
+  :where([data-sindre-part="tab-list"] > [role="tab"]) { position: relative; flex: 1; }
+  :where([data-sindre-part="tab-indicator"]) {
+    position: absolute; inset-block: 0; inset-inline-start: 0; z-index: -1; pointer-events: none;
+    inline-size: calc(100% / var(--sindre-tab-count, 1));
+    translate: calc(100% * var(--sindre-tab-index, 0)) 0;
+    border-radius: var(--sindre-control-radius, 6px); background: var(--sindre-surface, #fff);
+    box-shadow: 0 1px 3px #2633442b;
+    transition: translate var(--sindre-transition, 180ms) var(--sindre-motion-ease, ease);
+  }
+  :where([data-sindre-part="tab-indicator"]:dir(rtl)) { translate: calc(-100% * var(--sindre-tab-index, 0)) 0; }
+
+  /* Native dialogs keep native focus/escape. Host portals keep their own presence lifecycle. */
+  :where(dialog[data-sindre-part="dialog"]) {
+    transition-property: opacity, scale, display, overlay;
+    transition-duration: var(--sindre-transition, 180ms);
+    transition-timing-function: var(--sindre-motion-ease, ease);
+    transition-behavior: allow-discrete;
+  }
+  :where(dialog[data-sindre-part="dialog"]:not([open])) { opacity: 0; scale: .985; }
+  @starting-style { :where(dialog[data-sindre-part="dialog"][open]) { opacity: 0; scale: .985; } }
+  :where([data-sindre-part="dialog"]:not(dialog), [data-sindre-part="menu"], [data-sindre-part="tooltip"]) {
+    transform-origin: var(--radix-dropdown-menu-content-transform-origin, var(--radix-tooltip-content-transform-origin, center));
+  }
+  :where([data-sindre-part="dialog"]:not(dialog), [data-sindre-part="menu"], [data-sindre-part="tooltip"]):where([data-state="open"], [data-state="instant-open"], [data-state="delayed-open"]) {
+    animation: sindre-surface-in var(--sindre-transition, 180ms) var(--sindre-motion-ease, ease) both;
+    animation-name: var(--_sindre-surface-in, sindre-surface-in);
+  }
+  :where([data-sindre-part="dialog"]:not(dialog), [data-sindre-part="menu"], [data-sindre-part="tooltip"]):where([data-state="closed"]) {
+    pointer-events: none;
+    animation: sindre-surface-out var(--sindre-press, 100ms) ease-in both;
+    animation-name: var(--_sindre-surface-out, sindre-surface-out);
+  }
+  @keyframes sindre-surface-in { from { opacity: 0; scale: .985; } to { opacity: 1; scale: 1; } }
+  @keyframes sindre-surface-out { from { opacity: 1; scale: 1; } to { opacity: 0; scale: .985; } }
+
+  :where([data-sindre-part="sidebar"]) {
+    display: grid; grid-template-columns: minmax(0, 1fr);
+    inline-size: var(--sindre-sidebar-width, 14rem); overflow: clip;
+    transition: inline-size var(--sindre-transition, 180ms) var(--sindre-motion-ease, ease);
+  }
+  :where([data-sindre-part="sidebar"][inert]) { inline-size: 0; }
+  /* Determinate progress only: set the real fraction and its accessible value in the same update. */
+  :where([data-sindre-part="progress-fill"]) {
+    display: block; block-size: 100%; inline-size: 100%; transform-origin: left center;
+    transform: scaleX(clamp(0, var(--sindre-progress-fraction, 0), 1));
+    background: var(--sindre-accent, #2c5286);
+    transition: transform var(--sindre-transition, 180ms) linear;
+  }
+  :where([data-sindre-part="progress-fill"]:dir(rtl)) { transform-origin: right center; }
+  :where([data-sindre-part="skeleton"]) {
+    display: block; position: relative; isolation: isolate; overflow: hidden;
+    background: var(--sindre-hover, #dce2e9); border-radius: var(--sindre-control-radius, 6px);
+  }
+  :where([data-sindre-part="skeleton"])::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(105deg, transparent 24%, #ffffff55 50%, transparent 76%);
+    animation: sindre-skeleton-sheen 1.75s ease-in-out infinite;
+    animation-name: var(--_sindre-play-skeleton, sindre-skeleton-sheen);
+  }
+  @keyframes sindre-skeleton-sheen { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+}
+
+/* Sonner's own CSS is intentionally outside layers. Change its timing, never the
+   swipe transform, nor other toasters in a consumer. A provider is opt-in. */
+:where([data-sindre-motion-profile]) [data-sonner-toast].sindre-interaction-toast:not([data-swiping="true"]),
+:where([data-sindre-motion-profile]) [data-sonner-toast].sindre-interaction-toast > * {
+  transition-duration: var(--sindre-transition, 180ms);
+  transition-timing-function: var(--sindre-motion-ease, ease);
+}
+
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  :where([data-sindre-part]), :where([data-sindre-part])::before, :where([data-sindre-part])::after,
+  [data-sonner-toast].sindre-interaction-toast, [data-sonner-toast].sindre-interaction-toast > * {
+    animation: none !important; transition: none !important;
+  }
+  :where([data-sindre-part="icon-button"]:enabled:active, [data-sindre-part="icon-button"][data-sindre-contact="held"]) { scale: none !important; }
+  :where([data-sindre-part="card"]:hover) { translate: none !important; }
+  :where([data-sindre-part="skeleton"])::after { content: none; }
+  @starting-style { :where(dialog[data-sindre-part="dialog"][open]) { opacity: 1; scale: 1; } }
+}
+@media (forced-colors: active) {
+  :where(input[type="checkbox"][data-sindre-part="switch"]) { appearance: auto; }
+  :where(input[type="checkbox"][data-sindre-part="switch"])::before { content: none; }
+  :where([data-sindre-part="tab-list"] > [role="tab"][aria-selected="true"]) { outline: 1px solid Highlight; }
+  :where([data-sindre-part="progress-fill"], [data-sindre-part="skeleton"]) { forced-color-adjust: none; background: Highlight; }
+}

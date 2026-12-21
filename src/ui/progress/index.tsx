@@ -18,7 +18,7 @@ const progressCSS = `
 #nprogress .spinner{display:block;position:fixed;z-index:9999;top:14px;right:14px}
 #nprogress .spinner-icon{width:18px;height:18px;box-sizing:border-box;border:2px solid transparent;border-top-color:var(--sindre-progress-color,var(--primary,#2563eb));border-left-color:var(--sindre-progress-color,var(--primary,#2563eb));border-radius:50%;animation:sindre-progress-spin .6s linear infinite}
 @keyframes sindre-progress-spin{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){#nprogress .spinner-icon{animation:none}}
+@media (prefers-reduced-motion:reduce),(forced-colors:active){#nprogress .spinner-icon{animation:none}#nprogress,#nprogress .bar{transition:none!important}}
 `;
 
 /** Mount once near the React root. It styles only NProgress's own DOM elements. */

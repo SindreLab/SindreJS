@@ -32,7 +32,7 @@ const hostVariant = {
 } as const;
 
 /** Touch engines may defer native :active until the synthesized click. No component state or timers. */
-function primaryContact(props: ActionButtonProps): ButtonHTMLAttributes<HTMLButtonElement> {
+function touchContact(props: ActionButtonProps): ButtonHTMLAttributes<HTMLButtonElement> {
   const release = (e: ReactPointerEvent<HTMLButtonElement>) => {
     const button = e.currentTarget;
     if (e.pointerType === "touch" && e.isPrimary && button.dataset.sindreContact === "held") {
@@ -48,7 +48,6 @@ function primaryContact(props: ActionButtonProps): ButtonHTMLAttributes<HTMLButt
         delete button.dataset.sindreContact;
       } else if (
         e.isPrimary && !e.defaultPrevented && !button.disabled &&
-        !button.hasAttribute("aria-pressed") &&
         button.getAttribute("aria-busy") !== "true" &&
         button.getAttribute("aria-disabled") !== "true"
       ) {
@@ -96,7 +95,7 @@ export const ActionButton = forwardRef<HTMLButtonElement, ActionButtonProps>(
       <Component
         {...(Host ? { variant: hostVariant[tone], size: "sm" } : {})}
         {...props}
-        {...(tone === "primary" ? primaryContact(props) : undefined)}
+        {...touchContact(props)}
         ref={ref}
         type={type}
         data-sindre-action=""
@@ -126,6 +125,19 @@ export const ActionButton = forwardRef<HTMLButtonElement, ActionButtonProps>(
         )}
       </Component>
     );
+  },
+);
+
+/** Icon-only action. The accessible name belongs to the button, not the SVG or a tooltip. */
+export interface IconButtonProps extends Omit<ActionButtonProps, "aria-label"> {
+  "aria-label": string;
+}
+
+export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
+  function IconButton({ children, ...props }, ref) {
+    return <ActionButton {...props} ref={ref} data-sindre-part="icon-button">
+      <span aria-hidden="true" className="inline-flex">{children}</span>
+    </ActionButton>;
   },
 );
 
