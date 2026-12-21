@@ -1,7 +1,7 @@
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, type ComponentRef } from "react";
 import { Line } from "@react-three/drei";
 import { BufferGeometry, Float32BufferAttribute, OrthographicCamera } from "three";
-import { OrbitControls, Scene3D, useFrame, useThree } from "sindre/3d/react";
+import { Grid, OrbitControls, Scene3D, useFrame, useThree } from "sindre/3d/react";
 
 export const SECTION_COUNT = 41;
 export const SECTION_STEP_MM = 0.25;
@@ -9,6 +9,7 @@ const SEGMENTS = 112;
 const RADIAL_STEPS = 48;
 export const SAMPLE_TRIANGLES = SEGMENTS * (2 * RADIAL_STEPS + 2);
 const HEIGHT = (SECTION_COUNT - 1) * SECTION_STEP_MM / 5;
+const BASE = -0.085;
 const CAMERA_POSITION: [number, number, number] = [8, 6.7, 11];
 const TARGET: [number, number, number] = [0, 0.62, 0];
 const CAMERA = { position: CAMERA_POSITION, near: 0.1, far: 65 };
@@ -55,11 +56,11 @@ function makeSample() {
   const center = lower + SEGMENTS;
   for (let i = 0; i < SEGMENTS; i += 1) {
     const next = (i + 1) % SEGMENTS;
-    positions.push(...surfacePoint(1, angle(i), -0.22));
+    positions.push(...surfacePoint(1, angle(i), BASE));
     indices.push(rim + i, rim + next, lower + i, rim + next, lower + next, lower + i);
     indices.push(center, lower + i, lower + next);
   }
-  positions.push(0, -0.22, 0);
+  positions.push(0, BASE, 0);
   const geometry = new BufferGeometry();
   geometry.setAttribute("position", new Float32BufferAttribute(positions, 3));
   geometry.setIndex(indices);
@@ -127,12 +128,17 @@ function ReviewModel({ section, lines, base, grid, mode, reset }: SurfaceProps) 
   return (
     <>
       <ReviewCamera reset={reset} />
-      <directionalLight position={[-4, 6, -4]} intensity={0.75} color="#e7eefb" />
-      {grid && <gridHelper args={[12, 24, "#aeb9c7", "#ccd3dc"]} position={[0, -0.24, 0]} />}
+      <directionalLight position={[-6, 5, -2]} intensity={0.85} color="#eef3fa" />
+      {grid && (
+        <Grid args={[13, 13]} position={[0, BASE - 0.014, 0]}
+          cellSize={1} cellThickness={0.45} cellColor="#bac2cc"
+          sectionSize={2} sectionThickness={0.8} sectionColor="#a6b1be"
+          fadeFrom={0} fadeDistance={6.35} fadeStrength={1.55} />
+      )}
       {base && mode === "实体" && (
         <mesh>
           <primitive object={sample} attach="geometry" />
-          <meshStandardMaterial color="#b9b5ad" roughness={0.49} metalness={0.035} />
+          <meshStandardMaterial color="#b3b8be" roughness={0.58} metalness={0.02} />
         </mesh>
       )}
       {lines && (
