@@ -13,18 +13,17 @@ function StatesView() {
     [count, setCount] = useState(0);
   return (
     <div className="sw-states">
-      <p className="sw-kicker">SINDRE / INTERACTION SPECIMEN</p>
       <h1>操作控件</h1>
-      <p>在浏览器中按住按钮、切换键盘焦点，检查真实状态。</p>
+      <p>同一套按钮在不同状态与宿主主题下的表现。</p>
       <div className="sw-specimen">
         <div className="sw-field">
-          <small>01 / 主操作</small>
+          <small>主要操作</small>
           <ActionButton tone="primary" onClick={() => setCount((c) => c + 1)}>
             确认检查
           </ActionButton>
         </div>
         <div className="sw-field">
-          <small>02 / 开关</small>
+          <small>切换</small>
           <ActionButton
             aria-pressed={pressed}
             onClick={() => setPressed(!pressed)}
@@ -33,13 +32,13 @@ function StatesView() {
           </ActionButton>
         </div>
         <div className="sw-field">
-          <small>03 / 禁用</small>
+          <small>禁用</small>
           <ActionButton disabled onClick={() => setCount((c) => c + 1)}>
             无法提交
           </ActionButton>
         </div>
         <div className="sw-field">
-          <small>04 / 正在处理</small>
+          <small>加载</small>
           <ActionButton
             tone="primary"
             loading
@@ -49,7 +48,7 @@ function StatesView() {
           </ActionButton>
         </div>
         <div className="sw-field">
-          <small>05 / 危险操作</small>
+          <small>危险操作</small>
           <ActionButton tone="danger" onClick={() => setCount((c) => c + 1)}>
             移除副本
           </ActionButton>
@@ -71,10 +70,7 @@ function ThemeCard({ theme }: { theme: "light" | "dark" }) {
   const name = theme === "light" ? "浅色宿主" : "深色宿主";
   return (
     <section className="sw-theme-card" aria-label={name} data-theme={theme}>
-      <div>
-        <h2>{name}</h2>
-        <p>同一套控件，继承宿主语义色。</p>
-      </div>
+      <h2>{name}</h2>
       <form
         onSubmit={(e) => {
           e.preventDefault();

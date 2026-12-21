@@ -1,20 +1,9 @@
-import { useState } from "react";
+import { useId, useState, type CSSProperties } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import {
-  Activity,
-  Box,
-  Check,
-  ChevronRight,
-  CircleHelp,
-  Crosshair,
-  Grid2X2,
-  Layers,
-  SlidersHorizontal,
-  SquareStack,
-} from "lucide-react";
+import { Box, Check, CircleHelp, Focus, Grid2X2, Layers2, ScanLine } from "lucide-react";
 import { ActionButton, ActionGroup } from "sindre/ui/actions";
 import { CopyButton, DialogBox } from "sindre/ui/widgets";
-import { Surface } from "./surface";
+import { SAMPLE_TRIANGLES, SECTION_COUNT, SECTION_STEP_MM, Surface, type SurfaceMode } from "./surface";
 
 const meta = {
   title: "Workbench/Contour review",
@@ -22,231 +11,152 @@ const meta = {
 } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
+
+type Review = { section: number; mode: SurfaceMode; lines: boolean; base: boolean; grid: boolean };
+const STORAGE = "sindrejs-storybook:contour-review";
+const INITIAL: Review = { section: 24, mode: "实体", lines: true, base: true, grid: true };
+
+function readSession(): { view: Review; saved: boolean } {
+  try {
+    const raw = sessionStorage.getItem(STORAGE);
+    if (raw) {
+      const { section, mode, lines, base, grid } = JSON.parse(raw) as Partial<Review>;
+      if (
+        typeof section === "number" && Number.isInteger(section) && section > 0 && section <= SECTION_COUNT &&
+        (mode === "实体" || mode === "轮廓") &&
+        typeof lines === "boolean" && typeof base === "boolean" && typeof grid === "boolean"
+      ) return { view: { section, mode, lines, base, grid }, saved: true };
+    }
+  } catch { /* 隐私模式或无效旧值仍可操作。 */ }
+  return { view: INITIAL, saved: false };
+}
+
 function Workbench() {
-  const [section, setSection] = useState(24),
-    [mode, setMode] = useState("实体"),
-    [grid, setGrid] = useState(true);
-  const [lines, setLines] = useState(true),
-    [base, setBase] = useState(true),
-    [open, setOpen] = useState(false);
-  const [saving, setSaving] = useState(false),
-    [saved, setSaved] = useState(false);
-  const values = [
-    { name: "等高线", checked: lines, change: setLines, icon: Activity },
-    { name: "模型表面", checked: base, change: setBase, icon: Layers },
-    { name: "参考网格", checked: grid, change: setGrid, icon: Grid2X2 },
-  ];
-  const save = async () => {
-    if (saving) return;
-    setSaving(true);
+  const [review, setReview] = useState(readSession);
+  const [reset, setReset] = useState(0);
+  const [open, setOpen] = useState(false);
+  const [storageError, setStorageError] = useState(false);
+  const positionId = useId();
+  const view = review.view;
+  const slice = String(view.section).padStart(2, "0");
+  const height = ((view.section - 1) * SECTION_STEP_MM).toFixed(2);
+  const progress = { "--sw-range-progress": `${(view.section - 1) / (SECTION_COUNT - 1) * 100}%` } as CSSProperties;
+  const display = [
+    { key: "base", label: "模型表面", icon: Layers2 },
+    { key: "lines", label: "等高线", icon: ScanLine },
+    { key: "grid", label: "参考网格", icon: Grid2X2 },
+  ] as const;
+  const change = (next: Partial<Review>) => {
+    setReview((current) => ({ view: { ...current.view, ...next }, saved: false }));
+    setStorageError(false);
+  };
+  const save = () => {
     try {
-      await new Promise((resolve) => setTimeout(resolve, 650));
-      setSaved(true);
-    } finally {
-      setSaving(false);
+      sessionStorage.setItem(STORAGE, JSON.stringify(view));
+      setReview({ view, saved: true });
+      setStorageError(false);
+    } catch {
+      setStorageError(true);
     }
   };
+
   return (
     <main className="sw-app">
-      <div className="sw-shellbar">
-        <span className="sw-brand">
-          <span className="sw-badge">
-            <Layers size={19} />
-          </span>
-          Sindre<span className="sw-wordmark">Workbench</span>
-        </span>
-        <span className="sw-slash">/</span>
-        <span className="sw-crumb">组件工作台</span>
-        <ChevronRight size={14} />
-        <strong>曲面检查</strong>
-        <span className="sw-end">
-          LOCAL <i /> 本地示例
-        </span>
-      </div>
-      <div className="sw-page">
-        <header className="sw-intro">
-          <div>
-            <p className="sw-kicker">
-              <span>03</span> GEOMETRY SYSTEMS
-            </p>
-            <h1>曲面检查</h1>
-            <p>查看模型轮廓，比较不同截面并保存检查状态。</p>
-          </div>
-          <div className="sw-header-actions">
-            <ActionButton
-              tone="quiet"
-              aria-label="查看快捷说明"
-              onClick={() => setOpen(true)}
-            >
-              <CircleHelp size={16} />
-              使用说明
-            </ActionButton>
-            <ActionButton tone="primary" onClick={save} loading={saving}>
-              <Check size={16} />
-              {saved ? "已保存" : "保存检查"}
-            </ActionButton>
-          </div>
-        </header>
-        <div className="sw-board">
-          <aside className="sw-rail">
-            <div className="sw-section-title">
-              <Layers size={15} />
-              场景图层
-            </div>
-            <div className="sw-project">
-              <span className="sw-file">
-                <Box size={19} />
-              </span>
-              <span>
-                <b>试块 S-04</b>
-                <small>REFERENCE SURFACE</small>
-              </span>
-            </div>
-            <fieldset>
-              <legend>显示内容</legend>
-              {values.map(({ name, checked, change, icon: Icon }) => (
-                <label key={name} className="sw-layer">
-                  <Icon size={16} />
-                  <span>{name}</span>
-                  <input
-                    type="checkbox"
-                    checked={checked}
-                    onChange={(e) => {
-                      change(e.target.checked);
-                      setSaved(false);
-                    }}
-                  />
-                </label>
-              ))}
-            </fieldset>
-            <div className="sw-railfoot">
-              <small>数据来源</small>
-              <b>程序生成样例</b>
-              <span>仅用于组件与交互验收</span>
-            </div>
-          </aside>
-          <section className="sw-viewport" aria-label="模型视图">
-            <div className="sw-viewbar">
-              <b>
-                <Crosshair size={15} />
-                模型视图
-              </b>
-              <ActionGroup aria-label="视图模式">
-                {["实体", "轮廓"].map((v) => (
-                  <ActionButton
-                    key={v}
-                    aria-pressed={mode === v}
-                    onClick={() => {
-                      setMode(v);
-                      setSaved(false);
-                    }}
-                  >
-                    {v}
-                  </ActionButton>
-                ))}
-              </ActionGroup>
-            </div>
-            <div className="sw-frame">
-              <div className="sw-framehead">
-                <i /> 正交视图 <span>ISO / 01</span>
-              </div>
-              <Surface
-                base={base && mode !== "轮廓"}
-                lines={lines}
-                grid={grid}
-                section={section}
-                mode={mode}
-              />
-              <div className="sw-coordinates">
-                <span>X</span> <span>Y</span> <span>Z</span>
-              </div>
-              <div className="sw-scale">10 mm</div>
-            </div>
-            <div className="sw-bottom">
-              <span>
-                <i /> 视图就绪
-              </span>
-              <span>
-                41 条轮廓<span className="sw-sep">/</span>单位 mm
-              </span>
-            </div>
-          </section>
-          <aside className="sw-inspector">
-            <div className="sw-section-title">
-              <SlidersHorizontal size={15} />
-              截面参数
-            </div>
-            <div className="sw-index">
-              <small>当前截面</small>
-              <b>
-                {String(section).padStart(2, "0")}
-                <em>/ 41</em>
-              </b>
-            </div>
-            <label className="sw-range" htmlFor="sw-section-position">
-              截面位置{" "}
-              <output aria-hidden="true">
-                {Math.round((section / 41) * 100)}%
-              </output>
-              <input
-                id="sw-section-position"
-                aria-label="截面位置"
-                type="range"
-                min="1"
-                max="41"
-                value={section}
-                onChange={(e) => {
-                  setSection(Number(e.target.value));
-                  setSaved(false);
-                }}
-              />
-            </label>
-            <div className="sw-readouts">
-              <div>
-                <span>显示模式</span>
-                <b>{mode}</b>
-              </div>
-              <div>
-                <span>轮廓间隔</span>
-                <b>0.25 mm</b>
-              </div>
-              <div>
-                <span>样例编号</span>
-                <b>S-04</b>
-              </div>
-            </div>
-            <CopyButton value={`S-04 / S-${section}`} label="复制截面编号" />
-            <p className="sw-hint">切换图层或拖动滑块，画布会同步更新。</p>
-          </aside>
+      <header className="sw-shellbar">
+        <div className="sw-document">
+          <span className="sw-document-icon" aria-hidden="true"><Layers2 size={18} strokeWidth={1.7} /></span>
+          <h1>曲面检查</h1>
+          <span aria-hidden="true" className="sw-document-sep" />
+          <span className="sw-filename">校验块 S-04</span>
         </div>
-        <div className="sw-foot">
-          <span>
-            <SquareStack size={14} /> SindreJS <b>/</b> UI 组件库
-          </span>
-          <span role="status">
-            {saving
-              ? "正在保存当前检查"
-              : saved
-                ? "检查已保存在本次会话中"
-                : "合成数据 · 本地预览"}
-          </span>
-        </div>
-      </div>
-      <DialogBox
-        open={open}
-        onOpenChange={setOpen}
-        title="曲面检查说明"
-        description="这是一个可操作的公共组件示例。"
-        footer={
-          <ActionButton tone="primary" onClick={() => setOpen(false)}>
-            知道了
+        <div className="sw-header-actions">
+          <ActionButton tone="quiet" aria-label="查看快捷说明" title="使用说明" onClick={() => setOpen(true)}>
+            <CircleHelp size={16} aria-hidden="true" />
           </ActionButton>
-        }
-      >
-        <p>
-          用 Tab
-          切换操作，用空格切换图层，用方向键调整截面。保存只影响本次会话。
-        </p>
+          <ActionButton tone="primary" onClick={save}>
+            <Check size={15} strokeWidth={2} aria-hidden="true" />
+            保存检查
+          </ActionButton>
+        </div>
+      </header>
+
+      <div className="sw-tools" role="group" aria-label="画布操作">
+        <span className="sw-tool-caption">视图</span>
+        <ActionGroup aria-label="视图模式">
+          {(["实体", "轮廓"] as const).map((mode) => (
+            <ActionButton key={mode} aria-pressed={view.mode === mode} onClick={() => change({ mode })}>
+              {mode}
+            </ActionButton>
+          ))}
+        </ActionGroup>
+        <span className="sw-divider" aria-hidden="true" />
+        <ActionButton tone="quiet" onClick={() => setReset((count) => count + 1)}>
+          <Focus size={15} strokeWidth={1.75} aria-hidden="true" />
+          复位视图
+        </ActionButton>
+      </div>
+
+      <div className="sw-board">
+        <section className="sw-viewport" aria-label="模型视图">
+          <Surface {...view} reset={reset} />
+          <span className="sw-viewtag">正交视图</span>
+          {view.lines && (
+            <div className="sw-section-key">
+              <i aria-hidden="true" />
+              <span>截面 {slice}</span>
+              <b>{height} mm</b>
+            </div>
+          )}
+        </section>
+
+        <aside className="sw-rail" aria-labelledby="sw-layer-heading">
+          <h2 className="sw-section-title" id="sw-layer-heading">场景</h2>
+          <div className="sw-model-row">
+            <Box size={17} strokeWidth={1.7} aria-hidden="true" />
+            <span><b>校验块 S-04</b><small>三角网格</small></span>
+          </div>
+          <fieldset>
+            <legend>显示</legend>
+            {display.map(({ key, label, icon: Icon }) => (
+              <label key={key} className="sw-layer">
+                <Icon size={15} strokeWidth={1.65} aria-hidden="true" />
+                <span>{label}</span>
+                <input type="checkbox" checked={view[key]} onChange={(e) => change({ [key]: e.target.checked })} />
+              </label>
+            ))}
+          </fieldset>
+        </aside>
+
+        <aside className="sw-inspector" aria-labelledby="sw-section-heading">
+          <h2 className="sw-section-title" id="sw-section-heading">截面参数</h2>
+          <div className="sw-inspector-fields">
+            <div className="sw-inspector-index">
+              <span>当前截面</span>
+              <p><b>{slice}</b><small> / {SECTION_COUNT}</small></p>
+            </div>
+            <div className="sw-range">
+              <div><label htmlFor={positionId}>截面位置</label><output htmlFor={positionId} aria-hidden="true">{height} mm</output></div>
+              <input id={positionId} type="range" min="1" max={SECTION_COUNT} value={view.section} style={progress}
+                aria-valuetext={`第 ${view.section} 个截面，${height} 毫米`}
+                onChange={(e) => change({ section: Number(e.target.value) })} />
+              <div className="sw-range-labels" aria-hidden="true"><span>0</span><span>10 mm</span></div>
+            </div>
+            <dl className="sw-readouts">
+              <div><dt>截面间距</dt><dd>{SECTION_STEP_MM.toFixed(2)} mm</dd></div>
+            </dl>
+            <CopyButton value={`S-04 / S-${slice}`} label="复制截面编号" />
+          </div>
+        </aside>
+      </div>
+
+      <footer className="sw-foot">
+        <span role="status">{storageError ? "当前标签页无法保存检查" : review.saved ? "检查已保存在本次会话中" : "未保存"}</span>
+        <span className="sw-model-meta">{SAMPLE_TRIANGLES.toLocaleString("zh-CN")} 面<span aria-hidden="true">·</span>合成样件</span>
+      </footer>
+
+      <DialogBox open={open} onOpenChange={setOpen} title="视图操作"
+        footer={<ActionButton tone="primary" onClick={() => setOpen(false)}>知道了</ActionButton>}>
+        <p>拖动旋转视图，滚轮缩放。用 Tab 切换控件，方向键调整截面。保存会记住本标签页的截面、模式和图层设置。</p>
       </DialogBox>
     </main>
   );

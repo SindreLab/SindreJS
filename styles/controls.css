@@ -2,14 +2,17 @@
 @layer sindre-controls {
   :where([data-sindre-action]) {
     --_surface: var(--sindre-surface, var(--background, #ffffff));
-    --_ink: var(--sindre-ink, var(--foreground, #20312d));
-    --_edge: var(--sindre-edge, var(--input, #c2ccc6));
-    --_over: var(--sindre-hover, var(--muted, #f0f4f1));
-    --_selected: var(--sindre-selected, var(--accent, #e1f0e7));
+    --_ink: var(--sindre-ink, var(--foreground, #242e3b));
+    --_edge: var(--sindre-edge, var(--input, #c5ced9));
+    --_over: var(--sindre-hover, var(--muted, #edf1f6));
+    --_selected: var(--sindre-selected, var(--accent, #e5edf9));
     --_selected-ink: var(
       --sindre-selected-ink,
-      var(--accent-foreground, #194f3c)
+      var(--accent-foreground, #214b83)
     );
+    --_glint: #ffffffa1;
+    --_drop: #172a4222;
+    --_held: color-mix(in srgb, var(--_over) 94%, #1a2e47);
     position: relative;
     display: inline-flex;
     align-items: center;
@@ -22,14 +25,14 @@
     font-size: var(--sindre-control-font-size, 0.8125rem);
     font-weight: 560;
     line-height: 1.35;
-    border-radius: var(--sindre-control-radius, var(--radius, 6px));
+    border-radius: var(--sindre-control-radius, var(--radius, 5px));
     border: 1px solid var(--_edge);
     background: var(--_surface);
     color: var(--_ink);
     box-shadow: var(
       --sindre-rest-shadow,
-      inset 0 1px 0 #ffffff24,
-      0 1px 2px #132b2114
+      inset 0 1px 0 var(--_glint),
+      0 1px 1px var(--_drop)
     );
     cursor: pointer;
     vertical-align: middle;
@@ -46,16 +49,18 @@
     gap: inherit;
   }
   :where([data-sindre-action][data-tone="primary"]) {
-    --_surface: var(--sindre-accent, var(--primary, #22684d));
+    --_surface: var(--sindre-accent, var(--primary, #285694));
     --_ink: var(--sindre-on-accent, var(--primary-foreground, #fff));
-    --_edge: color-mix(in srgb, var(--_surface) 82%, #102c21);
-    --_over: color-mix(in srgb, var(--_surface) 89%, #102c21);
+    --_edge: color-mix(in srgb, var(--_surface) 82%, #142743);
+    --_over: color-mix(in srgb, var(--_surface) 89%, #142743);
+    --_glint: #ffffff29;
   }
   :where([data-sindre-action][data-tone="danger"]) {
-    --_surface: var(--sindre-danger, var(--destructive, #ac3439));
+    --_surface: var(--sindre-danger, var(--destructive, #a73f42));
     --_ink: var(--sindre-on-danger, var(--destructive-foreground, #fff));
     --_edge: var(--_surface);
     --_over: color-mix(in srgb, var(--_surface) 85%, #361014);
+    --_glint: #ffffff29;
   }
   :where([data-sindre-action][data-tone="quiet"]) {
     --_surface: transparent;
@@ -75,17 +80,22 @@
       var(--_selected-ink) 40%,
       var(--_selected)
     );
-    box-shadow: inset 0 0 0 1px
-      color-mix(in srgb, var(--_selected-ink) 18%, transparent);
+    box-shadow: inset 0 1px 1px
+      color-mix(in srgb, var(--_selected-ink) 12%, transparent);
   }
   :where([data-sindre-action]:focus-visible) {
-    outline: 2px solid var(--sindre-focus, var(--ring, #217455));
+    outline: 2px solid var(--sindre-focus, var(--ring, #285fa8));
     outline-offset: 2px;
   }
   :where([data-sindre-action]:enabled:active) {
     transform: translateY(1px);
-    box-shadow: inset 0 1px 3px #102b2433;
+    background: var(--_held);
+    border-color: color-mix(in srgb, var(--_edge) 82%, #203654);
+    box-shadow: inset 0 2px 2px #172a4233;
     transition-duration: var(--sindre-press, 100ms);
+  }
+  :where([data-sindre-action][aria-pressed="true"]:enabled:active) {
+    background: color-mix(in srgb, var(--_selected) 93%, var(--_selected-ink));
   }
   :where([data-sindre-action]:disabled) {
     opacity: 0.54;

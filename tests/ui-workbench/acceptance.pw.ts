@@ -23,7 +23,20 @@ test("real workspace: modes, camera content, layers, range, save/re-entry and mo
   page,
 }) => {
   await visit(page, "workbench-contour-review--workspace", "曲面检查");
+  const viewport = page.getByRole("region", { name: "模型视图" });
+  const canvas = viewport.locator("canvas");
+  await expect(canvas).toHaveAttribute("data-review-camera", /\d+\.\d+/);
+  const initialCamera = await canvas.getAttribute("data-review-camera");
   await snap(page, "01-workspace-1920x1080");
+  const rect = await canvas.boundingBox();
+  if (!rect || !initialCamera) throw Error("No working 3D viewport");
+  await page.mouse.move(rect.x + rect.width * 0.54, rect.y + rect.height * 0.53);
+  await page.mouse.down();
+  await page.mouse.move(rect.x + rect.width * 0.64, rect.y + rect.height * 0.49, { steps: 8 });
+  await page.mouse.up();
+  await expect.poll(() => canvas.getAttribute("data-review-camera")).not.toBe(initialCamera);
+  await page.getByRole("button", { name: "复位视图" }).click();
+  await expect(canvas).toHaveAttribute("data-review-camera", initialCamera);
   const mode = page.getByRole("button", { name: "轮廓", exact: true });
   await mode.click();
   await expect(mode).toHaveAttribute("aria-pressed", "true");
@@ -32,15 +45,18 @@ test("real workspace: modes, camera content, layers, range, save/re-entry and mo
   await slider.press("ArrowRight");
   await expect(slider).toHaveValue("25");
   const lines = page.getByRole("checkbox", { name: "等高线" });
+  await expect(viewport.getByText("截面 25", { exact: true })).toBeVisible();
   await lines.uncheck();
   await expect(lines).not.toBeChecked();
+  await expect(viewport.getByText("截面 25", { exact: true })).not.toBeVisible();
   await lines.check();
   const save = page.getByRole("button", { name: "保存检查" });
-  const before = await save.boundingBox();
   await save.click();
-  await expect(save).toBeDisabled();
-  await expect(save).toHaveAttribute("aria-busy", "true");
-  expect((await save.boundingBox())?.width).toBe(before?.width);
+  await expect(page.getByRole("status")).toHaveText("检查已保存在本次会话中");
+  await page.reload();
+  await expect(slider).toHaveValue("25");
+  await expect(mode).toHaveAttribute("aria-pressed", "true");
+  await expect(lines).toBeChecked();
   await expect(page.getByRole("status")).toHaveText("检查已保存在本次会话中");
   const help = page.getByRole("button", { name: "查看快捷说明" });
   await help.click();
@@ -71,6 +87,7 @@ test("button physics, keyboard, selected, disabled and loading use a real browse
     .poll(() => button.evaluate((e) => getComputedStyle(e).backgroundColor))
     .not.toBe(normal);
   await snap(page, "04-pointer-hover");
+  const hoverShadow = await button.evaluate((e) => getComputedStyle(e).boxShadow);
   await page.mouse.down();
   try {
     await expect
@@ -80,9 +97,9 @@ test("button physics, keyboard, selected, disabled and loading use a real browse
         ),
       )
       .toBeCloseTo(1, 1);
-    expect(
-      await button.evaluate((e) => getComputedStyle(e).boxShadow),
-    ).toContain("inset");
+    const heldShadow = await button.evaluate((e) => getComputedStyle(e).boxShadow);
+    expect(heldShadow).toContain("inset");
+    expect(heldShadow).not.toBe(hoverShadow);
     expect(
       await button.evaluate((e) => getComputedStyle(e).transitionDuration),
     ).toBe("0.1s");
@@ -140,11 +157,11 @@ for (const [w, h] of [
     const save = page.getByRole("button", { name: "保存检查" }),
       a = await save.boundingBox();
     expect(a?.width).toBeGreaterThan(35);
+    await expect(page.locator(".sw-viewport canvas")).toHaveAttribute("data-review-camera", /\d+\.\d+/);
+    await snap(page, "07-workspace-" + w);
     const cb = page.getByRole("checkbox", { name: "模型表面" });
     await cb.uncheck();
     await expect(cb).not.toBeChecked();
-    await page.evaluate(() => scrollTo(0, 0));
-    await snap(page, "07-workspace-" + w);
   });
 for (const id of ["consumer-contract", "partial-host", "complete-host"])
   test(
