@@ -132,6 +132,97 @@ test("button physics, keyboard, selected, disabled and loading use a real browse
     "true",
   );
 });
+test("primary contact trace is one short press signal, never a focus or hover glow", async ({ page }) => {
+  await visit(page, "controls-actions--states", "操作控件");
+  const primary = page.getByRole("button", { name: "确认检查" });
+  const state = () => primary.locator("[data-sindre-action-label]").evaluate((el) => {
+    const effect = getComputedStyle(el, "::after");
+    return { name: effect.animationName, opacity: Number(effect.opacity), duration: effect.animationDuration };
+  });
+  await primary.evaluate((el) => {
+    el.addEventListener("animationstart", (e) => {
+      if (e.animationName !== "sindre-primary-actuation") return;
+      el.dataset.traceStarts = String(Number(el.dataset.traceStarts ?? "0") + 1);
+    });
+  });
+  await page.keyboard.press("Tab");
+  await expect(primary).toBeFocused();
+  expect(await state()).toMatchObject({ name: "none", opacity: 0 });
+  // Space holds the real button down; its action still runs only once on release.
+  await page.keyboard.down("Space");
+  try {
+    await expect(primary).toHaveAttribute("data-trace-starts", "1");
+    expect(await state()).toMatchObject({ name: "sindre-primary-actuation", duration: "0.12s" });
+    await expect.poll(async () => (await state()).opacity).toBe(0);
+    await expect(primary).toHaveAttribute("data-trace-starts", "1");
+  } finally {
+    await page.keyboard.up("Space");
+  }
+  await expect(page.getByRole("status")).toHaveText("已执行 1 次");
+  await primary.hover();
+  expect(await state()).toMatchObject({ name: "none", opacity: 0 });
+  // A second press restarts the trace, not a loop while held.
+  await page.mouse.down();
+  try {
+    await expect(primary).toHaveAttribute("data-trace-starts", "2");
+    await expect.poll(async () => (await state()).opacity).toBe(0);
+    await expect(primary).toHaveAttribute("data-trace-starts", "2");
+  } finally {
+    await page.mouse.up();
+  }
+  await expect(page.getByRole("status")).toHaveText("已执行 2 次");
+  for (const name of ["参考线", "无法提交", "生成预览"]) {
+    const target = page.getByRole("button", { name });
+    const box = await target.boundingBox();
+    if (!box) throw Error("Expected visible state control");
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    try {
+      expect(await target.locator("[data-sindre-action-label]").evaluate(
+        (el) => getComputedStyle(el, "::after").animationName,
+      )).toBe("none");
+    } finally {
+      await page.mouse.up();
+    }
+  }
+  await expect(page.getByRole("status")).toHaveText("已执行 2 次");
+});
+test("primary contact trace responds to touch and commits once", async ({ browser }) => {
+  const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+  try {
+    const page = await context.newPage();
+    const base = process.env.SINDRE_UI_URL ?? "http://127.0.0.1:6128";
+    await page.goto(new URL(story("workbench-contour-review--workspace"), base).href);
+    const save = page.getByRole("button", { name: "保存检查" });
+    await expect(save).toBeVisible();
+    const rect = await save.boundingBox();
+    if (!rect) throw Error("Expected visible touch action");
+    const client = await context.newCDPSession(page);
+    const touchPoint = { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
+    const getSignal = () => save.locator("[data-sindre-action-label]").evaluate(
+      (el) => getComputedStyle(el, "::after").animationName,
+    );
+    await save.evaluate((el) => {
+      el.addEventListener("click", () => { el.dataset.touchActions = String(Number(el.dataset.touchActions ?? "0") + 1); });
+    });
+    await client.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [touchPoint] });
+    await expect.poll(getSignal).toBe("sindre-primary-actuation");
+    await client.send("Input.dispatchTouchEvent", { type: "touchCancel", touchPoints: [] });
+    await expect.poll(getSignal).toBe("none");
+    await expect(page.getByRole("status")).toHaveText("未保存");
+    await client.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [touchPoint] });
+    try {
+      await expect.poll(getSignal).toBe("sindre-primary-actuation");
+    } finally {
+      await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    }
+    await expect(page.getByRole("status")).toHaveText("检查已保存在本次会话中");
+    await expect(save).toHaveAttribute("data-touch-actions", "1");
+    await expect.poll(getSignal).toBe("none");
+  } finally {
+    await context.close();
+  }
+});
 test("reduced motion keeps focus/selection but runs neither spinner nor press movement", async ({
   page,
 }) => {
@@ -143,10 +234,23 @@ test("reduced motion keeps focus/selection but runs neither spinner nor press mo
   try {
     await expect(target).toHaveCSS("transform", "none");
     await expect(target).toHaveCSS("transition-duration", "0s");
+    expect(await target.locator("[data-sindre-action-label]").evaluate(
+      (el) => getComputedStyle(el, "::after").animationName,
+    )).toBe("none");
     await expect(page.locator("[data-sindre-action-spinner]")).toHaveCSS(
       "animation-name",
       "none",
     );
+  } finally {
+    await page.mouse.up();
+  }
+  await page.emulateMedia({ reducedMotion: "no-preference", forcedColors: "active" });
+  await target.hover();
+  await page.mouse.down();
+  try {
+    expect(await target.locator("[data-sindre-action-label]").evaluate(
+      (el) => getComputedStyle(el, "::after").animationName,
+    )).toBe("none");
   } finally {
     await page.mouse.up();
   }

@@ -90,7 +90,7 @@
     outline: 2px solid var(--sindre-focus, var(--ring, #285fa8));
     outline-offset: 2px;
   }
-  :where([data-sindre-action]:enabled:active) {
+  :where([data-sindre-action]:enabled:is(:active:not([data-sindre-contact]), [data-sindre-contact="held"])) {
     transform: translateY(1px);
     background: var(--_held);
     border-color: color-mix(in srgb, var(--_edge) 82%, #203654);
@@ -129,6 +129,48 @@
     gap: var(--sindre-group-gap, 4px);
     max-inline-size: 100%;
   }
+  /* The brief contact trace is inside the label's owned pseudo-element, not the host Button's. */
+  @media (prefers-reduced-motion: no-preference) {
+    :where([data-sindre-action][data-tone="primary"])
+      > :where([data-sindre-action-label])::after {
+      content: "";
+      position: absolute;
+      inset: 3px 5px auto;
+      block-size: 2px;
+      border-radius: 1px;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        color-mix(in srgb, var(--_ink) 75%, #89d7ff) 48%,
+        transparent
+      );
+      opacity: 0;
+      pointer-events: none;
+    }
+    :where(
+      [data-sindre-action][data-tone="primary"]:enabled:is(:active:not([data-sindre-contact]), [data-sindre-contact="held"]):not([aria-disabled="true"]):not([aria-busy="true"]):not([aria-pressed])
+    ) > :where([data-sindre-action-label])::after {
+      animation: sindre-primary-actuation 120ms linear 1 forwards;
+    }
+    @keyframes sindre-primary-actuation {
+      0% {
+        transform: translateX(-29%) scaleX(0.32);
+        opacity: 0.58;
+      }
+      25% {
+        transform: translateX(-17%) scaleX(0.43);
+        opacity: 0.92;
+      }
+      65% {
+        transform: translateX(12%) scaleX(0.46);
+        opacity: 0.74;
+      }
+      100% {
+        transform: translateX(28%) scaleX(0.35);
+        opacity: 0;
+      }
+    }
+  }
   @keyframes sindre-control-progress {
     from {
       transform: scaleX(0.35);
@@ -141,7 +183,7 @@
     :where([data-sindre-action]) {
       transition: none;
     }
-    :where([data-sindre-action]:enabled:active) {
+    :where([data-sindre-action]:enabled:is(:active:not([data-sindre-contact]), [data-sindre-contact="held"])) {
       transform: none;
     }
     :where([data-sindre-action-spinner]) {
@@ -149,6 +191,11 @@
     }
   }
   @media (forced-colors: active) {
+    :where([data-sindre-action][data-tone="primary"])
+      > :where([data-sindre-action-label])::after {
+      content: none;
+      animation: none;
+    }
     :where([data-sindre-action][aria-pressed="true"]) {
       border: 2px solid Highlight;
     }

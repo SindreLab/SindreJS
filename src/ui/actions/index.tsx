@@ -4,6 +4,7 @@ import {
   forwardRef,
   type ButtonHTMLAttributes,
   type HTMLAttributes,
+  type PointerEvent as ReactPointerEvent,
 } from "react";
 import { useShadcnComponents } from "../shadcn.js";
 import { cn } from "../styles.js";
@@ -30,6 +31,49 @@ const hostVariant = {
   quiet: "ghost",
 } as const;
 
+/** Touch engines may defer native :active until the synthesized click. No component state or timers. */
+function primaryContact(props: ActionButtonProps): ButtonHTMLAttributes<HTMLButtonElement> {
+  const release = (e: ReactPointerEvent<HTMLButtonElement>) => {
+    const button = e.currentTarget;
+    if (e.pointerType === "touch" && e.isPrimary && button.dataset.sindreContact === "held") {
+      // Retain the input modality so the follow-up synthetic :active does not replay it.
+      button.dataset.sindreContact = "released";
+    }
+  };
+  return {
+    onPointerDown(e) {
+      props.onPointerDown?.(e);
+      const button = e.currentTarget;
+      if (e.pointerType !== "touch") {
+        delete button.dataset.sindreContact;
+      } else if (
+        e.isPrimary && !e.defaultPrevented && !button.disabled &&
+        !button.hasAttribute("aria-pressed") &&
+        button.getAttribute("aria-busy") !== "true" &&
+        button.getAttribute("aria-disabled") !== "true"
+      ) {
+        button.dataset.sindreContact = "held";
+      }
+    },
+    onPointerUp(e) {
+      release(e);
+      props.onPointerUp?.(e);
+    },
+    onPointerCancel(e) {
+      release(e);
+      props.onPointerCancel?.(e);
+    },
+    onLostPointerCapture(e) {
+      release(e);
+      props.onLostPointerCapture?.(e);
+    },
+    onKeyDown(e) {
+      if (e.key === " " || e.key === "Enter") delete e.currentTarget.dataset.sindreContact;
+      props.onKeyDown?.(e);
+    },
+  };
+}
+
 /** A native button (or the host Button), including its ref, form and keyboard contracts.
  * Use aria-pressed for toggle actions. Styling is opt-in: import sindre/ui/controls.css once.
  */
@@ -52,6 +96,7 @@ export const ActionButton = forwardRef<HTMLButtonElement, ActionButtonProps>(
       <Component
         {...(Host ? { variant: hostVariant[tone], size: "sm" } : {})}
         {...props}
+        {...(tone === "primary" ? primaryContact(props) : undefined)}
         ref={ref}
         type={type}
         data-sindre-action=""

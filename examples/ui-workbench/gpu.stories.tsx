@@ -78,7 +78,7 @@ function Probe() {
         <ActionButton aria-pressed={active} onClick={() => setActive(!active)}>
           参照线
         </ActionButton>
-        <ActionButton onClick={() => setBusy(!busy)}>切换忙态</ActionButton>
+        <ActionButton tone="primary" onClick={() => setBusy(!busy)}>切换忙态</ActionButton>
         <ActionButton loading={busy}>后台任务</ActionButton>
       </ActionGroup>
       <output ref={record} data-gpu-probe="" aria-label="浏览器渲染记录" />

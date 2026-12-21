@@ -31,15 +31,22 @@ test("real Scene3D: CSS interactions do not schedule demand frames, alternating 
         ) >
       220,
   );
+  await busy.evaluate((button) => {
+    button.addEventListener("animationstart", (e) => {
+      if (e.animationName !== "sindre-primary-actuation") return;
+      button.dataset.traceStarts = String(Number(button.dataset.traceStarts ?? "0") + 1);
+    });
+  });
   const initial = Number(await probe.getAttribute("data-frames"));
   for (let i = 0; i < 12; i++) {
     await toggle.click();
-    await busy.click();
+    await busy.click({ delay: 75 });
   }
   // Give CSS transitions / the UI-only activity indicator more than one animation period.
   await page.waitForTimeout(900);
   const after = Number(await probe.getAttribute("data-frames"));
   expect(after - initial).toBe(0);
+  await expect(busy).toHaveAttribute("data-trace-starts", "12");
   const idleExtra = after - initial;
   await play.click();
   const samples: {
@@ -83,7 +90,7 @@ test("real Scene3D: CSS interactions do not schedule demand frames, alternating 
         ? (async () => {
             for (let i = 0; i < 7; i++) {
               await toggle.click();
-              if (i % 3 === 0) await busy.click();
+              if (i % 3 === 0) await busy.click({ delay: 75 });
             }
           })()
         : Promise.resolve(),
@@ -98,6 +105,7 @@ test("real Scene3D: CSS interactions do not schedule demand frames, alternating 
     api: await probe.getAttribute("data-api"),
     triangles: Number(await probe.getAttribute("data-triangles")),
     cssOnly24ActionsExtraFrames: idleExtra,
+    primaryTracesDuringDemandCheck: 12,
     samples,
     scope:
       "Synthetic 1920×1080 browser, 1x DPR, 840×420 scene; alternating observations, not a whole product or a 4090 FPS guarantee.",
