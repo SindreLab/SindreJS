@@ -43,7 +43,7 @@
     transition-property:
       background-color, border-color, box-shadow, color, transform;
     transition-duration: var(--sindre-transition, 180ms);
-    transition-timing-function: cubic-bezier(0.2, 0.65, 0.2, 1);
+    transition-timing-function: var(--sindre-motion-ease, cubic-bezier(0.2, 0.65, 0.2, 1));
   }
   :where([data-sindre-action-label]) {
     display: inline-flex;
@@ -91,7 +91,7 @@
     outline-offset: 2px;
   }
   :where([data-sindre-action]:enabled:is(:active:not([data-sindre-contact]), [data-sindre-contact="held"])) {
-    transform: translateY(1px);
+    transform: var(--sindre-active-transform, translateY(1px));
     background: var(--_held);
     border-color: color-mix(in srgb, var(--_edge) 82%, #203654);
     box-shadow:
@@ -100,6 +100,7 @@
       0 0 0 transparent,
       0 0 0 transparent;
     transition-duration: var(--sindre-press, 100ms);
+    transition-timing-function: var(--sindre-press-ease, cubic-bezier(0.2, 0.65, 0.2, 1));
   }
   :where([data-sindre-action][aria-pressed="true"]:enabled:active) {
     background: color-mix(in srgb, var(--_selected) 93%, var(--_selected-ink));
@@ -120,7 +121,7 @@
     background: currentColor;
     opacity: 0.85;
     border-radius: 2px;
-    animation: sindre-control-progress 0.8s ease-in-out infinite alternate;
+    animation: var(--sindre-progress-animation, sindre-control-progress) 0.8s ease-in-out infinite alternate;
   }
   :where([data-sindre-action-group]) {
     display: inline-flex;
@@ -150,7 +151,7 @@
     :where(
       [data-sindre-action][data-tone="primary"]:enabled:is(:active:not([data-sindre-contact]), [data-sindre-contact="held"]):not([aria-disabled="true"]):not([aria-busy="true"]):not([aria-pressed])
     ) > :where([data-sindre-action-label])::after {
-      animation: sindre-primary-actuation 120ms linear 1 forwards;
+      animation: var(--sindre-primary-signal, sindre-primary-actuation) 120ms linear 1 forwards;
     }
     @keyframes sindre-primary-actuation {
       0% {
@@ -179,7 +180,7 @@
       transform: scaleX(1);
     }
   }
-  @media (prefers-reduced-motion: reduce) {
+  @media (prefers-reduced-motion: reduce), (forced-colors: active) {
     :where([data-sindre-action]) {
       transition: none;
     }

@@ -53,7 +53,7 @@ export function AsyncStatus({ busy, error, children, loadingLabel = "Loading…"
 }) {
   const ui = useShadcnComponents();
   if (busy) return <div role="status" aria-busy="true" aria-label={loadingLabel}>
-    {ui ? <ui.Skeleton className="h-6 w-full" /> : loadingLabel}
+    {ui ? <ui.Skeleton data-sindre-part="skeleton" aria-hidden="true" className="h-6 w-full" /> : loadingLabel}
   </div>;
   if (error) return ui ? <ui.Alert variant="destructive" role="alert"><ui.AlertDescription>{error}</ui.AlertDescription></ui.Alert> : <div role="alert">{error}</div>;
   return <>{children}</>;
