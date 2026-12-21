@@ -1,0 +1,210 @@
+/* Explicit import only. All selectors are scoped; host shadcn tokens and local overrides are respected. */
+@layer sindre-controls {
+  :where([data-sindre-action]) {
+    --_surface: var(--sindre-surface, var(--background, #ffffff));
+    --_ink: var(--sindre-ink, var(--foreground, #282d35));
+    --_edge: var(--sindre-edge, var(--input, #c2c7d0));
+    --_over: var(--sindre-hover, var(--muted, #eef0f3));
+    --_selected: var(--sindre-selected, var(--accent, #e5edf9));
+    --_selected-ink: var(
+      --sindre-selected-ink,
+      var(--accent-foreground, #214b83)
+    );
+    --_glint: color-mix(in srgb, var(--_surface) 44%, #ffffff75);
+    --_drop: #17243718;
+    --_lip: color-mix(in srgb, var(--_edge) 66%, #263344);
+    --_held: color-mix(in srgb, var(--_over) 92%, #243347);
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: var(--sindre-control-height, 32px);
+    max-inline-size: 100%;
+    padding: 4px var(--sindre-control-padding, 11px);
+    gap: var(--sindre-control-gap, 6px);
+    font-family: inherit;
+    font-size: var(--sindre-control-font-size, 0.8125rem);
+    font-weight: 550;
+    line-height: 1.35;
+    border-radius: var(--sindre-control-radius, var(--radius, 6px));
+    border: 1px solid var(--_edge);
+    background: var(--_surface);
+    color: var(--_ink);
+    box-shadow: var(
+      --sindre-rest-shadow,
+      inset 0 1px 0 var(--_glint),
+      inset 0 0 0 transparent,
+      0 1px 0 var(--_lip),
+      0 2px 2px var(--_drop)
+    );
+    cursor: pointer;
+    vertical-align: middle;
+    touch-action: manipulation;
+    transition-property:
+      background-color, border-color, box-shadow, color, transform;
+    transition-duration: var(--sindre-transition, 180ms);
+    transition-timing-function: cubic-bezier(0.2, 0.65, 0.2, 1);
+  }
+  :where([data-sindre-action-label]) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: inherit;
+  }
+  :where([data-sindre-action][data-tone="primary"]) {
+    --_surface: var(--sindre-accent, var(--primary, #2c5286));
+    --_ink: var(--sindre-on-accent, var(--primary-foreground, #fff));
+    --_edge: color-mix(in srgb, var(--_surface) 82%, #142743);
+    --_over: color-mix(in srgb, var(--_surface) 89%, #142743);
+    --_glint: #ffffff29;
+  }
+  :where([data-sindre-action][data-tone="danger"]) {
+    --_surface: var(--sindre-danger, var(--destructive, #a73f42));
+    --_ink: var(--sindre-on-danger, var(--destructive-foreground, #fff));
+    --_edge: var(--_surface);
+    --_over: color-mix(in srgb, var(--_surface) 85%, #361014);
+    --_glint: #ffffff29;
+  }
+  :where([data-sindre-action][data-tone="quiet"]) {
+    --_surface: transparent;
+    --_edge: transparent;
+    box-shadow: none;
+  }
+  @media (hover: hover) {
+    :where([data-sindre-action]:enabled:hover) {
+      background: var(--_over);
+    }
+  }
+  :where([data-sindre-action][aria-pressed="true"]) {
+    background: var(--_selected);
+    color: var(--_selected-ink);
+    border-color: color-mix(
+      in srgb,
+      var(--_selected-ink) 40%,
+      var(--_selected)
+    );
+    box-shadow: inset 0 1px 1px
+      color-mix(in srgb, var(--_selected-ink) 12%, transparent);
+  }
+  :where([data-sindre-action]:focus-visible) {
+    outline: 2px solid var(--sindre-focus, var(--ring, #285fa8));
+    outline-offset: 2px;
+  }
+  :where([data-sindre-action]:enabled:is(:active:not([data-sindre-contact]), [data-sindre-contact="held"])) {
+    transform: translateY(1px);
+    background: var(--_held);
+    border-color: color-mix(in srgb, var(--_edge) 82%, #203654);
+    box-shadow:
+      inset 0 1px 0 #0d1c334d,
+      inset 0 2px 3px #172a4236,
+      0 0 0 transparent,
+      0 0 0 transparent;
+    transition-duration: var(--sindre-press, 100ms);
+  }
+  :where([data-sindre-action][aria-pressed="true"]:enabled:active) {
+    background: color-mix(in srgb, var(--_selected) 93%, var(--_selected-ink));
+  }
+  :where([data-sindre-action]:disabled) {
+    opacity: 0.54;
+    cursor: not-allowed;
+  }
+  :where([data-sindre-action][aria-busy="true"]) {
+    opacity: 0.84;
+    cursor: progress;
+  }
+  :where([data-sindre-action-spinner]) {
+    position: absolute;
+    inset-block-end: 1px;
+    inline-size: 44%;
+    block-size: 2px;
+    background: currentColor;
+    opacity: 0.85;
+    border-radius: 2px;
+    animation: sindre-control-progress 0.8s ease-in-out infinite alternate;
+  }
+  :where([data-sindre-action-group]) {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sindre-group-gap, 4px);
+    max-inline-size: 100%;
+  }
+  /* The brief contact trace is inside the label's owned pseudo-element, not the host Button's. */
+  @media (prefers-reduced-motion: no-preference) {
+    :where([data-sindre-action][data-tone="primary"])
+      > :where([data-sindre-action-label])::after {
+      content: "";
+      position: absolute;
+      inset: 3px 5px auto;
+      block-size: 2px;
+      border-radius: 1px;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        color-mix(in srgb, var(--_ink) 75%, #89d7ff) 48%,
+        transparent
+      );
+      opacity: 0;
+      pointer-events: none;
+    }
+    :where(
+      [data-sindre-action][data-tone="primary"]:enabled:is(:active:not([data-sindre-contact]), [data-sindre-contact="held"]):not([aria-disabled="true"]):not([aria-busy="true"]):not([aria-pressed])
+    ) > :where([data-sindre-action-label])::after {
+      animation: sindre-primary-actuation 120ms linear 1 forwards;
+    }
+    @keyframes sindre-primary-actuation {
+      0% {
+        transform: translateX(-29%) scaleX(0.32);
+        opacity: 0.58;
+      }
+      25% {
+        transform: translateX(-17%) scaleX(0.43);
+        opacity: 0.92;
+      }
+      65% {
+        transform: translateX(12%) scaleX(0.46);
+        opacity: 0.74;
+      }
+      100% {
+        transform: translateX(28%) scaleX(0.35);
+        opacity: 0;
+      }
+    }
+  }
+  @keyframes sindre-control-progress {
+    from {
+      transform: scaleX(0.35);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :where([data-sindre-action]) {
+      transition: none;
+    }
+    :where([data-sindre-action]:enabled:is(:active:not([data-sindre-contact]), [data-sindre-contact="held"])) {
+      transform: none;
+    }
+    :where([data-sindre-action-spinner]) {
+      animation: none;
+    }
+  }
+  @media (forced-colors: active) {
+    :where([data-sindre-action][data-tone="primary"])
+      > :where([data-sindre-action-label])::after {
+      content: none;
+      animation: none;
+    }
+    :where([data-sindre-action][aria-pressed="true"]) {
+      border: 2px solid Highlight;
+    }
+    :where([data-sindre-action]:focus-visible) {
+      outline-color: Highlight;
+    }
+    :where([data-sindre-action]:disabled) {
+      color: GrayText;
+      opacity: 1;
+    }
+  }
+}

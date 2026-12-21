@@ -2,17 +2,21 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { DialogBox } from "../widgets/index.js";
-import { useShadcnComponents } from "../shadcn.js";
+import { ActionButton } from "../actions/index.js";
 
 export interface DialogOptions {
   title: string;
   description?: string;
   confirm_label?: string;
   cancel_label?: string;
+  tone?: "primary" | "danger";
 }
 export interface PromptOptions extends DialogOptions {
   default_value?: string;
   placeholder?: string;
+  input_type?: "text" | "password";
+  input_label?: string;
+  required?: boolean;
 }
 export interface DialogActions {
   confirm(options: DialogOptions): Promise<boolean>;
@@ -24,7 +28,6 @@ const Context = createContext<DialogActions | null>(null);
 
 /** Queues imperative dialogs within a React subtree; all pending promises settle on unmount. */
 export function DialogProvider({ children }: { children: ReactNode }) {
-  const ui = useShadcnComponents();
   const pending = useRef<Request[]>([]);
   const current = useRef<Request | null>(null);
   const mounted = useRef(true);
@@ -65,20 +68,18 @@ export function DialogProvider({ children }: { children: ReactNode }) {
   const prompt = useCallback((options: PromptOptions) => new Promise<string | null>((resolve) =>
     enqueue({ kind: "prompt", options, resolve })), [enqueue]);
   const actions = useMemo(() => ({ confirm, prompt }), [confirm, prompt]);
-  const Button = ui?.Button ?? "button";
+  const accept = () => { if (!active || (active.kind === "prompt" && active.options.required && !value.trim())) return; settle(active.kind === "confirm" ? true : value); };
   return <Context.Provider value={actions}>
     {children}
     <DialogBox open={active !== null} onOpenChange={(open) => { if (!open) settle(active?.kind === "confirm" ? false : null); }}
       title={active?.options.title ?? ""} description={active?.options.description}
       footer={active && <>
-        <Button type="button" {...(ui?.Button ? { variant: "outline" } : { className: "rounded-md border border-input px-3 py-2" })}
-          onClick={() => settle(active.kind === "confirm" ? false : null)}>{active.options.cancel_label ?? "取消"}</Button>
-        <Button type="button" {...(!ui?.Button ? { className: "rounded-md bg-primary px-3 py-2 text-primary-foreground" } : {})}
-          onClick={() => settle(active.kind === "confirm" ? true : value)}>{active.options.confirm_label ?? "确定"}</Button>
+        <ActionButton onClick={() => settle(active.kind === "confirm" ? false : null)}>{active.options.cancel_label ?? "取消"}</ActionButton>
+        <ActionButton tone={active.options.tone ?? "primary"} disabled={active.kind === "prompt" && active.options.required && !value.trim()} onClick={accept}>{active.options.confirm_label ?? "确定"}</ActionButton>
       </>}>
-      {active?.kind === "prompt" && <form onSubmit={(event) => { event.preventDefault(); settle(value); }}>
-        <input ref={input} type="text" value={value} onChange={(event) => setValue(event.target.value)}
-          placeholder={active.options.placeholder} aria-label={active.options.title}
+      {active?.kind === "prompt" && <form onSubmit={(event) => { event.preventDefault(); accept(); }}>
+        <input ref={input} type={active.options.input_type ?? "text"} required={active.options.required} value={value} onChange={(event) => setValue(event.target.value)}
+          placeholder={active.options.placeholder} aria-label={active.options.input_label ?? active.options.title}
           className="w-full rounded-md border border-input bg-background px-3 py-2 text-foreground focus-visible:outline-2 focus-visible:outline-ring" />
       </form>}
     </DialogBox>

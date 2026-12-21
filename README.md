@@ -1,6 +1,6 @@
 # SindreJS
 
-面向浏览器、Node.js 和 Bun 的 TypeScript 工具库。Bun 用于开发和测试；`general` 根据扩展名和运行环境选择读写器。
+面向 Web 的 TypeScript 工具库，重点是桌面和移动浏览器中的组件、交互和 3D 工作台。不提供原生 App 框架；现有 Node.js / Bun 工具入口继续保留。
 
 | 入口 | 用途 |
 | --- | --- |
@@ -17,6 +17,7 @@
 | `sindre/ai/mediapipe/genai` | MediaPipe Tasks GenAI |
 | `sindre/ai/tfjs` | TensorFlow.js 推理 |
 | `sindre/ai/onnx/web`、`sindre/ai/onnx/node` | ONNX Runtime Web / Node |
+| `sindre/ui/actions`、`sindre/ui/controls.css` | [可复用操作按钮、分组与 Storybook 视觉验收](docs/guides/ui-acceptance.md) |
 | `sindre/ui/react` | shadcn/ui Provider、React 通知与状态组件 |
 | `sindre/ui/toast` | Sonner 操作通知 |
 | `sindre/ui/progress` | NProgress 顶部进度条与异步任务跟踪 |
@@ -45,9 +46,16 @@ bun test
 bun run build
 ```
 
-当前最小安装有 6 个运行时直接依赖：`axios`、`clsx`、`fflate`、`pino`、`pino-roll`、`tailwind-merge`。React、Lucide、Three.js、Sonner、Vidstack、AI 引擎等是可选 peer dependency，只安装实际使用的入口。例如使用常规 React UI 组件安装 `lucide-react`，使用 3D 入口安装 `three`，浏览器 ONNX 安装 `onnxruntime-web`。
+默认安装只带 6 个直接运行依赖：Axios 请求、fflate 压缩、Pino 日志及其 Pino Roll 文件轮转插件、clsx 条件类名和 tailwind-merge 样式冲突合并。每项职责只维护一套实现，不为减少包名重写浏览器、可访问组件或成熟库已经解决的问题。
 
-前端项目请优先直接导入明确入口，例如 `sindre/general`、`sindre/general/3d`、`sindre/ai/onnx/web` 或 `sindre/ui/panel`；`sindre/ai` 是聚合 API，适合需要多个 AI 后端的应用，不应作为普通单引擎页面的默认入口。
+React、Lucide、Three.js、Sonner、Vidstack 和 AI 引擎等是按入口选用的宿主依赖。例如常规 React UI 用 React/Lucide，3D 用 Three.js，浏览器 ONNX 用 `onnxruntime-web`。已有 shadcn/Radix 的项目可通过 [UI 宿主接口](docs/modules/ui.md) 复用自己的组件。Storybook 与 Playwright 只用于维护和验收，不会打入发行包，也不会随用户安装。
+
+### 主题和按钮
+
+按钮沿用应用自己的 shadcn 主题；未接入主题时使用一套中性默认，不自带品牌皮肤。Storybook 提供浅色、深色两个宿主示例，可对照、单看或跟随系统。
+`ActionButton` 有普通、主要、危险、轻量四种样式；显式导入 `sindre/ui/controls.css` 后可用按压回位、主按钮单次扫光和忙态指示。[查看适用范围、可覆盖变量和实拍](docs/guides/ui-acceptance.md#主题与按钮动效)。
+
+前端从明确子入口导入，例如 `sindre/ui/actions`、`sindre/ui/panel` 或 `sindre/ai/onnx/web`。3D、媒体和推理应随功能按需加载；不要用聚合 `sindre/ai` 或 Node 专用入口作为普通浏览器页面的默认入口。
 
 安装：
 

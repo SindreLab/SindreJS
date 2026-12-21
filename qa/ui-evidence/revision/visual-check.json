@@ -1,0 +1,43 @@
+{
+  "viewport": {
+    "x": 222,
+    "y": 98,
+    "width": 1438,
+    "height": 954
+  },
+  "narrow": {
+    "width": 390,
+    "scrollWidth": 390
+  },
+  "errors": [],
+  "consoleWarnings": [
+    "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+  ],
+  "primaryAction": {
+    "normal": {
+      "shadow": "rgba(255, 255, 255, 0.16) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0) 0px 0px 0px 0px inset, color(srgb 0.132008 0.261216 0.438449) 0px 1px 0px 0px, rgba(23, 42, 66, 0.12) 0px 2px 2px 0px",
+      "background": "rgb(40, 86, 148)",
+      "border": "color(srgb 0.142745 0.304078 0.523216)",
+      "transform": "none",
+      "focusVisible": false,
+      "seconds": "0.18s"
+    },
+    "held": {
+      "shadow": "rgba(14, 29, 52, 0.3) 0px 1px 0px 0px inset, rgba(23, 42, 66, 0.21) 0px 1.98838px 2.98258px 0px inset, oklab(0.380562 -0.019785 -0.0844936 / 0.00580763) 0px 0.00580763px 0px 0px, rgba(23, 42, 66, 0) 0px 0.0116153px 0.0116153px 0px",
+      "background": "color(srgb 0.145459 0.308785 0.52943)",
+      "border": "oklab(0.406296 -0.0221807 -0.0940858)",
+      "transform": "matrix(1, 0, 0, 1, 0, 0.994192)",
+      "focusVisible": false,
+      "seconds": "0.1s"
+    },
+    "keyboard": {
+      "shadow": "rgba(255, 255, 255, 0.16) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0) 0px 0px 0px 0px inset, color(srgb 0.132008 0.261216 0.438449) 0px 1px 0px 0px, rgba(23, 42, 66, 0.12) 0px 2px 2px 0px",
+      "background": "rgb(40, 86, 148)",
+      "border": "color(srgb 0.142745 0.304078 0.523216)",
+      "transform": "none",
+      "focusVisible": true,
+      "seconds": "0.18s"
+    }
+  },
+  "scope": "Synthetic geometry and controls, 1x DPR, Microsoft Edge"
+}

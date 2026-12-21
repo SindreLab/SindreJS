@@ -1,5 +1,7 @@
 "use client";
 
+import { ActionButton } from "../actions/index.js";
+
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "../styles.js";
@@ -93,9 +95,9 @@ export function InfiniteScroll({ hasMore, loading, onLoadMore, root, rootMargin 
   return <div className={cn("space-y-3", className)}>
     {children}
     <div ref={sentinel} aria-hidden="true" />
-    {error ? <div role="alert" className="text-center text-sm text-destructive">加载失败 <button type="button" onClick={onRetry} disabled={!onRetry} className="underline">重试</button></div>
+    {error ? <div role="alert" className="text-center text-sm text-destructive">加载失败 <ActionButton tone="quiet" onClick={onRetry} disabled={!onRetry}>重试</ActionButton></div>
       : loading ? <p role="status" className="text-center text-sm text-muted-foreground">{loadingLabel}</p>
-      : hasMore ? <button type="button" onClick={onLoadMore} className="w-full rounded-md border border-border px-3 py-2 text-sm hover:bg-muted">{loadLabel}</button>
+      : hasMore ? <ActionButton onClick={onLoadMore} className="w-full">{loadLabel}</ActionButton>
       : <p className="text-center text-sm text-muted-foreground">{endLabel}</p>}
   </div>;
 }
@@ -106,8 +108,8 @@ export function PaginationControls({ page, hasMore, loading, onPageChange, total
 }) {
   const pages = total !== undefined && pageSize ? Math.max(1, Math.ceil(total / pageSize)) : undefined;
   return <nav aria-label="分页" className={cn("flex items-center justify-between gap-4 text-sm", className)}>
-    <button type="button" disabled={loading || page <= 1} onClick={() => onPageChange(page - 1)} className="inline-flex items-center gap-1 rounded-md border border-border px-3 py-1.5 disabled:opacity-50"><ChevronLeft size={16} aria-hidden="true" />{previousLabel}</button>
+    <ActionButton disabled={loading || page <= 1} onClick={() => onPageChange(page - 1)}><ChevronLeft size={16} aria-hidden="true" />{previousLabel}</ActionButton>
     <span aria-live="polite">{page}{pages !== undefined ? ` / ${pages}` : ""}</span>
-    <button type="button" disabled={loading || !hasMore} onClick={() => onPageChange(page + 1)} className="inline-flex items-center gap-1 rounded-md border border-border px-3 py-1.5 disabled:opacity-50">{nextLabel}<ChevronRight size={16} aria-hidden="true" /></button>
+    <ActionButton disabled={loading || !hasMore} onClick={() => onPageChange(page + 1)}>{nextLabel}<ChevronRight size={16} aria-hidden="true" /></ActionButton>
   </nav>;
 }

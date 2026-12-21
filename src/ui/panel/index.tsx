@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { PanelLeft } from "lucide-react";
 import { DialogBox } from "../widgets/index.js";
-import { useShadcnComponents } from "../shadcn.js";
+import { ActionButton } from "../actions/index.js";
 import { cn } from "../styles.js";
 
 export interface AdaptivePanelProps {
@@ -18,7 +18,6 @@ export interface AdaptivePanelProps {
 
 /** Desktop sidebar; the same content is shown in a modal dialog below 1024 CSS pixels. */
 export function AdaptivePanel({ title, open, onOpenChange, children, triggerLabel, className, dialogClassName }: AdaptivePanelProps) {
-  const ui = useShadcnComponents();
   const [mobile, setMobile] = useState(false);
   const onOpenChangeRef = useRef(onOpenChange);
   const openRef = useRef(open);
@@ -31,15 +30,14 @@ export function AdaptivePanel({ title, open, onOpenChange, children, triggerLabe
     query.addEventListener("change", update);
     return () => query.removeEventListener("change", update);
   }, []);
-  const Button = ui?.Button ?? "button";
   return <>
-    <Button type="button" {...(ui?.Button ? { variant: "outline" } : {})}
+    <ActionButton
       className="inline-flex items-center gap-2 rounded-md border border-border px-3 py-2 text-sm lg:hidden"
       style={{ display: mobile ? "inline-flex" : "none" }}
       data-adaptive-panel-trigger="true"
       aria-haspopup="dialog" aria-expanded={mobile && open} onClick={() => onOpenChange(true)}>
       <PanelLeft size={18} aria-hidden="true" />{triggerLabel ?? title}
-    </Button>
+    </ActionButton>
     {mobile ? <DialogBox open={open} onOpenChange={onOpenChange} title={title}
       className={cn("max-h-[calc(100dvh-2rem)] overflow-y-auto", dialogClassName)}>{children}</DialogBox>
       : <aside className={cn("hidden h-full w-72 shrink-0 overflow-y-auto border-r border-border bg-background p-4 lg:block", className)}

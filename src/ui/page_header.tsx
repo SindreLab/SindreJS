@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { ArrowLeft } from "lucide-react";
-import { useShadcnComponents } from "./shadcn.js";
+import { ActionButton } from "./actions/index.js";
 import { cn } from "./styles.js";
 
 export interface PageHeaderProps {
@@ -16,10 +16,7 @@ export interface PageHeaderProps {
 
 /** A page heading with a compact back action and a responsive action slot. */
 export function PageHeader({ title, description, eyebrow, actions, back, className }: PageHeaderProps) {
-  const ui = useShadcnComponents();
-  const backButton = back && (ui
-    ? <ui.Button type="button" variant="ghost" size="sm" onClick={back.onClick}><ArrowLeft size={16} aria-hidden="true" />{back.label}</ui.Button>
-    : <button type="button" onClick={back.onClick} className="inline-flex items-center gap-2 rounded-md px-2 py-1 text-sm text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"><ArrowLeft size={16} aria-hidden="true" />{back.label}</button>);
+  const backButton = back && <ActionButton tone="quiet" onClick={back.onClick}><ArrowLeft size={16} aria-hidden="true" />{back.label}</ActionButton>;
 
   return <header className={cn("flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between", className)}>
     <div className="min-w-0 space-y-2">

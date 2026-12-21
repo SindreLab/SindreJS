@@ -7,3 +7,8 @@ dist/
 **/.tmp/
 *.tsbuildinfo
 .DS_Store
+
+storybook-static/
+.ui-artifacts/
+playwright-report/
+test-results/

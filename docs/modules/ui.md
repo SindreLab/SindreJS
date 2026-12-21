@@ -1,5 +1,7 @@
 # `src/ui`
 
+[操作按钮、消费契约、Storybook 与浏览器验收指南](../guides/ui-acceptance.md)。
+
 `dialog/index.tsx` 提供按顺序处理确认和输入请求的 `DialogProvider/useDialog`，复用 `widgets` 中的 `DialogBox`。
 
 React UI 以宿主应用安装的 **shadcn/ui + Tailwind CSS 4** 为核心：`react.tsx` 导出异步状态、`PageHeader`、`SindreUIProvider`、`use_beforeunload`、`use_navigation_guard` 与组合用的 `use_unsaved_changes_guard`；`toast/index.tsx` 导出 Sonner toast；`progress/index.tsx` 导出 NProgress 顶部进度条；`video/index.tsx` 导出 Vidstack 视频播放器；`widgets/index.tsx` 导出通用对话框、头像、复制按钮、状态 hooks；`list/index.tsx` 导出分页请求和无限滚动；`markdown.tsx` 导出 Markdown、代码块、空状态。`page_header.tsx` 是标题布局，`shadcn.tsx` 提供组件映射，`styles.ts` 提供 `cn()`。按钮图标从 `lucide-react` 按需导入。项目不复制宿主的 shadcn 源码或全局主题。
