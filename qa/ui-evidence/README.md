@@ -1,5 +1,7 @@
 # 共享工作台控件：验收证据
 
+> 这是初版记录。原技术评分不是视觉签收，也不沿用到新候选；[查看修订后的真实工作台与技术复验](revision/README.md)。
+
 **独立技术/视觉评审：89 / 100，超过 85 分门槛。产品负责人审美签收：待确认。** 结论适用于本 PR 的共享动作、弹窗及其工作台消费样例，不代表 OralCloud、SindreStudio 或整套 SindreJS 的所有界面已经验收。
 
 证据来源：[精确源码 cb37ff6b](https://github.com/SindreYang/SindreJS/commit/cb37ff6bf8a6bb48bc3296e02eb5f9ecb3998cf5)，2026-12-20，Windows / Microsoft Edge 159.0.4402.55，桌面 1920×1080，DPR 1，静态 Storybook 11.0.7。没有上传病例、日志、trace、账户信息；截图仅有程序生成示例。

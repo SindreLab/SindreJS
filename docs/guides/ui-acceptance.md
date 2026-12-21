@@ -1,6 +1,6 @@
 # 工作台控件与视觉验收
 
-**业务页面组合已验收的组件，而不是重新写按钮样式。** 普通确认、互斥显示、失败重试与移动端折行，都可以先在本地 Storybook 操作。[查看 16:9 参考图与验证记录](../../qa/ui-evidence/README.md)。
+**先用实际工作台验收整套操作，再组合已通过的共享控件。** Storybook 可检查图层、三维截面、按压、弹窗重试与窄屏。[查看本轮 1920×1080 同屏对照和原尺寸按钮](../../qa/ui-evidence/revision/README.md)。
 
 ## 用到自己的应用
 
@@ -49,7 +49,7 @@ bun run storybook:serve      # 127.0.0.1:6128；不对外监听
 
 | Story ID（iframe.html?id=…） | 验收内容 |
 | --- | --- |
-| `workbench-contour-review--workspace` | 截面选择、图层开关、视图切换、保存、弹窗、桌面与窄屏 |
+| `workbench-contour-review--workspace` | 真实 WebGL：拖转、复位、实体/轮廓、图层、截面；保存设置后刷新复原；桌面与窄屏 |
 | `controls-actions--states` | 真实按住、悬停、键盘焦点、选中、禁用、加载和减少动画 |
 | `controls-actions--consumer-contract` | 无宿主：忙时阻止误关、失败留窗并重试、匹配语义操作、必填口令 |
 | `controls-actions--partial-host` / `--complete-host` | 不完整映射回退 / 真 Radix 宿主，对照完全相同的消费流程 |
