@@ -1,0 +1,186 @@
+{
+  "source_commit": "d89855c02d9d4fdbe7d34b74b8667186cde0e10b",
+  "baseline_commit": "0335a81af9e24ecc3213f9546211f85dfd0c8a84",
+  "before": {
+    "camera": "8.0000,6.7000,11.0000",
+    "viewport": {
+      "x": 222,
+      "y": 98,
+      "width": 1438,
+      "height": 954
+    },
+    "section": "24",
+    "tones": {
+      "sw-shellbar": "rgb(255, 255, 255)",
+      "sw-tools": "rgb(241, 244, 247)",
+      "sw-rail": "rgb(248, 249, 251)",
+      "sw-viewport": "rgb(233, 237, 241)"
+    },
+    "actualIconSizes": [
+      {
+        "width": 18,
+        "height": 18,
+        "weight": "1.7"
+      },
+      {
+        "width": 16,
+        "height": 16,
+        "weight": "2"
+      },
+      {
+        "width": 15,
+        "height": 15,
+        "weight": "2"
+      },
+      {
+        "width": 15,
+        "height": 15,
+        "weight": "1.75"
+      },
+      {
+        "width": 17,
+        "height": 17,
+        "weight": "1.7"
+      },
+      {
+        "width": 15,
+        "height": 15,
+        "weight": "1.65"
+      },
+      {
+        "width": 15,
+        "height": 15,
+        "weight": "1.65"
+      },
+      {
+        "width": 15,
+        "height": 15,
+        "weight": "1.65"
+      }
+    ],
+    "primaryAction": {
+      "normal": {
+        "fill": "rgb(40, 86, 148)",
+        "edge": "color(srgb 0.142745 0.304078 0.523216)",
+        "shadow": "rgba(255, 255, 255, 0.16) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0) 0px 0px 0px 0px inset, color(srgb 0.132008 0.261216 0.438449) 0px 1px 0px 0px, rgba(23, 42, 66, 0.12) 0px 2px 2px 0px",
+        "shift": "none",
+        "focusVisible": false,
+        "transition": "0.18s"
+      },
+      "held": {
+        "fill": "color(srgb 0.145459 0.308785 0.52943)",
+        "edge": "oklab(0.406297 -0.0221808 -0.0940864)",
+        "shadow": "rgba(14, 29, 52, 0.3) 0px 1px 0px 0px inset, rgba(23, 42, 66, 0.21) 0px 1.98824px 2.98236px 0px inset, oklab(0.380562 -0.019785 -0.0844936 / 0.00588044) 0px 0.00588044px 0px 0px, rgba(23, 42, 66, 0) 0px 0.0117609px 0.0117609px 0px",
+        "shift": "matrix(1, 0, 0, 1, 0, 0.99412)",
+        "focusVisible": false,
+        "transition": "0.1s"
+      },
+      "keyboard": {
+        "fill": "rgb(40, 86, 148)",
+        "edge": "color(srgb 0.142745 0.304078 0.523216)",
+        "shadow": "rgba(255, 255, 255, 0.16) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0) 0px 0px 0px 0px inset, color(srgb 0.132008 0.261216 0.438449) 0px 1px 0px 0px, rgba(23, 42, 66, 0.12) 0px 2px 2px 0px",
+        "shift": "none",
+        "focusVisible": true,
+        "transition": "0.18s"
+      }
+    },
+    "errors": [],
+    "warnings": [
+      "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+    ]
+  },
+  "after": {
+    "camera": "8.0000,6.7000,11.0000",
+    "viewport": {
+      "x": 222,
+      "y": 98,
+      "width": 1438,
+      "height": 954
+    },
+    "section": "24",
+    "tones": {
+      "sw-shellbar": "rgb(247, 248, 249)",
+      "sw-tools": "rgb(247, 248, 249)",
+      "sw-rail": "rgb(238, 240, 242)",
+      "sw-viewport": "rgb(226, 229, 233)"
+    },
+    "actualIconSizes": [
+      {
+        "width": 16,
+        "height": 16,
+        "weight": "1.7"
+      },
+      {
+        "width": 16,
+        "height": 16,
+        "weight": "1.7"
+      },
+      {
+        "width": 16,
+        "height": 16,
+        "weight": "1.7"
+      },
+      {
+        "width": 16,
+        "height": 16,
+        "weight": "1.7"
+      },
+      {
+        "width": 16,
+        "height": 16,
+        "weight": "1.7"
+      },
+      {
+        "width": 16,
+        "height": 16,
+        "weight": "1.7"
+      },
+      {
+        "width": 16,
+        "height": 16,
+        "weight": "1.7"
+      },
+      {
+        "width": 16,
+        "height": 16,
+        "weight": "1.7"
+      }
+    ],
+    "primaryAction": {
+      "normal": {
+        "fill": "rgb(44, 82, 134)",
+        "edge": "color(srgb 0.155608 0.291216 0.478196)",
+        "shadow": "rgba(255, 255, 255, 0.16) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0) 0px 0px 0px 0px inset, color(srgb 0.153368 0.260202 0.406276) 0px 1px 0px 0px, rgba(23, 36, 55, 0.094) 0px 2px 2px 0px",
+        "shift": "none",
+        "focusVisible": false,
+        "transition": "0.18s"
+      },
+      "held": {
+        "fill": "color(srgb 0.160515 0.294778 0.479136)",
+        "edge": "oklab(0.394898 -0.0193825 -0.0826987)",
+        "shadow": "rgba(14, 29, 52, 0.3) 0px 1px 0px 0px inset, rgba(23, 42, 66, 0.21) 0px 1.98828px 2.98242px 0px inset, oklab(0.377541 -0.0168182 -0.0703989 / 0.00585991) 0px 0.00585991px 0px 0px, rgba(23, 36, 55, 0) 0px 0.0117198px 0.0117198px 0px",
+        "shift": "matrix(1, 0, 0, 1, 0, 0.99414)",
+        "focusVisible": false,
+        "transition": "0.1s"
+      },
+      "keyboard": {
+        "fill": "rgb(44, 82, 134)",
+        "edge": "color(srgb 0.155608 0.291216 0.478196)",
+        "shadow": "rgba(255, 255, 255, 0.16) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0) 0px 0px 0px 0px inset, color(srgb 0.153368 0.260202 0.406276) 0px 1px 0px 0px, rgba(23, 36, 55, 0.094) 0px 2px 2px 0px",
+        "shift": "none",
+        "focusVisible": true,
+        "transition": "0.18s"
+      }
+    },
+    "errors": [],
+    "warnings": [
+      "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+    ]
+  },
+  "touch_emulation": {
+    "width": 390,
+    "scrollWidth": 390,
+    "saveHeight": 44,
+    "emulation": true
+  }
+}
