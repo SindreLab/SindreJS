@@ -60,14 +60,17 @@
   }
   :where(input[type="checkbox"][data-sindre-part="switch"])::before {
     content: ""; position: absolute; inset-inline-start: 2px; inset-block-start: 2px;
-    inline-size: 16px; block-size: 16px; border-radius: 50%; background: #fff;
+    inline-size: 16px; block-size: 16px; border-radius: 50%;
+    background: color-mix(in srgb, var(--sindre-ink, #28323e) 68%, var(--sindre-surface, #fff));
     box-shadow: 0 1px 2px #18273865;
     transition: translate var(--sindre-transition, 180ms) var(--sindre-motion-ease, cubic-bezier(.2,.78,.25,1));
   }
   :where(input[type="checkbox"][data-sindre-part="switch"]:checked) {
     background: var(--sindre-accent, #2c5286); border-color: var(--sindre-accent, #2c5286);
   }
-  :where(input[type="checkbox"][data-sindre-part="switch"]:checked)::before { translate: 14px 0; }
+  :where(input[type="checkbox"][data-sindre-part="switch"]:checked)::before {
+    background: var(--sindre-on-accent, #fff); translate: 14px 0;
+  }
   :where(input[type="checkbox"][data-sindre-part="switch"]:checked:dir(rtl))::before { translate: -14px 0; }
   :where(input[type="checkbox"][data-sindre-part="switch"]:disabled) { opacity: .55; cursor: default; }
   :where(input[type="range"][data-sindre-part="slider"]) {

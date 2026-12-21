@@ -123,6 +123,32 @@ test("press feedback really deactivates on touch cancellation before any command
   }finally{await ctx.close();}
 });
 
+test("native switch uses the matching foreground for pale and dark brands, without losing its form behavior", async ({page})=>{
+  await go(page);
+  const control=page.getByRole("switch",{name:"包含图层名称"});
+  for(const [track,ink] of [["#f3e88a","#212121"],["#173769","#ffffff"]]){
+    await control.evaluate((el,[bg,fg])=>{
+      el.style.setProperty("--sindre-accent",bg); el.style.setProperty("--sindre-on-accent",fg);
+      el.style.setProperty("transition","none");
+    },[track,ink]);
+    await expect(control).toBeChecked();
+    const ratio=await control.evaluate(el=>{
+      const c=document.createElement("canvas").getContext("2d")!;
+      const luminance=(css: string) => {
+        c.clearRect(0,0,1,1);c.fillStyle=css;c.fillRect(0,0,1,1);
+        return Array.from(c.getImageData(0,0,1,1).data).slice(0,3).reduce((v,n,i)=>{
+          const x=n/255;return v+[.2126,.7152,.0722][i]!*(x<=.04045?x/12.92:((x+.055)/1.055)**2.4);
+        },0);
+      };
+      const a=luminance(getComputedStyle(el).backgroundColor), b=luminance(getComputedStyle(el,"::before").backgroundColor);
+      return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+    });
+    expect(ratio).toBeGreaterThanOrEqual(3);
+    await control.press("Space"); await expect(control).not.toBeChecked();
+    await control.press("Space"); await expect(control).toBeChecked();
+  }
+});
+
 test("explicit none starts no surface or skeleton keyframes in its own host scope",async({page})=>{
   await go(page);
   // Exercise the public CSS composition contract on a local subtree, independent of the ambient story preset.
