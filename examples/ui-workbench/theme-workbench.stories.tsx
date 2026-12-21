@@ -82,7 +82,7 @@ function SurfaceActions({ title, preview = false }: { title: string; preview?: b
       <ActionGroup aria-label={title + "操作"}>
         <ActionButton onClick={() => setStep("inspect")}><ArrowRight {...iconProps} />查看截面</ActionButton>
         <ActionButton tone="primary" onClick={() => setStep("saved")}><Check {...iconProps} />保存检查</ActionButton>
-        {preview && <ActionButton tone="quiet" style={capsule} onClick={() => setStep("inspect")}>胶囊覆盖</ActionButton>}
+        {preview && <ActionButton style={capsule} onClick={() => setStep("inspect")}>胶囊覆盖</ActionButton>}
       </ActionGroup>
       <p className="stw-result" role="status">
         {step === "saved" ? "检查已保存" : step === "inspect" ? "查看截面 24" : "可按压试用"}
@@ -114,7 +114,7 @@ function ThemeDemo() {
           <h2>样式设置</h2>
           <ChoiceField label="主题预设" value={value.theme} options={themeNames}
             onChange={(theme) => set((prev) => ({ theme, mode: prev.mode }))} />
-          <ChoiceField label="显示模式" value={value.mode} options={modes} onChange={(v) => change("mode", v)} />
+          <ChoiceField label="预览配色" value={value.mode} options={modes} onChange={(v) => change("mode", v)} />
           <ChoiceField label="密度" value={current.density} fallback={original.density} options={densities} onChange={(v) => change("density", v)} />
           <ChoiceField label="圆角" value={current.radius} fallback={original.radius} options={radii} onChange={(v) => change("radius", v)} />
           <ChoiceField label="材质" value={current.material} fallback={original.material} options={materials} onChange={(v) => change("material", v)} />

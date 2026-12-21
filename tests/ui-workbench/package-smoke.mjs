@@ -30,8 +30,8 @@ await writeFile(
 );
 await writeFile(
   join(root, "entry.js"),
-  `import {createElement} from "react";import{createRoot}from"react-dom/client";import {ActionButton} from "sindre/ui/actions";import "sindre/ui/controls.css";
-createRoot(document.querySelector("#app")).render(createElement(ActionButton,{tone:"primary",type:"submit"},"Submit"));`,
+  `import {createElement} from "react";import{createRoot}from"react-dom/client";import {ActionButton,IconButton} from "sindre/ui/actions";import {SindreThemeProvider} from "sindre/ui/theme";import "sindre/ui/theme.css";import "sindre/ui/interactions.css";
+createRoot(document.querySelector("#app")).render(createElement(SindreThemeProvider,{theme:"enterprise"},createElement(ActionButton,{tone:"primary",type:"submit"},"Submit"),createElement(IconButton,{"aria-label":"Refresh"},"↻")));`,
 );
 await build({
   root,
@@ -42,11 +42,13 @@ await build({
 const assets = join(root, "bundle", "assets"),
   css = (await readdir(assets)).filter((n) => n.endsWith(".css"));
 assert(css.length);
-assert(
-  (await Promise.all(css.map((n) => readFile(join(assets, n), "utf8"))))
-    .join("")
-    .includes("data-sindre-action"),
-);
+const bundleCss = (await Promise.all(css.map((n) => readFile(join(assets,n),"utf8")))).join("");
+assert(bundleCss.includes("data-sindre-action"));
+assert(bundleCss.includes("data-sindre-theme"));
+assert(bundleCss.includes("data-sindre-part"));
+const manifest = JSON.parse(await readFile(join(installed,"package.json"),"utf8"));
+assert(!("radix-ui" in (manifest.dependencies ?? {})));
+assert(!("radix-ui" in (manifest.peerDependencies ?? {})));
 console.log(
-  "Pass: packed public actions + scoped stylesheet survive a production consumer build.",
+  "Pass: packed actions, theme and interaction styles survive a production consumer build without a Radix runtime dependency.",
 );

@@ -173,7 +173,7 @@
     --sindre-press-ease: var(--sindre-motion-ease);
     --sindre-active-transform: translateY(1px);
     --sindre-primary-signal: none;
-    --sindre-progress-animation: sindre-control-progress 800ms ease-in-out infinite alternate;
+    --sindre-progress-animation: sindre-control-progress;
   }
   :where([data-sindre-motion-profile="spring"]) {
     --sindre-transition: 220ms;

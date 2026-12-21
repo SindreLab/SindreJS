@@ -6,7 +6,7 @@ import { AsyncStatus, SindreUIProvider } from "sindre/ui/react";
 import { DialogBox } from "sindre/ui/widgets";
 import { ToastHost, show_toast } from "sindre/ui/toast";
 import { radixHost } from "./radix-host";
-import "../../styles/interactions.css";
+import "sindre/ui/interactions.css";
 import "./interaction-lab.css";
 
 // The SVG and the exported JSON read exactly the same fixture coordinates.

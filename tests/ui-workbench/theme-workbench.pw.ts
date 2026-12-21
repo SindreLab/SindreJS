@@ -74,7 +74,7 @@ test("system mode switches without applying a global theme and preset accents st
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto(path);
   const stage = page.getByTestId("theme-live");
-  const mode = page.getByLabel("显示模式");
+  const mode = page.getByLabel("预览配色", { exact: true });
   await mode.selectOption("system");
   const lightInk = await stage.evaluate(el => getComputedStyle(el).color);
   const save = stage.getByRole("button", { name: "保存检查" });
@@ -131,4 +131,49 @@ test("theme workbench is operable at 390px with a 44px coarse-pointer target", a
   } finally {
     await context.close();
   }
+});
+
+test("motion profiles affect real primary feedback but system reduction wins", async ({ page }) => {
+  await page.goto(path);
+  const stage = page.getByTestId("theme-live");
+  const button = stage.getByRole("button", { name: "保存检查" });
+  const motion = page.getByLabel("动效", { exact: true });
+  const signal = () => button.locator("[data-sindre-action-label]").evaluate(
+    (el) => getComputedStyle(el, "::after").animationName,
+  );
+  const down = async (check: () => Promise<void>) => {
+    await button.hover();
+    await page.mouse.down();
+    try { await check(); } finally { await page.mouse.up(); }
+  };
+  await motion.selectOption("mechanical");
+  await down(async () => {
+    await expect.poll(signal).toBe("sindre-primary-actuation");
+  });
+  await motion.selectOption("spring");
+  await down(async () => {
+    await expect.poll(() => button.evaluate(
+      (el) => new DOMMatrix(getComputedStyle(el).transform).a,
+    )).toBeCloseTo(0.985, 2);
+    expect(await signal()).toBe("none");
+  });
+  await motion.selectOption("subtle");
+  await down(async () => {
+    await expect.poll(() => button.evaluate(
+      (el) => new DOMMatrix(getComputedStyle(el).transform).m42,
+    )).toBeCloseTo(1, 1);
+    expect(await signal()).toBe("none");
+  });
+  await motion.selectOption("none");
+  await down(async () => {
+    await expect(button).toHaveCSS("transform", "none");
+    expect(await signal()).toBe("none");
+  });
+  await motion.selectOption("mechanical");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await down(async () => {
+    await expect(button).toHaveCSS("transform", "none");
+    await expect(button).toHaveCSS("transition-duration", "0s");
+    expect(await signal()).toBe("none");
+  });
 });

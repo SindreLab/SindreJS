@@ -104,6 +104,7 @@
       "default": "./dist/ui/theme/tokens.js"
     },
     "./ui/theme.css": "./styles/theme.css",
+    "./ui/interactions.css": "./styles/interactions.css",
     "./ui/widgets": {
       "types": "./dist/ui/widgets/index.d.ts",
       "default": "./dist/ui/widgets/index.js"
