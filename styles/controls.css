@@ -2,18 +2,18 @@
 @layer sindre-controls {
   :where([data-sindre-action]) {
     --_surface: var(--sindre-surface, var(--background, #ffffff));
-    --_ink: var(--sindre-ink, var(--foreground, #242e3b));
-    --_edge: var(--sindre-edge, var(--input, #c5ced9));
-    --_over: var(--sindre-hover, var(--muted, #edf1f6));
+    --_ink: var(--sindre-ink, var(--foreground, #282d35));
+    --_edge: var(--sindre-edge, var(--input, #c2c7d0));
+    --_over: var(--sindre-hover, var(--muted, #eef0f3));
     --_selected: var(--sindre-selected, var(--accent, #e5edf9));
     --_selected-ink: var(
       --sindre-selected-ink,
       var(--accent-foreground, #214b83)
     );
-    --_glint: #ffffffa1;
-    --_drop: #172a421f;
-    --_lip: color-mix(in srgb, var(--_edge) 63%, #1d304b);
-    --_held: color-mix(in srgb, var(--_over) 94%, #1a2e47);
+    --_glint: color-mix(in srgb, var(--_surface) 44%, #ffffff75);
+    --_drop: #17243718;
+    --_lip: color-mix(in srgb, var(--_edge) 66%, #263344);
+    --_held: color-mix(in srgb, var(--_over) 92%, #243347);
     position: relative;
     display: inline-flex;
     align-items: center;
@@ -24,9 +24,9 @@
     gap: var(--sindre-control-gap, 6px);
     font-family: inherit;
     font-size: var(--sindre-control-font-size, 0.8125rem);
-    font-weight: 560;
+    font-weight: 550;
     line-height: 1.35;
-    border-radius: var(--sindre-control-radius, var(--radius, 5px));
+    border-radius: var(--sindre-control-radius, var(--radius, 6px));
     border: 1px solid var(--_edge);
     background: var(--_surface);
     color: var(--_ink);
@@ -52,7 +52,7 @@
     gap: inherit;
   }
   :where([data-sindre-action][data-tone="primary"]) {
-    --_surface: var(--sindre-accent, var(--primary, #285694));
+    --_surface: var(--sindre-accent, var(--primary, #2c5286));
     --_ink: var(--sindre-on-accent, var(--primary-foreground, #fff));
     --_edge: color-mix(in srgb, var(--_surface) 82%, #142743);
     --_over: color-mix(in srgb, var(--_surface) 89%, #142743);

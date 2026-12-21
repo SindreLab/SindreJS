@@ -15,6 +15,7 @@ type Story = StoryObj<typeof meta>;
 type Review = { section: number; mode: SurfaceMode; lines: boolean; base: boolean; grid: boolean };
 const STORAGE = "sindrejs-storybook:contour-review";
 const INITIAL: Review = { section: 24, mode: "实体", lines: true, base: true, grid: true };
+const TOOL_ICON = { size: 16, strokeWidth: 1.7, "aria-hidden": true } as const;
 
 function readSession(): { view: Review; saved: boolean } {
   try {
@@ -64,17 +65,17 @@ function Workbench() {
     <main className="sw-app">
       <header className="sw-shellbar">
         <div className="sw-document">
-          <span className="sw-document-icon" aria-hidden="true"><Layers2 size={18} strokeWidth={1.7} /></span>
+          <span className="sw-document-icon" aria-hidden="true"><Layers2 {...TOOL_ICON} /></span>
           <h1>曲面检查</h1>
           <span aria-hidden="true" className="sw-document-sep" />
           <span className="sw-filename">校验块 S-04</span>
         </div>
         <div className="sw-header-actions">
           <ActionButton tone="quiet" aria-label="查看快捷说明" title="使用说明" onClick={() => setOpen(true)}>
-            <CircleHelp size={16} aria-hidden="true" />
+            <CircleHelp {...TOOL_ICON} />
           </ActionButton>
           <ActionButton tone="primary" onClick={save}>
-            <Check size={15} strokeWidth={2} aria-hidden="true" />
+            <Check {...TOOL_ICON} />
             保存检查
           </ActionButton>
         </div>
@@ -82,7 +83,7 @@ function Workbench() {
 
       <div className="sw-tools" role="group" aria-label="画布操作">
         <span className="sw-tool-caption">视图</span>
-        <ActionGroup aria-label="视图模式">
+        <ActionGroup className="sw-view-switch" aria-label="视图模式">
           {(["实体", "轮廓"] as const).map((mode) => (
             <ActionButton key={mode} aria-pressed={view.mode === mode} onClick={() => change({ mode })}>
               {mode}
@@ -91,7 +92,7 @@ function Workbench() {
         </ActionGroup>
         <span className="sw-divider" aria-hidden="true" />
         <ActionButton tone="quiet" onClick={() => setReset((count) => count + 1)}>
-          <Focus size={15} strokeWidth={1.75} aria-hidden="true" />
+          <Focus {...TOOL_ICON} />
           复位视图
         </ActionButton>
       </div>
@@ -112,14 +113,14 @@ function Workbench() {
         <aside className="sw-rail" aria-labelledby="sw-layer-heading">
           <h2 className="sw-section-title" id="sw-layer-heading">场景</h2>
           <div className="sw-model-row">
-            <Box size={17} strokeWidth={1.7} aria-hidden="true" />
+            <Box {...TOOL_ICON} />
             <span><b>校验块 S-04</b><small>三角网格</small></span>
           </div>
           <fieldset>
             <legend>显示</legend>
             {display.map(({ key, label, icon: Icon }) => (
               <label key={key} className="sw-layer">
-                <Icon size={15} strokeWidth={1.65} aria-hidden="true" />
+                <Icon {...TOOL_ICON} />
                 <span>{label}</span>
                 <input type="checkbox" checked={view[key]} onChange={(e) => change({ [key]: e.target.checked })} />
               </label>
