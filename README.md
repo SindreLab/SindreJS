@@ -50,6 +50,11 @@ bun run build
 
 React、Lucide、Three.js、Sonner、Vidstack 和 AI 引擎等是按入口选用的宿主依赖。例如常规 React UI 用 React/Lucide，3D 用 Three.js，浏览器 ONNX 用 `onnxruntime-web`。已有 shadcn/Radix 的项目可通过 [UI 宿主接口](docs/modules/ui.md) 复用自己的组件。Storybook 与 Playwright 只用于维护和验收，不会打入发行包，也不会随用户安装。
 
+### 主题和按钮
+
+按钮沿用应用自己的 shadcn 主题；未接入主题时使用一套中性默认，不自带品牌皮肤。Storybook 提供浅色、深色两个宿主示例，可对照、单看或跟随系统。
+`ActionButton` 有普通、主要、危险、轻量四种样式；显式导入 `sindre/ui/controls.css` 后可用按压回位、主按钮单次扫光和忙态指示。[查看适用范围、可覆盖变量和实拍](docs/guides/ui-acceptance.md#主题与按钮动效)。
+
 前端从明确子入口导入，例如 `sindre/ui/actions`、`sindre/ui/panel` 或 `sindre/ai/onnx/web`。3D、媒体和推理应随功能按需加载；不要用聚合 `sindre/ai` 或 Node 专用入口作为普通浏览器页面的默认入口。
 
 安装：

@@ -20,6 +20,18 @@ import { ActionButton, ActionGroup } from "sindre/ui/actions";
 - 在产品根节点或一小块容器覆盖 CSS 变量即可。默认优先读取宿主 shadcn 的 `--background`、`--foreground`、`--primary`、`--ring`、`--radius`。更精细可覆写 `--sindre-accent / --sindre-on-accent`、`--sindre-danger / --sindre-on-danger`、`--sindre-selected / --sindre-selected-ink`、`--sindre-control-height / --sindre-control-padding / --sindre-control-radius`、`--sindre-focus`、`--sindre-press` 与 `--sindre-transition`，不要求 fork。
 - `CopyButton`、`PaginationControls`、`PageHeader` 的返回按钮、`AdaptivePanel` 的窄屏入口、Markdown 代码复制、`DialogProvider` 走同一控件。面向拖拽的手柄不叠加点击位移动画。
 
+### 主题与按钮动效
+
+**主题由宿主管理。** 库没有附带品牌主题包；没有宿主变量时，控件用一套中性默认。Storybook 的两个宿主示例可浅深对照、单独查看或跟随系统，跟随系统不会增加第三套主题。应用已有 shadcn 时沿用其 CSS 变量；要局部改品牌色、圆角或节奏，在容器设置上面的 `--sindre-*` 变量，不用改组件源码。
+
+| 反馈 | 什么情况下可用 |
+| --- | --- |
+| 按压下沉并回位 | 显式导入样式的共享按钮，约 1px；普通、主要、危险、轻量四种语义样式都可用 |
+| 120ms 单次内侧扫光 | 启用、非切换类的 `tone="primary"`。长按不常亮，焦点或悬停不触发 |
+| 800ms 往复忙态指示 | `loading` 按钮，不代表任务完成百分比；保留文字、禁止重复执行 |
+
+悬停、焦点、选中和禁用是状态，不算新动效。减少动态效果时停位移、扫光和忙态动画，但保留静态反馈；高对比度模式不扫光。普通 HTML 按钮或宿主自有按钮不会自动接入这些效果。看 [1× 原速动效和分帧](../../qa/ui-evidence/primary-motion/README.md)，或在 Storybook → Controls / Actions → States 实际按压。
+
 ### 一个真实消费形状
 
 原型来自 DentalCloud：订单提交中不允许误关，失败留在原处；删除与归档可以显示同一标题，但操作意图不同。下游已经选择维护本地实现，本次只抽取契约，不修改它的依赖或代码。示例使用虚构编号，不发网络请求。
@@ -50,7 +62,7 @@ bun run storybook:serve      # 127.0.0.1:6128；不对外监听
 | Story ID（iframe.html?id=…） | 验收内容 |
 | --- | --- |
 | `workbench-contour-review--workspace` | 真实 WebGL：拖转、复位、实体/轮廓、图层、截面；保存设置后刷新复原；桌面与窄屏 |
-| `controls-actions--states` | 真实按住、悬停、键盘焦点、选中、禁用、加载和减少动画 |
+| `controls-actions--states` | 主题对照/切换、真实按压、键盘、禁用、加载和减少动画 |
 | `controls-actions--consumer-contract` | 无宿主：忙时阻止误关、失败留窗并重试、匹配语义操作、必填口令 |
 | `controls-actions--partial-host` / `--complete-host` | 不完整映射回退 / 真 Radix 宿主，对照完全相同的消费流程 |
 | `controls-dialog-lifecycle--replace-in-one-turn` | 同一事件循环换窗，旧 close 不得取消新请求，原生 method=dialog 仍可关闭 |

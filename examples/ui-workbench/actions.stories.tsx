@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { radixHost } from "./radix-host";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ActionButton, ActionGroup } from "sindre/ui/actions";
@@ -14,7 +14,7 @@ function StatesView() {
   return (
     <div className="sw-states">
       <h1>操作控件</h1>
-      <p>同一套按钮在不同状态与宿主主题下的表现。</p>
+      <p>四种按钮样式。按压反馈通用；主按钮才有单次扫光，忙态进度条只表示正在处理。</p>
       <div className="sw-specimen">
         <div className="sw-field">
           <small>主要操作</small>
@@ -54,22 +54,55 @@ function StatesView() {
           </ActionButton>
         </div>
       </div>
-      <div className="sw-theme-grid">
-        {(["light", "dark"] as const).map((theme) => (
-          <ThemeCard key={theme} theme={theme} />
-        ))}
-      </div>
+      <HostThemePreview />
       <p role="status">已执行 {count} 次</p>
     </div>
   );
 }
-function ThemeCard({ theme }: { theme: "light" | "dark" }) {
+type HostTheme = "light" | "dark";
+type HostThemeView = HostTheme | "compare" | "system";
+const systemQuery = "(prefers-color-scheme: dark)";
+function subscribeTheme(update: () => void) {
+  const theme = window.matchMedia(systemQuery);
+  theme.addEventListener("change", update);
+  return () => theme.removeEventListener("change", update);
+}
+function getSystemTheme(): HostTheme {
+  return window.matchMedia(systemQuery).matches ? "dark" : "light";
+}
+function HostThemePreview() {
+  const [view, setView] = useState<HostThemeView>("compare");
+  const system = useSyncExternalStore(subscribeTheme, getSystemTheme, (): HostTheme => "light");
+  const active = view === "system" ? system : view;
+  return (
+    <>
+      <div className="sw-theme-picker">
+        <h2>宿主主题预览</h2>
+        <label>
+          显示方式
+          <select value={view} onChange={(e) => setView(e.target.value as HostThemeView)}>
+            <option value="compare">浅深对照</option>
+            <option value="light">浅色</option>
+            <option value="dark">深色</option>
+            <option value="system">跟随系统</option>
+          </select>
+        </label>
+      </div>
+      <div className="sw-theme-grid">
+        {(["light", "dark"] as const).map((theme) => (
+          <ThemeCard key={theme} theme={theme} hidden={active !== "compare" && active !== theme} />
+        ))}
+      </div>
+    </>
+  );
+}
+function ThemeCard({ theme, hidden }: { theme: HostTheme; hidden: boolean }) {
   const [selected, setSelected] = useState(false),
     [total, setTotal] = useState(0);
   const ref = useRef<HTMLButtonElement>(null);
   const name = theme === "light" ? "浅色宿主" : "深色宿主";
   return (
-    <section className="sw-theme-card" aria-label={name} data-theme={theme}>
+    <section className="sw-theme-card" aria-label={name} data-theme={theme} hidden={hidden}>
       <h2>{name}</h2>
       <form
         onSubmit={(e) => {

@@ -501,6 +501,37 @@
   font-size: 12px;
   color: var(--muted-foreground);
 }
+.sw-theme-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-block-start: 14px;
+}
+.sw-theme-picker h2 {
+  margin: 0;
+  font-size: 0.9rem;
+}
+.sw-theme-picker label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8125rem;
+}
+.sw-theme-picker select {
+  color: inherit;
+  font: inherit;
+  background: white;
+  border: 1px solid #c2c7d0;
+  border-radius: 5px;
+  min-block-size: 32px;
+  padding-inline: 8px;
+}
+.sw-theme-picker select:focus-visible {
+  outline: 2px solid #285fa8;
+  outline-offset: 2px;
+}
 .sw-theme-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));

@@ -328,6 +328,26 @@ for (const id of ["consumer-contract", "partial-host", "complete-host"])
       }
     },
   );
+test("host examples switch independently and follow the browser color scheme", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await visit(page, "controls-actions--states", "操作控件");
+  const picker = page.getByLabel("显示方式");
+  const light = page.locator('[data-theme=light]');
+  const dark = page.locator('[data-theme=dark]');
+  await expect(light).toBeVisible();
+  await expect(dark).toBeVisible();
+  await light.getByRole("button", { name: "应用", exact: true }).click();
+  await picker.selectOption("dark");
+  await expect(light).toBeHidden();
+  await expect(dark).toBeVisible();
+  await picker.selectOption("system");
+  await expect(light).toBeVisible();
+  await expect(dark).toBeHidden();
+  await expect(light).toContainText("已应用 1 次");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(light).toBeHidden();
+  await expect(dark).toBeVisible();
+});
 test("host theme stays scoped and a real button ref/form contract survives consumption", async ({
   page,
 }) => {
